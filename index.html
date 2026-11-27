@@ -3,244 +3,644 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atelier Coloriage — Mathilde & Julie</title>
+  <title>Les coloriages de Mathilde et Julie</title>
   <style>
     :root {
-      --bg: #f6f8f6;
+      --bg: #f5f7f5;
       --surface: #ffffff;
       --primary: #4b6e46;
-      --primary-light: #e7efe6;
+      --primary-hover: #3c5938;
+      --primary-soft: #e9f0e8;
       --accent: #0f766e;
+      --accent-soft: #e6f4f1;
       --text: #1e293b;
       --muted: #64748b;
-      --border: #dce3dc;
+      --border: #d8e0d8;
+      --shadow: 0 4px 14px rgba(30, 41, 59, 0.05);
+      --radius: 16px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
 
     body {
       background: var(--bg);
       color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       padding: 20px;
-      max-width: 960px;
+      max-width: 1120px;
       margin: 0 auto;
     }
 
+    /* EN-TÊTE */
     header {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 22px;
-      margin-bottom: 18px;
+      border-radius: var(--radius);
+      padding: 18px 24px;
+      box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
+      margin-bottom: 22px;
     }
 
-    h1 { font-size: 1.35rem; color: var(--primary); }
+    .header-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
 
-    .user-switcher {
+    .user-pill {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: var(--bg);
-      padding: 6px;
-      border-radius: 10px;
       border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 999px;
     }
 
-    .user-switcher span { font-size: 0.85rem; color: var(--muted); padding-left: 6px; }
+    .user-pill span {
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 0 8px;
+    }
 
     .user-btn {
       border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
       background: transparent;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
       color: var(--text);
       transition: 0.2s;
     }
 
     .user-btn.active {
       background: var(--primary);
-      color: white;
+      color: #fff;
     }
 
-    /* Navigation principale (3 onglets) */
-    .main-tabs {
+    /* INTERFACE PRINCIPALE (ACCUEIL) */
+    .home-cards {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
+      gap: 16px;
+      margin-bottom: 22px;
     }
 
-    .main-tab {
+    @media (max-width: 760px) {
+      .home-cards { grid-template-columns: 1fr; }
+    }
+
+    .nav-card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 14px;
-      border-radius: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 20px;
       text-align: center;
-      transition: 0.2s;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
 
-    .main-tab.active {
-      background: var(--primary);
-      color: white;
+    .nav-card:hover {
       border-color: var(--primary);
+      transform: translateY(-2px);
+      background: var(--primary-soft);
     }
 
-    .panel {
+    .nav-card-icon {
+      font-size: 1.8rem;
+    }
+
+    .nav-card h2 {
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+
+    .nav-card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* ZONE INFÉRIEURE ACCUEIL : DERNIERS AJOUTS + IMAGE DE SAISON */
+    .home-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 20px;
+      flex: 1;
+    }
+
+    @media (max-width: 760px) {
+      .home-bottom { grid-template-columns: 1fr; }
+    }
+
+    .box-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-    }
-
-    /* Sous-onglets */
-    .sub-tabs {
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 14px;
-      margin-bottom: 20px;
+      flex-direction: column;
     }
 
-    .sub-tab {
+    .box-card h3 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .feed-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .feed-item {
       background: var(--bg);
       border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 20px;
-      font-size: 0.9rem;
-      cursor: pointer;
-      color: var(--text);
-    }
-
-    .sub-tab.active {
-      background: var(--accent);
-      color: white;
-      border-color: var(--accent);
-    }
-
-    .badge-mode {
-      display: inline-block;
-      font-size: 0.8rem;
-      padding: 4px 10px;
-      border-radius: 6px;
-      margin-bottom: 14px;
-      font-weight: 600;
-    }
-
-    .badge-edit { background: var(--primary-light); color: var(--primary); }
-    .badge-read { background: #f1f5f9; color: var(--muted); }
-
-    .add-box {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .add-box input {
-      flex: 1;
+      border-radius: 10px;
       padding: 10px 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
     }
 
-    .add-box button {
+    .feed-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
       background: var(--primary);
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
+      margin-top: 5px;
+      flex-shrink: 0;
     }
 
-    .add-box button:disabled { opacity: 0.6; cursor: wait; }
+    .feed-dot.julie { background: var(--accent); }
 
-    ul.wishlist {
-      list-style: none;
+    .season-frame {
+      flex: 1;
+      min-height: 260px;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #eef4ed 0%, #e4f0ee 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      color: var(--primary);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .season-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    /* VUE BIBLIOTHÈQUE (SIDEBAR GAUCHE + CONTENU DROITE) */
+    .library-layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 20px;
+      flex: 1;
+      align-items: start;
+    }
+
+    @media (max-width: 760px) {
+      .library-layout { grid-template-columns: 1fr; }
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    ul.wishlist li {
-      padding: 12px 14px;
+    .side-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
       background: var(--bg);
-      border-radius: 8px;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .side-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .side-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .side-btn.back-btn {
+      margin-top: 10px;
+      background: #f1f5f9;
+      color: var(--muted);
+      border-style: dashed;
+    }
+
+    .side-btn.back-btn:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .main-area {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      min-height: 440px;
+      position: relative;
+    }
+
+    .area-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .date-tag { font-size: 0.8rem; color: var(--muted); }
-    .placeholder-box { padding: 30px; text-align: center; color: var(--muted); background: var(--bg); border-radius: 10px; }
+    .area-header h2 {
+      font-size: 1.3rem;
+      color: var(--primary);
+    }
 
-    .stats-grid {
+    .mode-tag {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .mode-edit { background: var(--primary-soft); color: var(--primary); }
+    .mode-view { background: #f1f5f9; color: var(--muted); }
+
+    /* GRILLE DES LIVRES */
+    .books-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
-      margin-top: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
     }
 
-    .stat-card {
+    .book-card {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      text-align: center;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: 0.2s;
     }
 
-    .stat-card strong { display: block; font-size: 1.8rem; color: var(--primary); margin-top: 6px; }
+    .book-cover {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #e9eeea;
+      border: 1.5px dashed #b9c7b9;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      overflow: hidden;
+    }
+
+    .book-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .book-info-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      position: relative;
+    }
+
+    .book-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 2px;
+      padding-right: 26px;
+    }
+
+    .book-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-text {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .btn-open-tracker {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.15s;
+    }
+
+    .btn-open-tracker:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* BOUTON FLOTTANT "+" AJOUTER UN TOME */
+    .add-book-fab-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+
+    .fab-add-book {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: 0.2s;
+    }
+
+    .fab-add-book:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    /* MODALES (AJOUT LIVRE & TRACKER RONDS 1..N) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 { font-size: 1.15rem; color: var(--primary); }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .form-group select,
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: var(--bg);
+    }
+
+    .form-group input[readonly] {
+      color: var(--muted);
+      background: #eef2ee;
+    }
+
+    /* GRILLE DES RONDS DE COLORIAGES */
+    .circles-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    @media (max-width: 480px) {
+      .circles-grid { grid-template-columns: repeat(7, 1fr); }
+    }
+
+    .colo-circle {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.15s;
+    }
+
+    .colo-circle.done {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      transform: scale(1.04);
+    }
+
+    .colo-circle.readonly {
+      cursor: default;
+    }
+
+    /* PIED DE PAGE */
+    footer {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 10px;
+    }
+
+    .placeholder-section {
+      padding: 40px 20px;
+      text-align: center;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
 
+  <!-- EN-TÊTE -->
   <header>
-    <h1>Atelier Coloriage</h1>
-    <div class="user-switcher">
-      <span>Connectée en tant que :</span>
+    <div class="header-title" style="cursor:pointer;" onclick="goHome()">
+      Les coloriages de Mathilde et Julie
+    </div>
+    <div class="user-pill">
+      <span>Utilisatrice :</span>
       <button class="user-btn active" id="btn-user-Mathilde" onclick="setCurrentUser('Mathilde')">Mathilde</button>
       <button class="user-btn" id="btn-user-Julie" onclick="setCurrentUser('Julie')">Julie</button>
     </div>
   </header>
 
-  <!-- 3 Onglets principaux -->
-  <nav class="main-tabs">
-    <button class="main-tab active" id="tab-Mathilde" onclick="setMainTab('Mathilde')">Les coloriages de Mathilde</button>
-    <button class="main-tab" id="tab-Julie" onclick="setMainTab('Julie')">Les coloriages de Julie</button>
-    <button class="main-tab" id="tab-Duo" onclick="setMainTab('Duo')">Mathilde et Julie</button>
-  </nav>
+  <!-- CONTENU PRINCIPAL DYNAMIQUE -->
+  <div id="app" style="flex:1; display:flex; flex-direction:column;"></div>
 
-  <!-- Zone de contenu dynamique -->
-  <main class="panel" id="app-content"></main>
+  <!-- MODALE DYNAMIQUE -->
+  <div id="modal-root"></div>
+
+  <!-- PIED DE PAGE -->
+  <footer>
+    Développé par Julie Vaillant - Utilisation de l'IA
+  </footer>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyD12im7lQNgxM01IfY-uhpSWOgbU178kdunoAWZeTY26V3ta8fOX0HEKZ4J49KMHbn/exec";
 
-    let currentUser = "Mathilde"; // Qui utilise le site actuellement
-    let activeMainTab = "Mathilde"; // Onglet principal affiché
-    let activeSubTab = "envies"; // Sous-onglet affiché par défaut pour tester
-    let wishlistData = []; // Données chargées depuis Google Sheets
-    let isLoading = false;
-
-    const SUB_TABS = [
-      { id: "livres", label: "Mes livres de coloriages possédés" },
-      { id: "trackers", label: "Mes trackers" },
-      { id: "pac", label: "Ma PAC" },
-      { id: "stats", label: "Mes statistiques" },
-      { id: "envies", label: "Mes envies" }
+    // Catalogue de suggestions de livres (extensible facilement plus tard)
+    const BOOK_CATALOG = [
+      { id: "tome-11", titre: "Tome 11", auteur: "Inconnu", nbPages: 50, cover: "" },
+      { id: "boule-et-bill", titre: "Tome Boule et Bill", auteur: "Inconnu", nbPages: 50, cover: "" },
+      { id: "marsupilami", titre: "Tome Marsupilami", auteur: "Inconnu", nbPages: 50, cover: "" }
     ];
+
+    // Image de saison (tu pourras coller ici l'URL d'une image de saison quand tu voudras)
+    const SEASON_IMAGE_URL = "";
+
+    const CATEGORIES = [
+      { id: "livres", label: "Mes livres" },
+      { id: "pac", label: "Ma PAC" },
+      { id: "envies", label: "Mes envies" },
+      { id: "materiel", label: "Mon matériel" },
+      { id: "nuanciers", label: "Mes nuanciers" },
+      { id: "stats", label: "Statistiques" }
+    ];
+
+    let currentUser = "Mathilde";
+    let currentView = "home"; // "home" | "Mathilde" | "Julie" | "stats-cumulees"
+    let activeCategory = "livres";
+    let isLoading = false;
+    let isSaving = false;
+
+    // État partagé enregistré dans Google Sheets
+    let appState = {
+      livres: [], // { id, owner, titre, auteur, nbPages, dateAjout, completedPages: [1, 5, ...] }
+      logs: []    // { who, category, detail, timestamp }
+    };
 
     function setCurrentUser(user) {
       currentUser = user;
@@ -249,151 +649,404 @@
       render();
     }
 
-    function setMainTab(tab) {
-      activeMainTab = tab;
-      document.getElementById("tab-Mathilde").classList.toggle("active", tab === "Mathilde");
-      document.getElementById("tab-Julie").classList.toggle("active", tab === "Julie");
-      document.getElementById("tab-Duo").classList.toggle("active", tab === "Duo");
+    function goHome() {
+      currentView = "home";
       render();
     }
 
-    function setSubTab(sub) {
-      activeSubTab = sub;
+    function openLibrary(owner) {
+      currentView = owner;
+      activeCategory = "livres";
       render();
     }
 
-    // Charger les données partagées depuis Google Sheets
-    async function loadData() {
+    function openGlobalStats() {
+      currentView = "stats-cumulees";
+      render();
+    }
+
+    function setCategory(catId) {
+      activeCategory = catId;
+      render();
+    }
+
+    // CHARGEMENT DEPUIS GOOGLE SHEETS
+    async function loadState() {
       isLoading = true;
       render();
       try {
         const res = await fetch(API_URL);
-        wishlistData = await res.json();
-      } catch (err) {
-        console.error("Erreur de chargement :", err);
+        const data = await res.json();
+        if (data && Array.isArray(data.livres)) {
+          appState.livres = data.livres;
+        }
+        if (data && Array.isArray(data.logs)) {
+          appState.logs = data.logs;
+        }
+      } catch (e) {
+        console.error("Erreur lecture BDD :", e);
       }
       isLoading = false;
       render();
     }
 
-    // Ajouter un livre dans la base partagée
-    async function addBook() {
-      const input = document.getElementById("book-input");
-      const btn = document.getElementById("add-btn");
-      const title = input.value.trim();
-      if (!title) return;
-
-      btn.disabled = true;
-      btn.textContent = "Enregistrement...";
-
-      // Ajout visuel immédiat
-      wishlistData.push({
-        artiste: currentUser,
-        livre: title,
-        date: new Date().toLocaleDateString("fr-FR")
-      });
-      input.value = "";
-      render();
-
+    // SAUVEGARDE VERS GOOGLE SHEETS
+    async function saveState() {
+      isSaving = true;
       try {
         await fetch(API_URL, {
           method: "POST",
-          body: JSON.stringify({ artiste: currentUser, livre: title })
+          body: JSON.stringify(appState)
         });
-        await loadData();
-      } catch (err) {
-        alert("Erreur lors de la sauvegarde en ligne.");
+      } catch (e) {
+        console.error("Erreur sauvegarde BDD :", e);
+      }
+      isSaving = false;
+    }
+
+    function addLog(who, category, detail) {
+      appState.logs.unshift({
+        who,
+        category,
+        detail,
+        timestamp: new Date().toLocaleDateString("fr-FR")
+      });
+      if (appState.logs.length > 25) {
+        appState.logs = appState.logs.slice(0, 25);
       }
     }
 
+    // OUVRIR LA MODALE D'AJOUT D'UN TOME
+    function openAddBookModal() {
+      const modalRoot = document.getElementById("modal-root");
+      const firstBook = BOOK_CATALOG[0];
+
+      modalRoot.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3>Ajouter un tome à la bibliothèque</h3>
+              <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+
+            <div class="form-group">
+              <label for="select-book">Choisir un livre</label>
+              <select id="select-book" onchange="onCatalogSelect()">
+                ${BOOK_CATALOG.map(b => `<option value="${b.id}">${b.titre}</option>`).join("")}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Auteur</label>
+              <input type="text" id="input-author" value="${firstBook.auteur}" readonly />
+            </div>
+
+            <div class="form-group">
+              <label>Nombre de coloriages</label>
+              <input type="number" id="input-pages" value="${firstBook.nbPages}" readonly />
+            </div>
+
+            <div class="form-group">
+              <label for="input-date">Date d'ajout (Novembre 2026 à Décembre 2028)</label>
+              <input type="date" id="input-date" min="2026-11-01" max="2028-12-31" value="2026-11-28" />
+            </div>
+
+            <button class="fab-add-book" style="width:100%; justify-content:center; margin-top:8px;" onclick="confirmAddBook()">
+              Enregistrer ce tome
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function onCatalogSelect() {
+      const selectedId = document.getElementById("select-book").value;
+      const found = BOOK_CATALOG.find(b => b.id === selectedId);
+      if (found) {
+        document.getElementById("input-author").value = found.auteur;
+        document.getElementById("input-pages").value = found.nbPages;
+      }
+    }
+
+    async function confirmAddBook() {
+      const selectedId = document.getElementById("select-book").value;
+      const found = BOOK_CATALOG.find(b => b.id === selectedId);
+      const dateAjout = document.getElementById("input-date").value || "2026-11-28";
+
+      const newBook = {
+        id: "book_" + Date.now(),
+        owner: currentUser,
+        titre: found.titre,
+        auteur: found.auteur,
+        nbPages: found.nbPages,
+        cover: found.cover,
+        dateAjout: dateAjout,
+        completedPages: []
+      };
+
+      appState.livres.push(newBook);
+      addLog(currentUser, "Mes livres", `"${found.titre}"`);
+      closeModal();
+      render();
+      await saveState();
+    }
+
+    // OUVRIR LE TRACKER DE RONDS (1 à N) D'UN LIVRE
+    function openBookTracker(bookId) {
+      const book = appState.livres.find(b => b.id === bookId);
+      if (!book) return;
+
+      const canEdit = (currentUser === book.owner);
+      const total = Math.min(100, Math.max(36, Number(book.nbPages) || 50));
+      const doneSet = new Set(book.completedPages || []);
+      const pct = Math.round((doneSet.size / total) * 100);
+
+      let circlesHtml = "";
+      for (let i = 1; i <= total; i++) {
+        const isDone = doneSet.has(i);
+        circlesHtml += `
+          <div class="colo-circle ${isDone ? 'done' : ''} ${!canEdit ? 'readonly' : ''}"
+               onclick="${canEdit ? `togglePage('${book.id}', ${i})` : ''}">
+            ${i}
+          </div>
+        `;
+      }
+
+      const modalRoot = document.getElementById("modal-root");
+      modalRoot.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3>${book.titre} — Avancée (${doneSet.size}/${total} • ${pct}%)</h3>
+              <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <p style="font-size:0.85rem; color:var(--muted);">
+              ${canEdit ? "Clique sur les numéros des coloriages terminés :" : "Mode consultation uniquement (bibliothèque de " + book.owner + ")."}
+            </p>
+            <div class="circles-grid">
+              ${circlesHtml}
+            </div>
+            <button class="fab-add-book" style="width:100%; justify-content:center;" onclick="closeModal()">
+              Fermer
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function togglePage(bookId, pageNum) {
+      const book = appState.livres.find(b => b.id === bookId);
+      if (!book || currentUser !== book.owner) return;
+
+      if (!Array.isArray(book.completedPages)) book.completedPages = [];
+      const idx = book.completedPages.indexOf(pageNum);
+
+      if (idx === -1) {
+        book.completedPages.push(pageNum);
+        addLog(currentUser, "Mes livres", `${book.titre} (page ${pageNum})`);
+      } else {
+        book.completedPages.splice(idx, 1);
+      }
+
+      openBookTracker(bookId);
+      render();
+      await saveState();
+    }
+
+    function closeModal() {
+      document.getElementById("modal-root").innerHTML = "";
+    }
+
+    // RENDU GLOBAL
     function render() {
-      const container = document.getElementById("app-content");
+      const app = document.getElementById("app");
 
-      // 1. Onglet "Mathilde et Julie" (Visualisation uniquement)
-      if (activeMainTab === "Duo") {
-        const nbMathilde = wishlistData.filter(item => item.artiste === "Mathilde").length;
-        const nbJulie = wishlistData.filter(item => item.artiste === "Julie").length;
+      // 1. INTERFACE PRINCIPALE (ACCUEIL)
+      if (currentView === "home") {
+        const logsHtml = isLoading
+          ? `<p style="color:var(--muted); font-size:0.9rem;">Synchronisation en cours...</p>`
+          : appState.logs.length === 0
+            ? `<p style="color:var(--muted); font-size:0.9rem;">Aucun ajout récent pour le moment.</p>`
+            : `<ul class="feed-list">
+                ${appState.logs.slice(0, 10).map(item => `
+                  <li class="feed-item">
+                    <span class="feed-dot ${item.who === 'Julie' ? 'julie' : ''}"></span>
+                    <div>
+                      <strong>${item.who}</strong> - ${item.category} : <strong>${item.detail}</strong>
+                    </div>
+                  </li>
+                `).join("")}
+              </ul>`;
 
-        container.innerHTML = `
-          <span class="badge-mode badge-read">Vue commune • Visualisation uniquement</span>
-          <h2>Résumé statistique — Mathilde & Julie</h2>
-          <div class="stats-grid">
-            <div class="stat-card">
-              <span>Envies de Mathilde</span>
-              <strong>${nbMathilde}</strong>
+        const seasonHtml = SEASON_IMAGE_URL
+          ? `<img src="${SEASON_IMAGE_URL}" alt="Illustration de saison" />`
+          : `<div style="font-size:2rem; margin-bottom:8px;">🍂❄️🌸☀️</div>
+             <strong>Jolie image de saison</strong>
+             <span style="font-size:0.82rem; color:var(--muted); margin-top:4px;">Emplacement prêt pour ton illustration</span>`;
+
+        app.innerHTML = `
+          <section class="home-cards">
+            <div class="nav-card" onclick="openLibrary('Mathilde')">
+              <div class="nav-card-icon">📚</div>
+              <h2>La bibliothèque de Mathilde</h2>
+              <p>${currentUser === 'Mathilde' ? '✏️ Accéder et modifier mon espace' : '👁️ Consulter ses coloriages'}</p>
             </div>
-            <div class="stat-card">
-              <span>Envies de Julie</span>
-              <strong>${nbJulie}</strong>
+
+            <div class="nav-card" onclick="openLibrary('Julie')">
+              <div class="nav-card-icon">🎨</div>
+              <h2>La bibliothèque de Julie</h2>
+              <p>${currentUser === 'Julie' ? '✏️ Accéder et modifier mon espace' : '👁️ Consulter ses coloriages'}</p>
             </div>
-            <div class="stat-card">
-              <span>Total des envies cumulées</span>
-              <strong>${nbMathilde + nbJulie}</strong>
+
+            <div class="nav-card" onclick="openGlobalStats()">
+              <div class="nav-card-icon">📊</div>
+              <h2>Statistiques cumulées</h2>
+              <p>Vue d'ensemble Mathilde & Julie</p>
+            </div>
+          </section>
+
+          <section class="home-bottom">
+            <div class="box-card">
+              <h3>
+                <span>Derniers ajouts</span>
+                <span style="font-size:0.75rem; color:var(--muted); font-weight:normal;">En direct</span>
+              </h3>
+              ${logsHtml}
+            </div>
+
+            <div class="box-card">
+              <div class="season-frame">
+                ${seasonHtml}
+              </div>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      // 2. STATISTIQUES CUMULÉES
+      if (currentView === "stats-cumulees") {
+        const livresM = appState.livres.filter(b => b.owner === "Mathilde");
+        const livresJ = appState.livres.filter(b => b.owner === "Julie");
+        const colosM = livresM.reduce((acc, b) => acc + (b.completedPages ? b.completedPages.length : 0), 0);
+        const colosJ = livresJ.reduce((acc, b) => acc + (b.completedPages ? b.completedPages.length : 0), 0);
+
+        app.innerHTML = `
+          <div class="main-area">
+            <div class="area-header">
+              <h2>Statistiques cumulées — Mathilde & Julie</h2>
+              <button class="side-btn back-btn" style="width:auto; margin:0;" onclick="goHome()">← Retour au menu principal</button>
+            </div>
+            <div class="books-grid">
+              <div class="book-info-box" style="text-align:center; padding:20px;">
+                <div class="book-meta">Tomes de Mathilde</div>
+                <strong style="font-size:1.8rem; color:var(--primary);">${livresM.length}</strong>
+                <div class="progress-text" style="margin-top:6px;">${colosM} coloriages réalisés</div>
+              </div>
+              <div class="book-info-box" style="text-align:center; padding:20px;">
+                <div class="book-meta">Tomes de Julie</div>
+                <strong style="font-size:1.8rem; color:var(--accent);">${livresJ.length}</strong>
+                <div class="progress-text" style="margin-top:6px; color:var(--accent);">${colosJ} coloriages réalisés</div>
+              </div>
+              <div class="book-info-box" style="text-align:center; padding:20px;">
+                <div class="book-meta">Total cumulé</div>
+                <strong style="font-size:1.8rem; color:var(--text);">${livresM.length + livresJ.length} tomes</strong>
+                <div class="progress-text" style="margin-top:6px;">${colosM + colosJ} coloriages au total</div>
+              </div>
             </div>
           </div>
         `;
         return;
       }
 
-      // 2. Onglets individuels ("Mathilde" ou "Julie")
-      const owner = activeMainTab;
+      // 3. BIBLIOTHÈQUE INDIVIDUELLE (MATHILDE OU JULIE)
+      const owner = currentView;
       const canEdit = (currentUser === owner);
+      const currentCatObj = CATEGORIES.find(c => c.id === activeCategory);
 
-      const subTabsHtml = SUB_TABS.map(st => `
-        <button class="sub-tab ${activeSubTab === st.id ? 'active' : ''}" onclick="setSubTab('${st.id}')">
-          ${st.label}
+      const sidebarHtml = CATEGORIES.map(c => `
+        <button class="side-btn ${activeCategory === c.id ? 'active' : ''}" onclick="setCategory('${c.id}')">
+          ${c.label}
         </button>
-      `).join("");
+      `).join("") + `
+        <button class="side-btn back-btn" onclick="goHome()">← Retour au menu principal</button>
+      `;
 
-      let subContentHtml = "";
+      let contentHtml = "";
 
-      if (activeSubTab === "envies") {
-        const userBooks = wishlistData.filter(item => item.artiste === owner);
+      if (activeCategory === "livres") {
+        const userBooks = appState.livres.filter(b => b.owner === owner);
 
-        const formHtml = canEdit ? `
-          <div class="add-box">
-            <input type="text" id="book-input" placeholder="Ex : Disney Mystères Tome 11..." onkeydown="if(event.key==='Enter') addBook()" />
-            <button id="add-btn" onclick="addBook()">+ Ajouter à mes envies</button>
+        const gridHtml = userBooks.length === 0
+          ? `<div class="placeholder-section">Aucun tome enregistré pour ${owner} pour le moment.</div>`
+          : `<div class="books-grid">
+              ${userBooks.map(book => {
+                const total = book.nbPages || 50;
+                const done = book.completedPages ? book.completedPages.length : 0;
+                const pct = Math.round((done / total) * 100);
+
+                return `
+                  <div class="book-card">
+                    <div class="book-cover">
+                      ${book.cover
+                        ? `<img src="${book.cover}" alt="${book.titre}" />`
+                        : `<span>📖</span><span style="margin-top:6px;">Photo tome<br>${book.titre}</span>`}
+                    </div>
+                    <div class="book-info-box">
+                      <div class="book-title">${book.titre}</div>
+                      <div class="book-meta">${book.auteur} • ${book.dateAjout}</div>
+                      <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width:${pct}%"></div>
+                      </div>
+                      <div class="progress-text">${done}/${total} (${pct}%)</div>
+                      <button class="btn-open-tracker" title="Voir / cocher les coloriages" onclick="openBookTracker('${book.id}')">+</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>`;
+
+        const addButtonHtml = canEdit ? `
+          <div class="add-book-fab-wrap">
+            <button class="fab-add-book" onclick="openAddBookModal()">
+              <span style="font-size:1.2rem;">+</span> Ajouter un tome
+            </button>
           </div>
         ` : "";
 
-        const listHtml = isLoading
-          ? `<p>Chargement des données partagées...</p>`
-          : userBooks.length === 0
-            ? `<div class="placeholder-box">Aucun livre dans les envies de ${owner} pour le moment.</div>`
-            : `<ul class="wishlist">
-                ${userBooks.map(b => `
-                  <li>
-                    <span><strong>${b.livre}</strong></span>
-                    <span class="date-tag">Ajouté le ${b.date || "aujourd'hui"}</span>
-                  </li>
-                `).join("")}
-              </ul>`;
-
-        subContentHtml = `
-          ${formHtml}
-          ${listHtml}
+        contentHtml = `
+          ${gridHtml}
+          ${addButtonHtml}
         `;
       } else {
-        const currentSubLabel = SUB_TABS.find(s => s.id === activeSubTab).label;
-        subContentHtml = `
-          <div class="placeholder-box">
-            Section <strong>« ${currentSubLabel} »</strong> de ${owner} — prête à être développée.
+        contentHtml = `
+          <div class="placeholder-section">
+            Catégorie <strong>« ${currentCatObj.label} »</strong> de ${owner} — prête pour la suite !
           </div>
         `;
       }
 
-      container.innerHTML = `
-        <span class="badge-mode ${canEdit ? 'badge-edit' : 'badge-read'}">
-          ${canEdit ? '✏️ Mode édition : tu es sur ton espace' : '👁️ Lecture seule : tu consultes l’espace de ' + owner}
-        </span>
-        <div class="sub-tabs">${subTabsHtml}</div>
-        ${subContentHtml}
+      app.innerHTML = `
+        <div class="library-layout">
+          <aside class="sidebar">
+            ${sidebarHtml}
+          </aside>
+
+          <main class="main-area">
+            <div class="area-header">
+              <h2>La bibliothèque de ${owner} — ${currentCatObj.label}</h2>
+              <span class="mode-tag ${canEdit ? 'mode-edit' : 'mode-view'}">
+                ${canEdit ? '✏️ Mode édition actif' : '👁️ Lecture seule'}
+              </span>
+            </div>
+            ${contentHtml}
+          </main>
+        </div>
       `;
     }
 
-    // Lancement initial
-    loadData();
+    // Démarrage
+    loadState();
   </script>
 </body>
 </html>
