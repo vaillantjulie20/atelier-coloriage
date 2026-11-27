@@ -1,406 +1,399 @@
-{\rtf1\ansi\ansicpg1252\cocoartf2870
-\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
-{\colortbl;\red255\green255\blue255;}
-{\*\expandedcolortbl;;}
-\paperw11900\paperh16840\margl1440\margr1440\vieww27660\viewh16040\viewkind0
-\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier Coloriage — Mathilde & Julie</title>
+  <style>
+    :root {
+      --bg: #f6f8f6;
+      --surface: #ffffff;
+      --primary: #4b6e46;
+      --primary-light: #e7efe6;
+      --accent: #0f766e;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dce3dc;
+    }
 
-\f0\fs24 \cf0 <!DOCTYPE html>\
-<html lang="fr">\
-<head>\
-  <meta charset="UTF-8" />\
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\
-  <title>Atelier Coloriage \'97 Mathilde & Julie</title>\
-  <style>\
-    :root \{\
-      --bg: #f6f8f6;\
-      --surface: #ffffff;\
-      --primary: #4b6e46;\
-      --primary-light: #e7efe6;\
-      --accent: #0f766e;\
-      --text: #1e293b;\
-      --muted: #64748b;\
-      --border: #dce3dc;\
-    \}\
-\
-    * \{ box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; \}\
-\
-    body \{\
-      background: var(--bg);\
-      color: var(--text);\
-      padding: 20px;\
-      max-width: 960px;\
-      margin: 0 auto;\
-    \}\
-\
-    header \{\
-      background: var(--surface);\
-      border: 1px solid var(--border);\
-      border-radius: 14px;\
-      padding: 18px 22px;\
-      margin-bottom: 18px;\
-      display: flex;\
-      flex-wrap: wrap;\
-      justify-content: space-between;\
-      align-items: center;\
-      gap: 12px;\
-    \}\
-\
-    h1 \{ font-size: 1.35rem; color: var(--primary); \}\
-\
-    .user-switcher \{\
-      display: flex;\
-      align-items: center;\
-      gap: 8px;\
-      background: var(--bg);\
-      padding: 6px;\
-      border-radius: 10px;\
-      border: 1px solid var(--border);\
-    \}\
-\
-    .user-switcher span \{ font-size: 0.85rem; color: var(--muted); padding-left: 6px; \}\
-\
-    .user-btn \{\
-      border: none;\
-      padding: 8px 14px;\
-      border-radius: 8px;\
-      cursor: pointer;\
-      font-weight: 600;\
-      background: transparent;\
-      color: var(--text);\
-      transition: 0.2s;\
-    \}\
-\
-    .user-btn.active \{\
-      background: var(--primary);\
-      color: white;\
-    \}\
-\
-    /* Navigation principale (3 onglets) */\
-    .main-tabs \{\
-      display: grid;\
-      grid-template-columns: repeat(3, 1fr);\
-      gap: 10px;\
-      margin-bottom: 18px;\
-    \}\
-\
-    .main-tab \{\
-      background: var(--surface);\
-      border: 1px solid var(--border);\
-      padding: 14px;\
-      border-radius: 12px;\
-      font-weight: 600;\
-      cursor: pointer;\
-      color: var(--text);\
-      text-align: center;\
-      transition: 0.2s;\
-    \}\
-\
-    .main-tab.active \{\
-      background: var(--primary);\
-      color: white;\
-      border-color: var(--primary);\
-    \}\
-\
-    .panel \{\
-      background: var(--surface);\
-      border: 1px solid var(--border);\
-      border-radius: 14px;\
-      padding: 22px;\
-    \}\
-\
-    /* Sous-onglets */\
-    .sub-tabs \{\
-      display: flex;\
-      flex-wrap: wrap;\
-      gap: 8px;\
-      border-bottom: 1px solid var(--border);\
-      padding-bottom: 14px;\
-      margin-bottom: 20px;\
-    \}\
-\
-    .sub-tab \{\
-      background: var(--bg);\
-      border: 1px solid var(--border);\
-      padding: 8px 14px;\
-      border-radius: 20px;\
-      font-size: 0.9rem;\
-      cursor: pointer;\
-      color: var(--text);\
-    \}\
-\
-    .sub-tab.active \{\
-      background: var(--accent);\
-      color: white;\
-      border-color: var(--accent);\
-    \}\
-\
-    .badge-mode \{\
-      display: inline-block;\
-      font-size: 0.8rem;\
-      padding: 4px 10px;\
-      border-radius: 6px;\
-      margin-bottom: 14px;\
-      font-weight: 600;\
-    \}\
-\
-    .badge-edit \{ background: var(--primary-light); color: var(--primary); \}\
-    .badge-read \{ background: #f1f5f9; color: var(--muted); \}\
-\
-    .add-box \{\
-      display: flex;\
-      gap: 10px;\
-      margin-bottom: 18px;\
-    \}\
-\
-    .add-box input \{\
-      flex: 1;\
-      padding: 10px 14px;\
-      border: 1px solid var(--border);\
-      border-radius: 8px;\
-      font-size: 0.95rem;\
-    \}\
-\
-    .add-box button \{\
-      background: var(--primary);\
-      color: white;\
-      border: none;\
-      padding: 10px 18px;\
-      border-radius: 8px;\
-      font-weight: 600;\
-      cursor: pointer;\
-    \}\
-\
-    .add-box button:disabled \{ opacity: 0.6; cursor: wait; \}\
-\
-    ul.wishlist \{\
-      list-style: none;\
-      display: flex;\
-      flex-direction: column;\
-      gap: 8px;\
-    \}\
-\
-    ul.wishlist li \{\
-      padding: 12px 14px;\
-      background: var(--bg);\
-      border-radius: 8px;\
-      display: flex;\
-      justify-content: space-between;\
-      align-items: center;\
-      border: 1px solid var(--border);\
-    \}\
-\
-    .date-tag \{ font-size: 0.8rem; color: var(--muted); \}\
-    .placeholder-box \{ padding: 30px; text-align: center; color: var(--muted); background: var(--bg); border-radius: 10px; \}\
-\
-    .stats-grid \{\
-      display: grid;\
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\
-      gap: 14px;\
-      margin-top: 14px;\
-    \}\
-\
-    .stat-card \{\
-      background: var(--bg);\
-      border: 1px solid var(--border);\
-      border-radius: 10px;\
-      padding: 16px;\
-      text-align: center;\
-    \}\
-\
-    .stat-card strong \{ display: block; font-size: 1.8rem; color: var(--primary); margin-top: 6px; \}\
-  </style>\
-</head>\
-<body>\
-\
-  <header>\
-    <h1>Atelier Coloriage</h1>\
-    <div class="user-switcher">\
-      <span>Connect\'e9e en tant que :</span>\
-      <button class="user-btn active" id="btn-user-Mathilde" onclick="setCurrentUser('Mathilde')">Mathilde</button>\
-      <button class="user-btn" id="btn-user-Julie" onclick="setCurrentUser('Julie')">Julie</button>\
-    </div>\
-  </header>\
-\
-  <!-- 3 Onglets principaux -->\
-  <nav class="main-tabs">\
-    <button class="main-tab active" id="tab-Mathilde" onclick="setMainTab('Mathilde')">Les coloriages de Mathilde</button>\
-    <button class="main-tab" id="tab-Julie" onclick="setMainTab('Julie')">Les coloriages de Julie</button>\
-    <button class="main-tab" id="tab-Duo" onclick="setMainTab('Duo')">Mathilde et Julie</button>\
-  </nav>\
-\
-  <!-- Zone de contenu dynamique -->\
-  <main class="panel" id="app-content"></main>\
-\
-  <script>\
-    const API_URL = "https://script.google.com/macros/s/AKfycbyD12im7lQNgxM01IfY-uhpSWOgbU178kdunoAWZeTY26V3ta8fOX0HEKZ4J49KMHbn/exec";\
-\
-    let currentUser = "Mathilde"; // Qui utilise le site actuellement\
-    let activeMainTab = "Mathilde"; // Onglet principal affich\'e9\
-    let activeSubTab = "envies"; // Sous-onglet affich\'e9 par d\'e9faut pour tester\
-    let wishlistData = []; // Donn\'e9es charg\'e9es depuis Google Sheets\
-    let isLoading = false;\
-\
-    const SUB_TABS = [\
-      \{ id: "livres", label: "Mes livres de coloriages poss\'e9d\'e9s" \},\
-      \{ id: "trackers", label: "Mes trackers" \},\
-      \{ id: "pac", label: "Ma PAC" \},\
-      \{ id: "stats", label: "Mes statistiques" \},\
-      \{ id: "envies", label: "Mes envies" \}\
-    ];\
-\
-    function setCurrentUser(user) \{\
-      currentUser = user;\
-      document.getElementById("btn-user-Mathilde").classList.toggle("active", user === "Mathilde");\
-      document.getElementById("btn-user-Julie").classList.toggle("active", user === "Julie");\
-      render();\
-    \}\
-\
-    function setMainTab(tab) \{\
-      activeMainTab = tab;\
-      document.getElementById("tab-Mathilde").classList.toggle("active", tab === "Mathilde");\
-      document.getElementById("tab-Julie").classList.toggle("active", tab === "Julie");\
-      document.getElementById("tab-Duo").classList.toggle("active", tab === "Duo");\
-      render();\
-    \}\
-\
-    function setSubTab(sub) \{\
-      activeSubTab = sub;\
-      render();\
-    \}\
-\
-    // Charger les donn\'e9es partag\'e9es depuis Google Sheets\
-    async function loadData() \{\
-      isLoading = true;\
-      render();\
-      try \{\
-        const res = await fetch(API_URL);\
-        wishlistData = await res.json();\
-      \} catch (err) \{\
-        console.error("Erreur de chargement :", err);\
-      \}\
-      isLoading = false;\
-      render();\
-    \}\
-\
-    // Ajouter un livre dans la base partag\'e9e\
-    async function addBook() \{\
-      const input = document.getElementById("book-input");\
-      const btn = document.getElementById("add-btn");\
-      const title = input.value.trim();\
-      if (!title) return;\
-\
-      btn.disabled = true;\
-      btn.textContent = "Enregistrement...";\
-\
-      // Ajout visuel imm\'e9diat\
-      wishlistData.push(\{\
-        artiste: currentUser,\
-        livre: title,\
-        date: new Date().toLocaleDateString("fr-FR")\
-      \});\
-      input.value = "";\
-      render();\
-\
-      try \{\
-        await fetch(API_URL, \{\
-          method: "POST",\
-          body: JSON.stringify(\{ artiste: currentUser, livre: title \})\
-        \});\
-        await loadData();\
-      \} catch (err) \{\
-        alert("Erreur lors de la sauvegarde en ligne.");\
-      \}\
-    \}\
-\
-    function render() \{\
-      const container = document.getElementById("app-content");\
-\
-      // 1. Onglet "Mathilde et Julie" (Visualisation uniquement)\
-      if (activeMainTab === "Duo") \{\
-        const nbMathilde = wishlistData.filter(item => item.artiste === "Mathilde").length;\
-        const nbJulie = wishlistData.filter(item => item.artiste === "Julie").length;\
-\
-        container.innerHTML = `\
-          <span class="badge-mode badge-read">Vue commune \'95 Visualisation uniquement</span>\
-          <h2>R\'e9sum\'e9 statistique \'97 Mathilde & Julie</h2>\
-          <div class="stats-grid">\
-            <div class="stat-card">\
-              <span>Envies de Mathilde</span>\
-              <strong>$\{nbMathilde\}</strong>\
-            </div>\
-            <div class="stat-card">\
-              <span>Envies de Julie</span>\
-              <strong>$\{nbJulie\}</strong>\
-            </div>\
-            <div class="stat-card">\
-              <span>Total des envies cumul\'e9es</span>\
-              <strong>$\{nbMathilde + nbJulie\}</strong>\
-            </div>\
-          </div>\
-        `;\
-        return;\
-      \}\
-\
-      // 2. Onglets individuels ("Mathilde" ou "Julie")\
-      const owner = activeMainTab;\
-      const canEdit = (currentUser === owner);\
-\
-      const subTabsHtml = SUB_TABS.map(st => `\
-        <button class="sub-tab $\{activeSubTab === st.id ? 'active' : ''\}" onclick="setSubTab('$\{st.id\}')">\
-          $\{st.label\}\
-        </button>\
-      `).join("");\
-\
-      let subContentHtml = "";\
-\
-      if (activeSubTab === "envies") \{\
-        const userBooks = wishlistData.filter(item => item.artiste === owner);\
-\
-        const formHtml = canEdit ? `\
-          <div class="add-box">\
-            <input type="text" id="book-input" placeholder="Ex : Disney Myst\'e8res Tome 11..." onkeydown="if(event.key==='Enter') addBook()" />\
-            <button id="add-btn" onclick="addBook()">+ Ajouter \'e0 mes envies</button>\
-          </div>\
-        ` : "";\
-\
-        const listHtml = isLoading\
-          ? `<p>Chargement des donn\'e9es partag\'e9es...</p>`\
-          : userBooks.length === 0\
-            ? `<div class="placeholder-box">Aucun livre dans les envies de $\{owner\} pour le moment.</div>`\
-            : `<ul class="wishlist">\
-                $\{userBooks.map(b => `\
-                  <li>\
-                    <span><strong>$\{b.livre\}</strong></span>\
-                    <span class="date-tag">Ajout\'e9 le $\{b.date || "aujourd'hui"\}</span>\
-                  </li>\
-                `).join("")\}\
-              </ul>`;\
-\
-        subContentHtml = `\
-          $\{formHtml\}\
-          $\{listHtml\}\
-        `;\
-      \} else \{\
-        const currentSubLabel = SUB_TABS.find(s => s.id === activeSubTab).label;\
-        subContentHtml = `\
-          <div class="placeholder-box">\
-            Section <strong>\'ab $\{currentSubLabel\} \'bb</strong> de $\{owner\} \'97 pr\'eate \'e0 \'eatre d\'e9velopp\'e9e.\
-          </div>\
-        `;\
-      \}\
-\
-      container.innerHTML = `\
-        <span class="badge-mode $\{canEdit ? 'badge-edit' : 'badge-read'\}">\
-          $\{canEdit ? '\uc0\u9999 \u65039  Mode \'e9dition : tu es sur ton espace' : '\u55357 \u56385 \u65039  Lecture seule : tu consultes l\'92espace de ' + owner\}\
-        </span>\
-        <div class="sub-tabs">$\{subTabsHtml\}</div>\
-        $\{subContentHtml\}\
-      `;\
-    \}\
-\
-    // Lancement initial\
-    loadData();\
-  </script>\
-</body>\
-</html>}
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 { font-size: 1.35rem; color: var(--primary); }
+
+    .user-switcher {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .user-switcher span { font-size: 0.85rem; color: var(--muted); padding-left: 6px; }
+
+    .user-btn {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text);
+      transition: 0.2s;
+    }
+
+    .user-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Navigation principale (3 onglets) */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .main-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      text-align: center;
+      transition: 0.2s;
+    }
+
+    .main-tab.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    /* Sous-onglets */
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    .sub-tab {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .sub-tab.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .badge-mode {
+      display: inline-block;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .badge-edit { background: var(--primary-light); color: var(--primary); }
+    .badge-read { background: #f1f5f9; color: var(--muted); }
+
+    .add-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .add-box input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .add-box button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .add-box button:disabled { opacity: 0.6; cursor: wait; }
+
+    ul.wishlist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    ul.wishlist li {
+      padding: 12px 14px;
+      background: var(--bg);
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--border);
+    }
+
+    .date-tag { font-size: 0.8rem; color: var(--muted); }
+    .placeholder-box { padding: 30px; text-align: center; color: var(--muted); background: var(--bg); border-radius: 10px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-card strong { display: block; font-size: 1.8rem; color: var(--primary); margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Atelier Coloriage</h1>
+    <div class="user-switcher">
+      <span>Connectée en tant que :</span>
+      <button class="user-btn active" id="btn-user-Mathilde" onclick="setCurrentUser('Mathilde')">Mathilde</button>
+      <button class="user-btn" id="btn-user-Julie" onclick="setCurrentUser('Julie')">Julie</button>
+    </div>
+  </header>
+
+  <!-- 3 Onglets principaux -->
+  <nav class="main-tabs">
+    <button class="main-tab active" id="tab-Mathilde" onclick="setMainTab('Mathilde')">Les coloriages de Mathilde</button>
+    <button class="main-tab" id="tab-Julie" onclick="setMainTab('Julie')">Les coloriages de Julie</button>
+    <button class="main-tab" id="tab-Duo" onclick="setMainTab('Duo')">Mathilde et Julie</button>
+  </nav>
+
+  <!-- Zone de contenu dynamique -->
+  <main class="panel" id="app-content"></main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyD12im7lQNgxM01IfY-uhpSWOgbU178kdunoAWZeTY26V3ta8fOX0HEKZ4J49KMHbn/exec";
+
+    let currentUser = "Mathilde"; // Qui utilise le site actuellement
+    let activeMainTab = "Mathilde"; // Onglet principal affiché
+    let activeSubTab = "envies"; // Sous-onglet affiché par défaut pour tester
+    let wishlistData = []; // Données chargées depuis Google Sheets
+    let isLoading = false;
+
+    const SUB_TABS = [
+      { id: "livres", label: "Mes livres de coloriages possédés" },
+      { id: "trackers", label: "Mes trackers" },
+      { id: "pac", label: "Ma PAC" },
+      { id: "stats", label: "Mes statistiques" },
+      { id: "envies", label: "Mes envies" }
+    ];
+
+    function setCurrentUser(user) {
+      currentUser = user;
+      document.getElementById("btn-user-Mathilde").classList.toggle("active", user === "Mathilde");
+      document.getElementById("btn-user-Julie").classList.toggle("active", user === "Julie");
+      render();
+    }
+
+    function setMainTab(tab) {
+      activeMainTab = tab;
+      document.getElementById("tab-Mathilde").classList.toggle("active", tab === "Mathilde");
+      document.getElementById("tab-Julie").classList.toggle("active", tab === "Julie");
+      document.getElementById("tab-Duo").classList.toggle("active", tab === "Duo");
+      render();
+    }
+
+    function setSubTab(sub) {
+      activeSubTab = sub;
+      render();
+    }
+
+    // Charger les données partagées depuis Google Sheets
+    async function loadData() {
+      isLoading = true;
+      render();
+      try {
+        const res = await fetch(API_URL);
+        wishlistData = await res.json();
+      } catch (err) {
+        console.error("Erreur de chargement :", err);
+      }
+      isLoading = false;
+      render();
+    }
+
+    // Ajouter un livre dans la base partagée
+    async function addBook() {
+      const input = document.getElementById("book-input");
+      const btn = document.getElementById("add-btn");
+      const title = input.value.trim();
+      if (!title) return;
+
+      btn.disabled = true;
+      btn.textContent = "Enregistrement...";
+
+      // Ajout visuel immédiat
+      wishlistData.push({
+        artiste: currentUser,
+        livre: title,
+        date: new Date().toLocaleDateString("fr-FR")
+      });
+      input.value = "";
+      render();
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ artiste: currentUser, livre: title })
+        });
+        await loadData();
+      } catch (err) {
+        alert("Erreur lors de la sauvegarde en ligne.");
+      }
+    }
+
+    function render() {
+      const container = document.getElementById("app-content");
+
+      // 1. Onglet "Mathilde et Julie" (Visualisation uniquement)
+      if (activeMainTab === "Duo") {
+        const nbMathilde = wishlistData.filter(item => item.artiste === "Mathilde").length;
+        const nbJulie = wishlistData.filter(item => item.artiste === "Julie").length;
+
+        container.innerHTML = `
+          <span class="badge-mode badge-read">Vue commune • Visualisation uniquement</span>
+          <h2>Résumé statistique — Mathilde & Julie</h2>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span>Envies de Mathilde</span>
+              <strong>${nbMathilde}</strong>
+            </div>
+            <div class="stat-card">
+              <span>Envies de Julie</span>
+              <strong>${nbJulie}</strong>
+            </div>
+            <div class="stat-card">
+              <span>Total des envies cumulées</span>
+              <strong>${nbMathilde + nbJulie}</strong>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 2. Onglets individuels ("Mathilde" ou "Julie")
+      const owner = activeMainTab;
+      const canEdit = (currentUser === owner);
+
+      const subTabsHtml = SUB_TABS.map(st => `
+        <button class="sub-tab ${activeSubTab === st.id ? 'active' : ''}" onclick="setSubTab('${st.id}')">
+          ${st.label}
+        </button>
+      `).join("");
+
+      let subContentHtml = "";
+
+      if (activeSubTab === "envies") {
+        const userBooks = wishlistData.filter(item => item.artiste === owner);
+
+        const formHtml = canEdit ? `
+          <div class="add-box">
+            <input type="text" id="book-input" placeholder="Ex : Disney Mystères Tome 11..." onkeydown="if(event.key==='Enter') addBook()" />
+            <button id="add-btn" onclick="addBook()">+ Ajouter à mes envies</button>
+          </div>
+        ` : "";
+
+        const listHtml = isLoading
+          ? `<p>Chargement des données partagées...</p>`
+          : userBooks.length === 0
+            ? `<div class="placeholder-box">Aucun livre dans les envies de ${owner} pour le moment.</div>`
+            : `<ul class="wishlist">
+                ${userBooks.map(b => `
+                  <li>
+                    <span><strong>${b.livre}</strong></span>
+                    <span class="date-tag">Ajouté le ${b.date || "aujourd'hui"}</span>
+                  </li>
+                `).join("")}
+              </ul>`;
+
+        subContentHtml = `
+          ${formHtml}
+          ${listHtml}
+        `;
+      } else {
+        const currentSubLabel = SUB_TABS.find(s => s.id === activeSubTab).label;
+        subContentHtml = `
+          <div class="placeholder-box">
+            Section <strong>« ${currentSubLabel} »</strong> de ${owner} — prête à être développée.
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <span class="badge-mode ${canEdit ? 'badge-edit' : 'badge-read'}">
+          ${canEdit ? '✏️ Mode édition : tu es sur ton espace' : '👁️ Lecture seule : tu consultes l’espace de ' + owner}
+        </span>
+        <div class="sub-tabs">${subTabsHtml}</div>
+        ${subContentHtml}
+      `;
+    }
+
+    // Lancement initial
+    loadData();
+  </script>
+</body>
+</html>
