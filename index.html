@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
@@ -34,7 +34,7 @@
       display: flex;
       flex-direction: column;
       padding: 20px;
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
     }
 
@@ -186,6 +186,7 @@
       .home-bottom { grid-template-columns: 1fr; }
     }
 
+    .left-stack,
     .right-stack {
       display: flex;
       flex-direction: column;
@@ -238,7 +239,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 440px;
+      max-height: 300px;
       overflow-y: auto;
     }
 
@@ -382,13 +383,13 @@
     /* VUE LATÉRALE */
     .library-layout {
       display: grid;
-      grid-template-columns: 250px 1fr;
+      grid-template-columns: 240px 1fr;
       gap: 20px;
       flex: 1;
       align-items: start;
     }
 
-    @media (max-width: 780px) {
+    @media (max-width: 820px) {
       .library-layout { grid-template-columns: 1fr; }
     }
 
@@ -496,6 +497,142 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
+    }
+
+    /* TIER-LIST CÔTE À CÔTE (JULIE & MATHILDE) */
+    .tierlist-duo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .tierlist-duo-grid { grid-template-columns: 1fr; }
+    }
+
+    .person-tier-panel {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .person-tier-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .person-tier-header h3 {
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .tier-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+      min-height: 76px;
+    }
+
+    .tier-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1e293b;
+      border-right: 1px solid var(--border);
+    }
+
+    .tier-badge.t-excellent { background: #dcfce7; color: #166534; }
+    .tier-badge.t-bien { background: #e0f2fe; color: #075985; }
+    .tier-badge.t-moyen { background: #fef9c3; color: #854d0e; }
+    .tier-badge.t-bof { background: #ffedd5; color: #9a3412; }
+    .tier-badge.t-super-nul { background: #fee2e2; color: #991b1b; }
+
+    .tier-drop-zone {
+      padding: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      align-content: flex-start;
+    }
+
+    .tier-drop-zone.drag-over {
+      background: var(--primary-soft);
+      outline: 2px dashed var(--primary);
+      outline-offset: -3px;
+    }
+
+    .tier-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px 4px 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tier-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .tier-chip img {
+      width: 24px;
+      height: 32px;
+      object-fit: cover;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .unranked-box {
+      margin-top: 6px;
+      background: var(--surface);
+      border: 1.5px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .unranked-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .unranked-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 44px;
+    }
+
+    .unranked-list.drag-over {
+      background: #f1f5f9;
+      border-radius: 8px;
     }
 
     /* GRILLE DES LIVRES */
@@ -789,6 +926,25 @@
       flex-shrink: 0;
     }
 
+    .tier-choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: 0.15s;
+    }
+
+    .tier-choice-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
     /* RONDS COLORIAGES */
     .circles-grid {
       display: grid;
@@ -901,12 +1057,46 @@
       }
     ];
 
+    const CHALLENGE_CATEGORIES = [
+      { id: "fil-rouge", label: "Fil rouge" },
+      { id: "bingo-colo", label: "Bingo colo" },
+      { id: "tiers-list", label: "Tiers-List" }
+    ];
+
+    const TIER_LISTS_CONFIG = [
+      {
+        id: "mystere-disney",
+        label: "Livre mystère Disney",
+        match: (book) => book.category === "mysteres" && book.subcategory === "Disney"
+      },
+      {
+        id: "mystere-licence",
+        label: "Livres mystère Licence",
+        match: (book) => book.category === "mysteres" && book.subcategory === "Licences"
+      },
+      {
+        id: "mystere-hors-disney",
+        label: "Livre mystère hors disney",
+        match: (book) => book.category === "mysteres" && book.subcategory === "Hors Disney"
+      }
+    ];
+
+    const TIER_LEVELS = [
+      { id: "excellent", label: "Excellent", cssClass: "t-excellent" },
+      { id: "bien", label: "Bien", cssClass: "t-bien" },
+      { id: "moyen", label: "Moyen", cssClass: "t-moyen" },
+      { id: "bof", label: "Bof", cssClass: "t-bof" },
+      { id: "super-nul", label: "Super nul", cssClass: "t-super-nul" }
+    ];
+
     let currentUser = "Mathilde";
     let currentView = "home";
     let activeLibCategory = "livres";
     let activeEnsembleCat = "mysteres";
     let activeEnsembleSub = "Disney";
     let activeParutionsTab = "apercu";
+    let activeChallengeCategory = "tiers-list";
+    let activeTierListId = "mystere-disney";
 
     let isLoading = false;
     let isSyncing = false;
@@ -918,6 +1108,7 @@
       catalog: [],
       livres: [],
       logs: [],
+      tierLists: {},
       updatedAt: 0
     };
 
@@ -941,6 +1132,9 @@
           ...b,
           cover: sanitizeDriveUrl(b.cover)
         }));
+      }
+      if (!stateObj.tierLists || typeof stateObj.tierLists !== "object") {
+        stateObj.tierLists = {};
       }
     }
 
@@ -1021,1123 +1215,70 @@
       render();
     }
 
+    function openChallenge(catId = "tiers-list") {
+      currentView = "challenge";
+      activeChallengeCategory = catId;
+      render();
+    }
+
+    function openMuseePlaceholder() {
+      currentView = "musee";
+      render();
+    }
+
     function setLibCategory(catId) {
       activeLibCategory = catId;
       render();
     }
 
-    // DATES & DÉCOMPTE QUOTIDIEN
-    function getTodayIsoLocal() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+    // GESTION DES TIERS-LISTS (JULIE & MATHILDE)
+    function getBookTier(person, listId, bookId) {
+      const tiers = appState.tierLists && appState.tierLists[person] && appState.tierLists[person][listId];
+      if (!tiers || typeof tiers !== "object") return null;
+      return tiers[bookId] || null;
     }
 
-    function daysUntilRelease(dateIso) {
-      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return null;
-      const [y, m, d] = dateIso.split("-").map(Number);
-      const target = new Date(y, m - 1, d);
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const diffMs = target.getTime() - today.getTime();
-      return Math.round(diffMs / (1000 * 60 * 60 * 24));
-    }
-
-    function formatDateFr(dateIso) {
-      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return dateIso || "Date non précisée";
-      const [y, m, d] = dateIso.split("-");
-      return `${d}/${m}/${y}`;
-    }
-
-    function getLastAndNextReleases() {
-      const todayIso = getTodayIsoLocal();
-      const datedBooks = appState.catalog.filter(b => b.dateParution && /^\d{4}-\d{2}-\d{2}$/.test(b.dateParution));
-
-      const pastOrTodayDates = datedBooks
-        .map(b => b.dateParution)
-        .filter(d => d <= todayIso)
-        .sort();
-      const latestPastDate = pastOrTodayDates.length ? pastOrTodayDates[pastOrTodayDates.length - 1] : null;
-      const lastBooks = latestPastDate ? datedBooks.filter(b => b.dateParution === latestPastDate) : [];
-
-      const futureDates = datedBooks
-        .map(b => b.dateParution)
-        .filter(d => d > todayIso)
-        .sort();
-      const nextReleaseDate = futureDates.length ? futureDates[0] : null;
-      const nextBooks = nextReleaseDate ? datedBooks.filter(b => b.dateParution === nextReleaseDate) : [];
-
-      return { lastBooks, nextBooks };
-    }
-
-    // CHARGEMENT & SAUVEGARDE GOOGLE SHEETS + SECOURS LOCAL
-    async function loadState() {
-      isLoading = true;
-      updateSaveStatus("Chargement...", "pending");
-      const localData = readLocalBackup();
-      if (localData) {
-        if (Array.isArray(localData.catalog)) appState.catalog = localData.catalog;
-        if (Array.isArray(localData.livres)) appState.livres = localData.livres;
-        if (Array.isArray(localData.logs)) {
-          appState.logs = localData.logs.filter(l => l.type === "coloriage" || l.type === "acquisition");
-        }
-        appState.updatedAt = localData.updatedAt || 0;
-        sanitizeStateImages(appState);
+    async function setBookTier(person, listId, bookId, tierIdOrNull) {
+      if (!appState.tierLists || typeof appState.tierLists !== "object") {
+        appState.tierLists = {};
       }
-      render();
-
-      try {
-        const res = await fetch(API_URL + "?t=" + Date.now());
-        const remoteData = await res.json();
-        if (remoteData) {
-          sanitizeStateImages(remoteData);
-          const remoteTime = Number(remoteData.updatedAt) || 0;
-          const localTime = Number(appState.updatedAt) || 0;
-
-          if (localTime > remoteTime && (appState.catalog.length > 0 || appState.livres.length > 0)) {
-            updateSaveStatus("Sauvegarde locale récupérée", "pending");
-            hasUnsavedChanges = true;
-            await saveState(false);
-          } else {
-            if (Array.isArray(remoteData.catalog)) appState.catalog = remoteData.catalog;
-            if (Array.isArray(remoteData.livres)) appState.livres = remoteData.livres;
-            if (Array.isArray(remoteData.logs)) {
-              appState.logs = remoteData.logs.filter(l => l.type === "coloriage" || l.type === "acquisition");
-            }
-            appState.updatedAt = remoteTime;
-            saveLocalBackup();
-            updateSaveStatus("Synchronisé", "ok");
-          }
-        }
-      } catch (e) {
-        console.error("Erreur lecture BDD :", e);
-        updateSaveStatus("Hors-ligne (copie locale)", "err");
+      if (!appState.tierLists[person] || typeof appState.tierLists[person] !== "object") {
+        appState.tierLists[person] = {};
       }
-      isLoading = false;
-      render();
-    }
-
-    async function saveState(manualClick = false) {
-      saveLocalBackup();
-      hasUnsavedChanges = true;
-      isSyncing = true;
-      updateSaveStatus("Enregistrement...", "pending");
-
-      const payload = JSON.stringify({
-        catalog: appState.catalog,
-        livres: appState.livres,
-        logs: appState.logs,
-        updatedAt: appState.updatedAt
-      });
-
-      try {
-        const response = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: payload
-        });
-
-        if (!response.ok) {
-          throw new Error("HTTP " + response.status);
-        }
-
-        const result = await response.json();
-        if (result && result.status === "ok") {
-          hasUnsavedChanges = false;
-          const nowStr = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-          updateSaveStatus("Enregistré à " + nowStr, "ok");
-        } else {
-          throw new Error(result && result.message ? result.message : "Réponse inattendue");
-        }
-      } catch (e) {
-        console.error("Erreur sauvegarde BDD :", e);
-        updateSaveStatus("Non envoyé (gardé en local)", "err");
-        if (manualClick) {
-          alert("L'envoi vers Google Sheets a échoué. Tes données restent gardées sur cet appareil : réessaie en cliquant sur Enregistrer.");
-        }
-      } finally {
-        isSyncing = false;
+      if (!appState.tierLists[person][listId] || typeof appState.tierLists[person][listId] !== "object") {
+        appState.tierLists[person][listId] = {};
       }
-    }
 
-    function addRecentActivity(who, type, bookTitle, pageNum = null) {
-      let detail = bookTitle;
-      let categoryLabel = "Acquisition de livre";
-
-      if (type === "coloriage") {
-        categoryLabel = "Coloriage fini";
-        detail = `${bookTitle} (n°${pageNum})`;
+      if (tierIdOrNull && TIER_LEVELS.some(t => t.id === tierIdOrNull)) {
+        appState.tierLists[person][listId][bookId] = tierIdOrNull;
       } else {
-        categoryLabel = "Acquisition de livre";
-        detail = `"${bookTitle}"`;
+        delete appState.tierLists[person][listId][bookId];
       }
 
-      appState.logs.unshift({
-        who,
-        type,
-        category: categoryLabel,
-        detail,
-        dateStr: new Date().toLocaleDateString("fr-FR")
-      });
-
-      if (appState.logs.length > 30) {
-        appState.logs = appState.logs.slice(0, 30);
-      }
+      closeModal();
+      render();
+      await saveState(false);
     }
 
-    // FONCTION CENTRALISÉE : TOUTES LES PHOTOS PARTENT VERS LE DOSSIER GOOGLE DRIVE
-    function compressImageForUpload(file, callback) {
-      if (!file || !file.type.startsWith("image/")) {
-        alert("Merci de glisser ou sélectionner un fichier image (JPG, PNG, WEBP).");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function(event) {
-        const img = new Image();
-        img.onload = function() {
-          const maxW = 1000;
-          const maxH = 1400;
-          let w = img.width;
-          let h = img.height;
-          const ratio = Math.min(maxW / w, maxH / h, 1);
-          w = Math.round(w * ratio);
-          h = Math.round(h * ratio);
-
-          const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL("image/jpeg", 0.82));
-        };
-        img.src = event.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function uploadPhotoToDrive(file, folderTag = "cover") {
-      return new Promise((resolve, reject) => {
-        compressImageForUpload(file, async (dataUrl) => {
-          isUploadingImage = true;
-          updateSaveStatus("Envoi sur Drive...", "pending");
-          const preview = document.getElementById("cover-preview-box");
-          if (preview) {
-            preview.innerHTML = `<div style="font-size:0.8rem; color:var(--warn); margin-top:6px;">Envoi de la photo vers Google Drive en cours...</div>`;
-          }
-
-          try {
-            const safeBase = (file.name || "photo")
-              .replace(/\.[^/.]+$/, "")
-              .replace(/[^a-zA-Z0-9_-]/g, "_")
-              .slice(0, 35);
-            const fileName = `${folderTag}_${safeBase}_${Date.now()}.jpg`;
-
-            const response = await fetch(API_URL, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({
-                action: "uploadImage",
-                fileName,
-                dataUrl
-              })
-            });
-
-            const result = await response.json();
-            const driveUrl = sanitizeDriveUrl(result && result.url);
-            if (result && result.status === "ok" && driveUrl) {
-              isUploadingImage = false;
-              updateSaveStatus("Photo sur Drive", "ok");
-              resolve(driveUrl);
-            } else {
-              throw new Error(result && result.message ? result.message : "Réponse Drive invalide");
-            }
-          } catch (err) {
-            isUploadingImage = false;
-            updateSaveStatus("Échec envoi Drive", "err");
-            reject(err);
-          }
-        });
-      });
-    }
-
-    async function applyUploadedCover(file) {
-      if (!file) return;
-      try {
-        const driveUrl = await uploadPhotoToDrive(file, "cover");
-        draftCoverUrl = driveUrl;
-        const preview = document.getElementById("cover-preview-box");
-        if (preview) {
-          preview.innerHTML = `<img src="${driveUrl}" alt="Aperçu couverture" /><div style="font-size:0.78rem; color:var(--primary); margin-top:4px;">Enregistrée sur Google Drive</div>`;
-        }
-      } catch (e) {
-        draftCoverUrl = "";
-        const preview = document.getElementById("cover-preview-box");
-        if (preview) {
-          preview.innerHTML = `<div style="font-size:0.78rem; color:var(--danger); margin-top:4px;">Échec de l'envoi sur Google Drive. Réessaie.</div>`;
-        }
-        alert("La photo n'a pas pu être envoyée sur Google Drive. Vérifie ton déploiement Apps Script.");
-      }
-    }
-
-    async function handleCoverDrop(event) {
-      event.preventDefault();
-      event.currentTarget.classList.remove("dragover");
-      const file = event.dataTransfer.files[0];
-      await applyUploadedCover(file);
-    }
-
-    async function handleCoverFileChange(event) {
-      const file = event.target.files[0];
-      await applyUploadedCover(file);
-    }
-
-    // MODALE : AJOUTER UN LIVRE DANS "ENSEMBLE DE LIVRES DE COLORIAGES"
-    function openAddCatalogModal() {
-      draftCoverUrl = "";
-      const catObj = ENSEMBLE_CATEGORIES.find(c => c.id === activeEnsembleCat) || ENSEMBLE_CATEGORIES[0];
+    function openTierChoiceModal(person, listId, bookId) {
+      const book = appState.catalog.find(b => b.id === bookId);
+      if (!book) return;
+      const currentTier = getBookTier(person, listId, bookId);
       const modalRoot = document.getElementById("modal-root");
 
       modalRoot.innerHTML = `
         <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
           <div class="modal-box">
             <div class="modal-header">
-              <h3>Ajouter un livre — ${activeEnsembleSub}</h3>
+              <h3>Classer « ${escapeHtml(book.titre)} » — ${person}</h3>
               <button class="close-modal" onclick="closeModal()">&times;</button>
             </div>
-            <p style="font-size:0.83rem; color:var(--muted); margin-bottom:14px;">
-              Catégorie : <strong>${catObj.label}</strong> • Sous-catégorie : <strong>${activeEnsembleSub}</strong>
+            <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+              Choisis une catégorie pour la Tier-List de <strong>${person}</strong> :
             </p>
-
-            <div class="form-group">
-              <label for="new-book-title">Titre du livre</label>
-              <input type="text" id="new-book-title" placeholder="Ex : Disney Mystères Tome 11..." />
-            </div>
-
-            <div class="form-group">
-              <label for="new-book-illustrator">Illustrateur</label>
-              <input type="text" id="new-book-illustrator" placeholder="Ex : Nom de l'illustrateur" />
-            </div>
-
-            <div class="form-group">
-              <label for="new-book-pages">Nombre de coloriages (entre 36 et 100)</label>
-              <input type="number" id="new-book-pages" min="36" max="100" value="50" />
-            </div>
-
-            <div class="form-group">
-              <label for="new-book-release">Date de parution (jusqu'au 31 mars 2028)</label>
-              <input type="date" id="new-book-release" max="2028-03-31" value="${getTodayIsoLocal()}" />
-            </div>
-
-            <div class="form-group">
-              <label>Photo de couverture (envoyée automatiquement sur Drive)</label>
-              <div class="mini-dropzone"
-                   onclick="document.getElementById('new-book-file').click()"
-                   ondragover="event.preventDefault(); this.classList.add('dragover')"
-                   ondragleave="this.classList.remove('dragover')"
-                   ondrop="handleCoverDrop(event)">
-                <div>Glisse la photo de couverture ici ou clique pour choisir une image</div>
-                <div id="cover-preview-box"></div>
-              </div>
-              <input type="file" id="new-book-file" accept="image/*" style="display:none;" onchange="handleCoverFileChange(event)" />
-            </div>
-
-            <button class="fab-add-book" style="width:100%; justify-content:center; margin-top:8px;" onclick="confirmAddCatalogBook()">
-              Enregistrer dans la base commune
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    async function confirmAddCatalogBook() {
-      if (isUploadingImage) {
-        alert("Attends la fin de l'envoi de la photo sur Google Drive.");
-        return;
-      }
-
-      const titre = document.getElementById("new-book-title").value.trim();
-      const illustrateur = document.getElementById("new-book-illustrator").value.trim() || "Inconnu";
-      let nbPages = parseInt(document.getElementById("new-book-pages").value, 10);
-      if (isNaN(nbPages)) nbPages = 50;
-      nbPages = Math.min(100, Math.max(36, nbPages));
-
-      let dateParution = document.getElementById("new-book-release").value;
-      if (!dateParution) dateParution = getTodayIsoLocal();
-      if (dateParution > "2028-03-31") dateParution = "2028-03-31";
-
-      if (!titre) {
-        alert("Merci d'indiquer le titre du livre.");
-        return;
-      }
-
-      const item = {
-        id: "cat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        category: activeEnsembleCat,
-        subcategory: activeEnsembleSub,
-        titre,
-        illustrateur,
-        nbPages,
-        dateParution,
-        cover: sanitizeDriveUrl(draftCoverUrl),
-        addedBy: currentUser,
-        createdAt: Date.now()
-      };
-
-      appState.catalog.push(item);
-      closeModal();
-      render();
-      await saveState(false);
-    }
-
-    // MODALE : MODIFIER UN LIVRE EXISTANT DANS LA BASE COMMUNE
-    function openEditCatalogModal(catalogId) {
-      const book = appState.catalog.find(b => b.id === catalogId);
-      if (!book) return;
-
-      draftCoverUrl = sanitizeDriveUrl(book.cover);
-      const safeReleaseDate = book.dateParution && book.dateParution <= "2028-03-31"
-        ? book.dateParution
-        : "2028-03-31";
-
-      const modalRoot = document.getElementById("modal-root");
-      modalRoot.innerHTML = `
-        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
-          <div class="modal-box">
-            <div class="modal-header">
-              <h3>Modifier le livre</h3>
-              <button class="close-modal" onclick="closeModal()">&times;</button>
-            </div>
-
-            <div class="form-group">
-              <label for="edit-book-cat">Catégorie</label>
-              <select id="edit-book-cat" onchange="syncEditSubOptions()">
-                ${ENSEMBLE_CATEGORIES.map(c => `
-                  <option value="${c.id}" ${book.category === c.id ? "selected" : ""}>${c.label}</option>
-                `).join("")}
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="edit-book-sub">Sous-catégorie</label>
-              <select id="edit-book-sub"></select>
-            </div>
-
-            <div class="form-group">
-              <label for="edit-book-title">Titre du livre</label>
-              <input type="text" id="edit-book-title" value="${escapeAttr(book.titre)}" />
-            </div>
-
-            <div class="form-group">
-              <label for="edit-book-illustrator">Illustrateur</label>
-              <input type="text" id="edit-book-illustrator" value="${escapeAttr(book.illustrateur || "")}" placeholder="Ex : Nom de l'illustrateur" />
-            </div>
-
-            <div class="form-group">
-              <label for="edit-book-pages">Nombre de coloriages (entre 36 et 100)</label>
-              <input type="number" id="edit-book-pages" min="36" max="100" value="${Number(book.nbPages) || 50}" />
-            </div>
-
-            <div class="form-group">
-              <label for="edit-book-release">Date de parution (jusqu'au 31 mars 2028)</label>
-              <input type="date" id="edit-book-release" max="2028-03-31" value="${escapeAttr(safeReleaseDate)}" />
-            </div>
-
-            <div class="form-group">
-              <label>Photo de couverture (envoyée automatiquement sur Drive)</label>
-              <div class="mini-dropzone"
-                   onclick="document.getElementById('edit-book-file').click()"
-                   ondragover="event.preventDefault(); this.classList.add('dragover')"
-                   ondragleave="this.classList.remove('dragover')"
-                   ondrop="handleCoverDrop(event)">
-                <div>Glisse une photo ici ou clique pour choisir une image</div>
-                <div id="cover-preview-box">
-                  ${draftCoverUrl
-                    ? `<img src="${draftCoverUrl}" alt="Aperçu couverture" /><div style="font-size:0.78rem; color:var(--primary); margin-top:4px;">Couverture liée à Google Drive</div>`
-                    : `<div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Aucune photo pour le moment</div>`}
-                </div>
-              </div>
-              <input type="file" id="edit-book-file" accept="image/*" style="display:none;" onchange="handleCoverFileChange(event)" />
-            </div>
-
-            <button class="fab-add-book" style="width:100%; justify-content:center; margin-top:8px;" onclick="confirmEditCatalogBook('${book.id}')">
-              Enregistrer les modifications
-            </button>
-          </div>
-        </div>
-      `;
-
-      syncEditSubOptions(book.subcategory);
-    }
-
-    function syncEditSubOptions(preselectedSub = null) {
-      const catSelect = document.getElementById("edit-book-cat");
-      const subSelect = document.getElementById("edit-book-sub");
-      if (!catSelect || !subSelect) return;
-
-      const catObj = ENSEMBLE_CATEGORIES.find(c => c.id === catSelect.value) || ENSEMBLE_CATEGORIES[0];
-      const targetSub = preselectedSub && catObj.subcategories.includes(preselectedSub)
-        ? preselectedSub
-        : catObj.subcategories[0];
-
-      subSelect.innerHTML = catObj.subcategories
-        .map(s => `<option value="${s}" ${s === targetSub ? "selected" : ""}>${s}</option>`)
-        .join("");
-    }
-
-    async function confirmEditCatalogBook(catalogId) {
-      if (isUploadingImage) {
-        alert("Attends la fin de l'envoi de la photo sur Google Drive.");
-        return;
-      }
-
-      const idx = appState.catalog.findIndex(b => b.id === catalogId);
-      if (idx === -1) return;
-
-      const titre = document.getElementById("edit-book-title").value.trim();
-      const illustrateur = document.getElementById("edit-book-illustrator").value.trim() || "Inconnu";
-      const category = document.getElementById("edit-book-cat").value;
-      const subcategory = document.getElementById("edit-book-sub").value;
-
-      let nbPages = parseInt(document.getElementById("edit-book-pages").value, 10);
-      if (isNaN(nbPages)) nbPages = 50;
-      nbPages = Math.min(100, Math.max(36, nbPages));
-
-      let dateParution = document.getElementById("edit-book-release").value;
-      if (!dateParution) dateParution = getTodayIsoLocal();
-      if (dateParution > "2028-03-31") dateParution = "2028-03-31";
-
-      if (!titre) {
-        alert("Merci d'indiquer le titre du livre.");
-        return;
-      }
-
-      const cleanCover = sanitizeDriveUrl(draftCoverUrl);
-
-      appState.catalog[idx] = {
-        ...appState.catalog[idx],
-        category,
-        subcategory,
-        titre,
-        illustrateur,
-        nbPages,
-        dateParution,
-        cover: cleanCover
-      };
-
-      appState.livres = appState.livres.map(userBook => {
-        if (userBook.catalogId !== catalogId) return userBook;
-        const validPages = (userBook.completedPages || []).filter(p => p >= 1 && p <= nbPages);
-        return {
-          ...userBook,
-          titre,
-          illustrateur,
-          dateParution,
-          nbPages,
-          cover: cleanCover,
-          completedPages: validPages
-        };
-      });
-
-      closeModal();
-      render();
-      await saveState(false);
-    }
-
-    // SUPPRIMER UN LIVRE DE LA BASE COMMUNE ("ENSEMBLE DE LIVRES DE COLORIAGES")
-    async function deleteCatalogBook(catalogId) {
-      const book = appState.catalog.find(b => b.id === catalogId);
-      if (!book) return;
-
-      const ok = confirm(`Supprimer « ${book.titre} » de l'ensemble commun ? Cela supprimera aussi les exemplaires associés dans « Mes livres » de Mathilde et Julie.`);
-      if (!ok) return;
-
-      appState.catalog = appState.catalog.filter(b => b.id !== catalogId);
-      appState.livres = appState.livres.filter(b => b.catalogId !== catalogId);
-      render();
-      await saveState(false);
-    }
-
-    // MODALE : AJOUTER UN LIVRE DANS "MES LIVRES"
-    function openAcquireBookModal() {
-      if (appState.catalog.length === 0) {
-        alert("Aucun livre n'est encore dans « Ensemble de livres de coloriages ». Ajoute-en un d'abord !");
-        return;
-      }
-
-      const first = appState.catalog[0];
-      const firstCover = sanitizeDriveUrl(first.cover);
-      const modalRoot = document.getElementById("modal-root");
-
-      modalRoot.innerHTML = `
-        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
-          <div class="modal-box">
-            <div class="modal-header">
-              <h3>Ajouter un livre à Mes livres</h3>
-              <button class="close-modal" onclick="closeModal()">&times;</button>
-            </div>
-
-            <div class="form-group">
-              <label for="acq-select">Choisir un livre dans l'ensemble commun</label>
-              <select id="acq-select" onchange="onAcquireBookSelect()">
-                ${appState.catalog.map(b => `
-                  <option value="${b.id}">${b.titre} (${b.category === 'mysteres' ? 'Mystères' : 'Cozy colo'} • ${b.subcategory})</option>
-                `).join("")}
-              </select>
-            </div>
-
-            <div id="acq-preview" class="preview-card">
-              ${firstCover ? `<img src="${firstCover}" alt="${escapeAttr(first.titre)}" />` : `<span>📖</span>`}
-              <div>
-                <div><strong>${escapeHtml(first.titre)}</strong></div>
-                <div style="font-size:0.8rem; color:var(--muted);">Parution : ${formatDateFr(first.dateParution)}</div>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label>Illustrateur</label>
-              <input type="text" id="acq-illustrator" value="${escapeAttr(first.illustrateur)}" readonly />
-            </div>
-
-            <div class="form-group">
-              <label>Nombre de coloriages</label>
-              <input type="number" id="acq-pages" value="${first.nbPages}" readonly />
-            </div>
-
-            <div class="form-group">
-              <label for="acq-date">Date d'acquisition (Novembre 2026 à Décembre 2028)</label>
-              <input type="date" id="acq-date" min="2026-11-01" max="2028-12-31" value="2026-11-28" />
-            </div>
-
-            <button class="fab-add-book" style="width:100%; justify-content:center; margin-top:8px;" onclick="confirmAcquireBook()">
-              Ajouter à ma bibliothèque
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    function onAcquireBookSelect() {
-      const id = document.getElementById("acq-select").value;
-      const found = appState.catalog.find(b => b.id === id);
-      if (!found) return;
-      const foundCover = sanitizeDriveUrl(found.cover);
-      document.getElementById("acq-illustrator").value = found.illustrateur;
-      document.getElementById("acq-pages").value = found.nbPages;
-      document.getElementById("acq-preview").innerHTML = `
-        ${foundCover ? `<img src="${foundCover}" alt="${escapeAttr(found.titre)}" />` : `<span>📖</span>`}
-        <div>
-          <div><strong>${escapeHtml(found.titre)}</strong></div>
-          <div style="font-size:0.8rem; color:var(--muted);">Parution : ${formatDateFr(found.dateParution)}</div>
-        </div>
-      `;
-    }
-
-    async function confirmAcquireBook() {
-      const id = document.getElementById("acq-select").value;
-      const found = appState.catalog.find(b => b.id === id);
-      if (!found) return;
-
-      const dateAjout = document.getElementById("acq-date").value || "2026-11-28";
-
-      const userBook = {
-        id: "userbook_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        owner: currentUser,
-        catalogId: found.id,
-        titre: found.titre,
-        illustrateur: found.illustrateur,
-        dateParution: found.dateParution,
-        nbPages: found.nbPages,
-        cover: sanitizeDriveUrl(found.cover),
-        dateAjout,
-        completedPages: []
-      };
-
-      appState.livres.push(userBook);
-      addRecentActivity(currentUser, "acquisition", found.titre);
-      closeModal();
-      render();
-      await saveState(false);
-    }
-
-    // SUPPRIMER UN LIVRE DE "MES LIVRES"
-    async function deleteUserBook(bookId) {
-      const book = appState.livres.find(b => b.id === bookId);
-      if (!book) return;
-      if (currentUser !== book.owner) {
-        alert("Tu ne peux supprimer que les livres de ta propre bibliothèque.");
-        return;
-      }
-
-      const ok = confirm(`Supprimer « ${book.titre} » de la bibliothèque de ${book.owner} ? Il sera retiré des statistiques et de sa liste.`);
-      if (!ok) return;
-
-      appState.livres = appState.livres.filter(b => b.id !== bookId);
-      render();
-      await saveState(false);
-    }
-
-    // TRACKER DES RONDS DE COLORIAGES (1 À N)
-    function openBookTracker(bookId) {
-      const book = appState.livres.find(b => b.id === bookId);
-      if (!book) return;
-
-      const canEdit = (currentUser === book.owner);
-      const total = Math.min(100, Math.max(36, Number(book.nbPages) || 50));
-      const doneSet = new Set(book.completedPages || []);
-      const pct = Math.round((doneSet.size / total) * 100);
-
-      let circlesHtml = "";
-      for (let i = 1; i <= total; i++) {
-        const isDone = doneSet.has(i);
-        circlesHtml += `
-          <div class="colo-circle ${isDone ? 'done' : ''} ${!canEdit ? 'readonly' : ''}"
-               onclick="${canEdit ? `togglePage('${book.id}', ${i})` : ''}">
-            ${i}
-          </div>
-        `;
-      }
-
-      const modalRoot = document.getElementById("modal-root");
-      modalRoot.innerHTML = `
-        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
-          <div class="modal-box">
-            <div class="modal-header">
-              <h3>${escapeHtml(book.titre)} — ${doneSet.size}/${total} (${pct}%)</h3>
-              <button class="close-modal" onclick="closeModal()">&times;</button>
-            </div>
-            <p style="font-size:0.84rem; color:var(--muted);">
-              ${canEdit ? "Clique sur les numéros des coloriages finis :" : "Consultation seule (bibliothèque de " + book.owner + ")."}
-            </p>
-            <div class="circles-grid">
-              ${circlesHtml}
-            </div>
-            <button class="fab-add-book" style="width:100%; justify-content:center;" onclick="closeModal()">
-              Fermer
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    async function togglePage(bookId, pageNum) {
-      const book = appState.livres.find(b => b.id === bookId);
-      if (!book || currentUser !== book.owner) return;
-
-      if (!Array.isArray(book.completedPages)) book.completedPages = [];
-      const idx = book.completedPages.indexOf(pageNum);
-
-      if (idx === -1) {
-        book.completedPages.push(pageNum);
-        addRecentActivity(currentUser, "coloriage", book.titre, pageNum);
-      } else {
-        book.completedPages.splice(idx, 1);
-      }
-
-      openBookTracker(bookId);
-      render();
-      await saveState(false);
-    }
-
-    function closeModal() {
-      draftCoverUrl = "";
-      document.getElementById("modal-root").innerHTML = "";
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function escapeAttr(str) {
-      return String(str || "").replace(/"/g, "&quot;");
-    }
-
-    function renderReleaseBookCard(book, isFuture) {
-      const days = daysUntilRelease(book.dateParution);
-      const coverUrl = sanitizeDriveUrl(book.cover);
-      const countdownHtml = isFuture && typeof days === "number"
-        ? `<div class="countdown-pill">Ce livre va paraître dans ${days} jour${days > 1 ? "s" : ""}</div>`
-        : "";
-
-      return `
-        <div class="release-book-mini">
-          <div class="release-thumb">
-            ${coverUrl ? `<img src="${coverUrl}" alt="${escapeAttr(book.titre)}" loading="lazy" />` : `📘`}
-          </div>
-          <div style="flex:1; min-width:0;">
-            <div style="font-weight:700; font-size:0.86rem; color:var(--text);">${escapeHtml(book.titre)}</div>
-            <div class="release-meta">Illustrateur : ${escapeHtml(book.illustrateur || "Inconnu")}</div>
-            <div class="release-meta">Parution : ${formatDateFr(book.dateParution)}</div>
-            ${countdownHtml}
-          </div>
-        </div>
-      `;
-    }
-
-    // RENDU PRINCIPAL
-    function render() {
-      const app = document.getElementById("app");
-
-      // 1. INTERFACE PRINCIPALE (ACCUEIL)
-      if (currentView === "home") {
-        const logsHtml = isLoading
-          ? `<p style="color:var(--muted); font-size:0.9rem;">Chargement...</p>`
-          : appState.logs.length === 0
-            ? `<p style="color:var(--muted); font-size:0.9rem;">Aucun coloriage fini ou livre acquis récemment.</p>`
-            : `<ul class="feed-list">
-                ${appState.logs.slice(0, 15).map(item => `
-                  <li class="feed-item">
-                    <span class="feed-dot ${item.who === 'Julie' ? 'julie' : ''}"></span>
-                    <div>
-                      <strong>${item.who}</strong> - ${item.category} : <strong>${escapeHtml(item.detail)}</strong>
-                    </div>
-                  </li>
-                `).join("")}
-              </ul>`;
-
-        const { lastBooks, nextBooks } = getLastAndNextReleases();
-
-        const lastReleaseHtml = lastBooks.length
-          ? lastBooks.map(b => renderReleaseBookCard(b, false)).join("")
-          : `<div class="release-meta">Aucune parution passée enregistrée.</div>`;
-
-        const nextReleaseHtml = nextBooks.length
-          ? nextBooks.map(b => renderReleaseBookCard(b, true)).join("")
-          : `<div class="release-meta">Aucune prochaine parution planifiée.</div>`;
-
-        const recentCatalog = [...appState.catalog]
-          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-          .slice(0, 3);
-
-        const ensemblePreviewHtml = recentCatalog.length
-          ? `<div class="mini-catalog-row">
-              ${recentCatalog.map(item => {
-                const cUrl = sanitizeDriveUrl(item.cover);
-                return `
-                  <div class="mini-cat-card">
-                    <div class="mini-cat-cover">
-                      ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(item.titre)}" loading="lazy" />` : `<span>📘<br>${escapeHtml(item.titre)}</span>`}
-                    </div>
-                    <div style="font-weight:700; font-size:0.8rem;">${escapeHtml(item.titre)}</div>
-                    <div style="font-size:0.72rem; color:var(--muted);">${item.subcategory}</div>
-                  </div>
-                `;
-              }).join("")}
-            </div>`
-          : `<div class="release-meta">Aucun livre dans la base commune pour le moment. Clique ici pour en ajouter !</div>`;
-
-        app.innerHTML = `
-          <section class="home-cards">
-            <div class="nav-card" onclick="openLibrary('Mathilde')">
-              <div class="nav-card-icon">📚</div>
-              <h2>La bibliothèque de Mathilde</h2>
-              <p>${currentUser === 'Mathilde' ? '✏️ Modifier mon espace' : '👁️ Consulter ses coloriages'}</p>
-            </div>
-
-            <div class="nav-card" onclick="openLibrary('Julie')">
-              <div class="nav-card-icon">🎨</div>
-              <h2>La bibliothèque de Julie</h2>
-              <p>${currentUser === 'Julie' ? '✏️ Modifier mon espace' : '👁️ Consulter ses coloriages'}</p>
-            </div>
-
-            <div class="nav-card" onclick="openGlobalStats()">
-              <div class="nav-card-icon">📊</div>
-              <h2>Statistiques cumulées</h2>
-              <p>Vue d'ensemble Mathilde & Julie</p>
-            </div>
-          </section>
-
-          <section class="home-bottom">
-            <div class="box-card">
-              <h3>
-                <span>Ajouts récents</span>
-              </h3>
-              ${logsHtml}
-            </div>
-
-            <div class="right-stack">
-              <div class="box-card clickable-panel" onclick="openParutions()">
-                <h3>
-                  <span>Dernière et Prochaine parutions</span>
-                  <span class="panel-hint">Ouvrir le menu →</span>
-                </h3>
-                <div class="releases-split">
-                  <div class="release-col">
-                    <div class="release-col-title">Dernière Parution</div>
-                    ${lastReleaseHtml}
-                  </div>
-                  <div class="release-col">
-                    <div class="release-col-title">Prochaine Parution</div>
-                    ${nextReleaseHtml}
-                  </div>
-                </div>
-              </div>
-
-              <div class="box-card clickable-panel" onclick="openEnsemble()">
-                <h3>
-                  <span>Ensemble de livres de coloriages</span>
-                  <span class="panel-hint">Base commune →</span>
-                </h3>
-                ${ensemblePreviewHtml}
-              </div>
-            </div>
-          </section>
-        `;
-        return;
-      }
-
-      // 2. MENU DÉDIÉ : DERNIÈRE ET PROCHAINE PARUTIONS
-      if (currentView === "parutions") {
-        const { lastBooks, nextBooks } = getLastAndNextReleases();
-
-        app.innerHTML = `
-          <div class="library-layout">
-            <aside class="sidebar">
-              <button class="side-btn ${activeParutionsTab === 'apercu' ? 'active' : ''}" onclick="activeParutionsTab='apercu'; render();">
-                Dernière & Prochaine parutions
+            ${TIER_LEVELS.map(level => `
+              <button class="tier-choice-btn" onclick="setBookTier('${person}', '${listId}', '${bookId}', '${level.id}')">
+                ${level.label} ${currentTier === level.id ? "✓" : ""}
               </button>
-              <button class="side-btn ${activeParutionsTab === 'calendrier' ? 'active' : ''}" onclick="activeParutionsTab='calendrier'; render();">
-                Toutes les parutions datées
-              </button>
-              <button class="side-btn back-btn" onclick="goHome()">← Retour au menu principal</button>
-            </aside>
-
-            <main class="main-area">
-              <div class="area-header">
-                <h2>Dernière et Prochaine parutions</h2>
-                <span class="mode-tag mode-edit">Mise à jour quotidienne automatique</span>
-              </div>
-
-              ${activeParutionsTab === "apercu" ? `
-                <div class="releases-split">
-                  <div class="release-col">
-                    <div class="release-col-title">Dernière Parution</div>
-                    ${lastBooks.length ? lastBooks.map(b => renderReleaseBookCard(b, false)).join("") : `<div class="release-meta">Aucune parution passée.</div>`}
-                  </div>
-                  <div class="release-col">
-                    <div class="release-col-title">Prochaine Parution</div>
-                    ${nextBooks.length ? nextBooks.map(b => renderReleaseBookCard(b, true)).join("") : `<div class="release-meta">Aucune parution à venir.</div>`}
-                  </div>
-                </div>
-              ` : `
-                <div class="books-grid">
-                  ${[...appState.catalog]
-                    .filter(b => b.dateParution)
-                    .sort((a, b) => a.dateParution.localeCompare(b.dateParution))
-                    .map(b => {
-                      const d = daysUntilRelease(b.dateParution);
-                      const cUrl = sanitizeDriveUrl(b.cover);
-                      return `
-                        <div class="book-card">
-                          <div class="book-cover">
-                            ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(b.titre)}" loading="lazy" />` : `<span>📘<br>${escapeHtml(b.titre)}</span>`}
-                          </div>
-                          <div class="book-info-box">
-                            <div class="book-title" style="padding-right:0;">${escapeHtml(b.titre)}</div>
-                            <div class="book-meta">Illustrateur : ${escapeHtml(b.illustrateur)}<br>Parution : ${formatDateFr(b.dateParution)}</div>
-                            ${typeof d === "number" && d > 0 ? `<div class="countdown-pill">Ce livre va paraître dans ${d} jour${d > 1 ? "s" : ""}</div>` : `<div class="progress-text">Paru</div>`}
-                          </div>
-                        </div>
-                      `;
-                    }).join("") || `<div class="placeholder-section">Aucun livre daté enregistré.</div>`}
-                </div>
-              `}
-            </main>
-          </div>
-        `;
-        return;
-      }
-
-      // 3. BASE COMMUNE : ENSEMBLE DE LIVRES DE COLORIAGES
-      if (currentView === "ensemble") {
-        const currentCat = ENSEMBLE_CATEGORIES.find(c => c.id === activeEnsembleCat) || ENSEMBLE_CATEGORIES[0];
-        if (!currentCat.subcategories.includes(activeEnsembleSub)) {
-          activeEnsembleSub = currentCat.subcategories[0];
-        }
-
-        const filteredBooks = appState.catalog.filter(
-          b => b.category === activeEnsembleCat && b.subcategory === activeEnsembleSub
-        );
-
-        const sidebarHtml = ENSEMBLE_CATEGORIES.map(cat => `
-          <button class="side-btn ${activeEnsembleCat === cat.id ? 'active' : ''}"
-                  onclick="activeEnsembleCat='${cat.id}'; activeEnsembleSub='${cat.subcategories[0]}'; render();">
-            ${cat.label}
-          </button>
-        `).join("") + `<button class="side-btn back-btn" onclick="goHome()">← Retour au menu principal</button>`;
-
-        const subcatHtml = currentCat.subcategories.map(sub => `
-          <button class="subcat-pill ${activeEnsembleSub === sub ? 'active' : ''}"
-                  onclick="activeEnsembleSub='${sub}'; render();">
-            ${sub}
-          </button>
-        `).join("");
-
-        const gridHtml = filteredBooks.length
-          ? `<div class="books-grid">
-              ${filteredBooks.map(item => {
-                const cUrl = sanitizeDriveUrl(item.cover);
-                return `
-                  <div class="book-card">
-                    <div class="book-cover">
-                      <button class="btn-edit-book" title="Modifier ce livre" onclick="openEditCatalogModal('${item.id}')">Modifier</button>
-                      <button class="btn-delete-book" title="Supprimer ce livre" onclick="deleteCatalogBook('${item.id}')">Supprimer</button>
-                      ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(item.titre)}" loading="lazy" />` : `<span>📘<br>${escapeHtml(item.titre)}</span>`}
-                    </div>
-                    <div class="book-info-box">
-                      <div class="book-title" style="padding-right:0;">${escapeHtml(item.titre)}</div>
-                      <div class="book-meta">
-                        Illustrateur : ${escapeHtml(item.illustrateur)}<br>
-                        Parution : ${formatDateFr(item.dateParution)}
-                      </div>
-                      <div class="progress-text">${item.nbPages} coloriages</div>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>`
-          : `<div class="placeholder-section">Aucun livre dans <strong>${currentCat.label} — ${activeEnsembleSub}</strong> pour le moment.</div>`;
-
-        app.innerHTML = `
-          <div class="library-layout">
-            <aside class="sidebar">${sidebarHtml}</aside>
-            <main class="main-area">
-              <div class="area-header">
-                <h2>Ensemble de livres de coloriages — ${currentCat.label}</h2>
-                <span class="mode-tag mode-edit">Base commune Mathilde & Julie</span>
-              </div>
-              <div class="subcat-bar">${subcatHtml}</div>
-              ${gridHtml}
-              <div class="add-book-fab-wrap">
-                <button class="fab-add-book" onclick="openAddCatalogModal()">
-                  <span style="font-size:1.2rem;">+</span> Ajouter un livre (${activeEnsembleSub})
-                </button>
-              </div>
-            </main>
-          </div>
-        `;
-        return;
-      }
-
-      // 4. STATISTIQUES CUMULÉES
-      if (currentView === "stats-cumulees") {
-        const livresM = appState.livres.filter(b => b.owner === "Mathilde");
-        const livresJ = appState.livres.filter(b => b.owner === "Julie");
-        const colosM = livresM.reduce((acc, b) => acc + (b.completedPages ? b.completedPages.length : 0), 0);
-        const colosJ = livresJ.reduce((acc, b) => acc + (b.completedPages ? b.completedPages.length : 0), 0);
-
-        app.innerHTML = `
-          <div class="main-area">
-            <div class="area-header">
-              <h2>Statistiques cumulées — Mathilde & Julie</h2>
-              <button class="side-btn back-btn" style="width:auto; margin:0;" onclick="goHome()">← Retour au menu principal</button>
-            </div>
-            <div class="books-grid">
-              <div class="book-info-box" style="text-align:center; padding:20px;">
-                <div class="book-meta">Livres de Mathilde</div>
-                <strong style="font-size:1.8rem; color:var(--primary);">${livresM.length}</strong>
-                <div class="progress-text" style="margin-top:6px;">${colosM} coloriages finis</div>
-              </div>
-              <div class="book-info-box" style="text-align:center; padding:20px;">
-                <div class="book-meta">Livres de Julie</div>
-                <strong style="font-size:1.8rem; color:var(--accent);">${livresJ.length}</strong>
-                <div class="progress-text" style="margin-top:6px; color:var(--accent);">${colosJ} coloriages finis</div>
-              </div>
-              <div class="book-info-box" style="text-align:center; padding:20px;">
-                <div class="book-meta">Base commune</div>
-                <strong style="font-size:1.8rem; color:var(--text);">${appState.catalog.length} livres</strong>
-                <div class="progress-text" style="margin-top:6px;">${colosM + colosJ} coloriages au total</div>
-              </div>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      // 5. BIBLIOTHÈQUE DE MATHILDE OU JULIE
-      const owner = currentView;
-      const canEdit = (currentUser === owner);
-      const currentCatObj = LIB_CATEGORIES.find(c => c.id === activeLibCategory) || LIB_CATEGORIES[0];
-
-      const sidebarHtml = LIB_CATEGORIES.map(c => `
-        <button class="side-btn ${activeLibCategory === c.id ? 'active' : ''}" onclick="setLibCategory('${c.id}')">
-          ${c.label}
-        </button>
-      `).join("") + `<button class="side-btn back-btn" onclick="goHome()">← Retour au menu principal</button>`;
-
-      let contentHtml = "";
-
-      if (activeLibCategory === "livres") {
-        const userBooks = appState.livres.filter(b => b.owner === owner);
-
-        const gridHtml = userBooks.length === 0
-          ? `<div class="placeholder-section">Aucun livre dans « Mes livres » pour ${owner} pour le moment.</div>`
-          : `<div class="books-grid">
-              ${userBooks.map(book => {
-                const total = book.nbPages || 50;
-                const done = book.completedPages ? book.completedPages.length : 0;
-                const pct = Math.round((done / total) * 100);
-                const cUrl = sanitizeDriveUrl(book.cover);
-
-                return `
-                  <div class="book-card">
-                    <div class="book-cover">
-                      ${canEdit ? `<button class="btn-delete-book" title="Supprimer ce livre" onclick="deleteUserBook('${book.id}')">Supprimer</button>` : ""}
-                      ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(book.titre)}" loading="lazy" />` : `<span>📖<br>${escapeHtml(book.titre)}</span>`}
-                    </div>
-                    <div class="book-info-box">
-                      <div class="book-title">${escapeHtml(book.titre)}</div>
-                      <div class="book-meta">${escapeHtml(book.illustrateur || "Inconnu")} • ${formatDateFr(book.dateAjout)}</div>
-                      <div class="progress-bar-bg">
-                        <div class="progress-bar-fill" style="width:${pct}%"></div>
-                      </div>
-                      <div class="progress-text">${done}/${total} (${pct}%)</div>
-                      <button class="btn-open-tracker" title="Cocher les coloriages finis" onclick="openBookTracker('${book.id}')">+</button>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>`;
-
-        const addBtnHtml = canEdit ? `
-          <div class="add-book-fab-wrap">
-            <button class="fab-add-book" onclick="openAcquireBookModal()">
-              <span style="font-size:1.2rem;">+</span> Ajouter un livre
-            </button>
-          </div>
-        ` : "";
-
-        contentHtml = `${gridHtml}${addBtnHtml}`;
-      } else {
-        contentHtml = `
-          <div class="placeholder-section">
-            Catégorie <strong>« ${currentCatObj.label} »</strong> de ${owner} — prête pour la prochaine étape !
-          </div>
-        `;
-      }
-
-      app.innerHTML = `
-        <div class="library-layout">
-          <aside class="sidebar">${sidebarHtml}</aside>
-          <main class="main-area">
-            <div class="area-header">
-              <h2>La bibliothèque de ${owner} — ${currentCatObj.label}</h2>
-              <span class="mode-tag ${canEdit ? 'mode-edit' : 'mode-view'}">
-                ${canEdit ? '✏️ Mode édition actif' : '👁️ Lecture seule'}
-              </span>
-            </div>
-            ${contentHtml}
-          </main>
-        </div>
-      `;
-    }
-
-    loadState();
-  </script>
-</body>
-</html>
+            `).join("")}
+            <button class="tier-choice-btn" style="color:var(--muted);" onclick="setBookTier('${person}', '${listId}',
