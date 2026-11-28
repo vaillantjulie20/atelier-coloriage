@@ -546,7 +546,7 @@
       position: absolute;
       top: 8px;
       right: 8px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border: 1px solid #fecaca;
       color: var(--danger);
       border-radius: 999px;
@@ -912,7 +912,7 @@
     let isSyncing = false;
     let isUploadingImage = false;
     let hasUnsavedChanges = false;
-    let draftCoverDataUrl = "";
+    let draftCoverUrl = "";
 
     let appState = {
       catalog: [],
@@ -920,6 +920,29 @@
       logs: [],
       updatedAt: 0
     };
+
+    function sanitizeDriveUrl(url) {
+      if (!url || typeof url !== "string") return "";
+      const trimmed = url.trim();
+      if (trimmed.startsWith("data:")) return "";
+      return trimmed;
+    }
+
+    function sanitizeStateImages(stateObj) {
+      if (!stateObj || typeof stateObj !== "object") return;
+      if (Array.isArray(stateObj.catalog)) {
+        stateObj.catalog = stateObj.catalog.map(b => ({
+          ...b,
+          cover: sanitizeDriveUrl(b.cover)
+        }));
+      }
+      if (Array.isArray(stateObj.livres)) {
+        stateObj.livres = stateObj.livres.map(b => ({
+          ...b,
+          cover: sanitizeDriveUrl(b.cover)
+        }));
+      }
+    }
 
     function updateSaveStatus(text, type = "") {
       const el = document.getElementById("save-status");
@@ -935,6 +958,7 @@
 
     function saveLocalBackup() {
       try {
+        sanitizeStateImages(appState);
         appState.updatedAt = Date.now();
         localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState));
       } catch (e) {
@@ -945,7 +969,10 @@
     function readLocalBackup() {
       try {
         const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
-        return raw ? JSON.parse(raw) : null;
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        sanitizeStateImages(parsed);
+        return parsed;
       } catch (e) {
         return null;
       }
@@ -1057,6 +1084,7 @@
           appState.logs = localData.logs.filter(l => l.type === "coloriage" || l.type === "acquisition");
         }
         appState.updatedAt = localData.updatedAt || 0;
+        sanitizeStateImages(appState);
       }
       render();
 
@@ -1064,6 +1092,7 @@
         const res = await fetch(API_URL + "?t=" + Date.now());
         const remoteData = await res.json();
         if (remoteData) {
+          sanitizeStateImages(remoteData);
           const remoteTime = Number(remoteData.updatedAt) || 0;
           const localTime = Number(appState.updatedAt) || 0;
 
@@ -1133,7 +1162,6 @@
       }
     }
 
-    // Ajouts récents : UNIQUEMENT coloriage fini et acquisition de livre
     function addRecentActivity(who, type, bookTitle, pageNum = null) {
       let detail = bookTitle;
       let categoryLabel = "Acquisition de livre";
@@ -1159,8 +1187,8 @@
       }
     }
 
-    // PRÉPARATION + ENVOI VERS GOOGLE DRIVE ("Atelier_Coloriages_Photos")
-    function compressImageToDataUrl(file, callback) {
+    // FONCTION CENTRALISÉE : TOUTES LES PHOTOS PARTENT VERS LE DOSSIER GOOGLE DRIVE
+    function compressImageForUpload(file, callback) {
       if (!file || !file.type.startsWith("image/")) {
         alert("Merci de glisser ou sélectionner un fichier image (JPG, PNG, WEBP).");
         return;
@@ -1169,8 +1197,8 @@
       reader.onload = function(event) {
         const img = new Image();
         img.onload = function() {
-          const maxW = 900;
-          const maxH = 1200;
+          const maxW = 1000;
+          const maxH = 1400;
           let w = img.width;
           let h = img.height;
           const ratio = Math.min(maxW / w, maxH / h, 1);
@@ -1182,29 +1210,29 @@
           canvas.height = h;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL("image/jpeg", 0.78));
+          callback(canvas.toDataURL("image/jpeg", 0.82));
         };
         img.src = event.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    async function uploadImageToDrive(file) {
+    function uploadPhotoToDrive(file, folderTag = "cover") {
       return new Promise((resolve, reject) => {
-        compressImageToDataUrl(file, async (dataUrl) => {
+        compressImageForUpload(file, async (dataUrl) => {
           isUploadingImage = true;
-          updateSaveStatus("Envoi photo sur Drive...", "pending");
+          updateSaveStatus("Envoi sur Drive...", "pending");
           const preview = document.getElementById("cover-preview-box");
           if (preview) {
-            preview.innerHTML = `<div style="font-size:0.8rem; color:var(--warn); margin-top:6px;">Téléversement vers Google Drive en cours...</div>`;
+            preview.innerHTML = `<div style="font-size:0.8rem; color:var(--warn); margin-top:6px;">Envoi de la photo vers Google Drive en cours...</div>`;
           }
 
           try {
-            const safeBase = (file.name || "couverture")
+            const safeBase = (file.name || "photo")
               .replace(/\.[^/.]+$/, "")
               .replace(/[^a-zA-Z0-9_-]/g, "_")
               .slice(0, 35);
-            const fileName = `${safeBase}_${Date.now()}.jpg`;
+            const fileName = `${folderTag}_${safeBase}_${Date.now()}.jpg`;
 
             const response = await fetch(API_URL, {
               method: "POST",
@@ -1217,57 +1245,57 @@
             });
 
             const result = await response.json();
-            if (result && result.status === "ok" && result.url) {
+            const driveUrl = sanitizeDriveUrl(result && result.url);
+            if (result && result.status === "ok" && driveUrl) {
               isUploadingImage = false;
-              updateSaveStatus("Photo envoyée sur Drive", "ok");
-              resolve(result.url);
+              updateSaveStatus("Photo sur Drive", "ok");
+              resolve(driveUrl);
             } else {
-              throw new Error(result && result.message ? result.message : "Upload Drive échoué");
+              throw new Error(result && result.message ? result.message : "Réponse Drive invalide");
             }
           } catch (err) {
             isUploadingImage = false;
-            updateSaveStatus("Erreur envoi photo", "err");
+            updateSaveStatus("Échec envoi Drive", "err");
             reject(err);
           }
         });
       });
     }
 
+    async function applyUploadedCover(file) {
+      if (!file) return;
+      try {
+        const driveUrl = await uploadPhotoToDrive(file, "cover");
+        draftCoverUrl = driveUrl;
+        const preview = document.getElementById("cover-preview-box");
+        if (preview) {
+          preview.innerHTML = `<img src="${driveUrl}" alt="Aperçu couverture" /><div style="font-size:0.78rem; color:var(--primary); margin-top:4px;">Enregistrée sur Google Drive</div>`;
+        }
+      } catch (e) {
+        draftCoverUrl = "";
+        const preview = document.getElementById("cover-preview-box");
+        if (preview) {
+          preview.innerHTML = `<div style="font-size:0.78rem; color:var(--danger); margin-top:4px;">Échec de l'envoi sur Google Drive. Réessaie.</div>`;
+        }
+        alert("La photo n'a pas pu être envoyée sur Google Drive. Vérifie ton déploiement Apps Script.");
+      }
+    }
+
     async function handleCoverDrop(event) {
       event.preventDefault();
       event.currentTarget.classList.remove("dragover");
       const file = event.dataTransfer.files[0];
-      if (!file) return;
-      try {
-        const url = await uploadImageToDrive(file);
-        draftCoverDataUrl = url;
-        const preview = document.getElementById("cover-preview-box");
-        if (preview) {
-          preview.innerHTML = `<img src="${url}" alt="Aperçu couverture" /><div style="font-size:0.78rem; color:var(--primary); margin-top:4px;">Photo enregistrée sur Google Drive</div>`;
-        }
-      } catch (e) {
-        alert("Impossible d'envoyer la photo sur Google Drive. Vérifie que le déploiement Apps Script est bien à jour.");
-      }
+      await applyUploadedCover(file);
     }
 
     async function handleCoverFileChange(event) {
       const file = event.target.files[0];
-      if (!file) return;
-      try {
-        const url = await uploadImageToDrive(file);
-        draftCoverDataUrl = url;
-        const preview = document.getElementById("cover-preview-box");
-        if (preview) {
-          preview.innerHTML = `<img src="${url}" alt="Aperçu couverture" /><div style="font-size:0.78rem; color:var(--primary); margin-top:4px;">Photo enregistrée sur Google Drive</div>`;
-        }
-      } catch (e) {
-        alert("Impossible d'envoyer la photo sur Google Drive. Vérifie que le déploiement Apps Script est bien à jour.");
-      }
+      await applyUploadedCover(file);
     }
 
     // MODALE : AJOUTER UN LIVRE DANS "ENSEMBLE DE LIVRES DE COLORIAGES"
     function openAddCatalogModal() {
-      draftCoverDataUrl = "";
+      draftCoverUrl = "";
       const catObj = ENSEMBLE_CATEGORIES.find(c => c.id === activeEnsembleCat) || ENSEMBLE_CATEGORIES[0];
       const modalRoot = document.getElementById("modal-root");
 
@@ -1303,7 +1331,7 @@
             </div>
 
             <div class="form-group">
-              <label>Aperçu de la couverture (glisser-déposer ou cliquer)</label>
+              <label>Photo de couverture (envoyée automatiquement sur Drive)</label>
               <div class="mini-dropzone"
                    onclick="document.getElementById('new-book-file').click()"
                    ondragover="event.preventDefault(); this.classList.add('dragover')"
@@ -1325,7 +1353,7 @@
 
     async function confirmAddCatalogBook() {
       if (isUploadingImage) {
-        alert("Attends la fin du téléversement de la photo sur Google Drive.");
+        alert("Attends la fin de l'envoi de la photo sur Google Drive.");
         return;
       }
 
@@ -1352,7 +1380,7 @@
         illustrateur,
         nbPages,
         dateParution,
-        cover: draftCoverDataUrl,
+        cover: sanitizeDriveUrl(draftCoverUrl),
         addedBy: currentUser,
         createdAt: Date.now()
       };
@@ -1368,7 +1396,7 @@
       const book = appState.catalog.find(b => b.id === catalogId);
       if (!book) return;
 
-      draftCoverDataUrl = book.cover || "";
+      draftCoverUrl = sanitizeDriveUrl(book.cover);
       const safeReleaseDate = book.dateParution && book.dateParution <= "2028-03-31"
         ? book.dateParution
         : "2028-03-31";
@@ -1417,7 +1445,7 @@
             </div>
 
             <div class="form-group">
-              <label>Photo de couverture (glisser-déposer ou cliquer pour remplacer)</label>
+              <label>Photo de couverture (envoyée automatiquement sur Drive)</label>
               <div class="mini-dropzone"
                    onclick="document.getElementById('edit-book-file').click()"
                    ondragover="event.preventDefault(); this.classList.add('dragover')"
@@ -1425,8 +1453,8 @@
                    ondrop="handleCoverDrop(event)">
                 <div>Glisse une photo ici ou clique pour choisir une image</div>
                 <div id="cover-preview-box">
-                  ${draftCoverDataUrl
-                    ? `<img src="${draftCoverDataUrl}" alt="Aperçu couverture" /><div style="font-size:0.78rem; color:var(--primary); margin-top:4px;">Couverture actuelle chargée</div>`
+                  ${draftCoverUrl
+                    ? `<img src="${draftCoverUrl}" alt="Aperçu couverture" /><div style="font-size:0.78rem; color:var(--primary); margin-top:4px;">Couverture liée à Google Drive</div>`
                     : `<div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Aucune photo pour le moment</div>`}
                 </div>
               </div>
@@ -1460,7 +1488,7 @@
 
     async function confirmEditCatalogBook(catalogId) {
       if (isUploadingImage) {
-        alert("Attends la fin du téléversement de la photo sur Google Drive.");
+        alert("Attends la fin de l'envoi de la photo sur Google Drive.");
         return;
       }
 
@@ -1485,6 +1513,8 @@
         return;
       }
 
+      const cleanCover = sanitizeDriveUrl(draftCoverUrl);
+
       appState.catalog[idx] = {
         ...appState.catalog[idx],
         category,
@@ -1493,7 +1523,7 @@
         illustrateur,
         nbPages,
         dateParution,
-        cover: draftCoverDataUrl
+        cover: cleanCover
       };
 
       appState.livres = appState.livres.map(userBook => {
@@ -1505,12 +1535,26 @@
           illustrateur,
           dateParution,
           nbPages,
-          cover: draftCoverDataUrl,
+          cover: cleanCover,
           completedPages: validPages
         };
       });
 
       closeModal();
+      render();
+      await saveState(false);
+    }
+
+    // SUPPRIMER UN LIVRE DE LA BASE COMMUNE ("ENSEMBLE DE LIVRES DE COLORIAGES")
+    async function deleteCatalogBook(catalogId) {
+      const book = appState.catalog.find(b => b.id === catalogId);
+      if (!book) return;
+
+      const ok = confirm(`Supprimer « ${book.titre} » de l'ensemble commun ? Cela supprimera aussi les exemplaires associés dans « Mes livres » de Mathilde et Julie.`);
+      if (!ok) return;
+
+      appState.catalog = appState.catalog.filter(b => b.id !== catalogId);
+      appState.livres = appState.livres.filter(b => b.catalogId !== catalogId);
       render();
       await saveState(false);
     }
@@ -1523,6 +1567,7 @@
       }
 
       const first = appState.catalog[0];
+      const firstCover = sanitizeDriveUrl(first.cover);
       const modalRoot = document.getElementById("modal-root");
 
       modalRoot.innerHTML = `
@@ -1543,7 +1588,7 @@
             </div>
 
             <div id="acq-preview" class="preview-card">
-              ${first.cover ? `<img src="${first.cover}" alt="${escapeAttr(first.titre)}" />` : `<span>📖</span>`}
+              ${firstCover ? `<img src="${firstCover}" alt="${escapeAttr(first.titre)}" />` : `<span>📖</span>`}
               <div>
                 <div><strong>${escapeHtml(first.titre)}</strong></div>
                 <div style="font-size:0.8rem; color:var(--muted);">Parution : ${formatDateFr(first.dateParution)}</div>
@@ -1577,10 +1622,11 @@
       const id = document.getElementById("acq-select").value;
       const found = appState.catalog.find(b => b.id === id);
       if (!found) return;
+      const foundCover = sanitizeDriveUrl(found.cover);
       document.getElementById("acq-illustrator").value = found.illustrateur;
       document.getElementById("acq-pages").value = found.nbPages;
       document.getElementById("acq-preview").innerHTML = `
-        ${found.cover ? `<img src="${found.cover}" alt="${escapeAttr(found.titre)}" />` : `<span>📖</span>`}
+        ${foundCover ? `<img src="${foundCover}" alt="${escapeAttr(found.titre)}" />` : `<span>📖</span>`}
         <div>
           <div><strong>${escapeHtml(found.titre)}</strong></div>
           <div style="font-size:0.8rem; color:var(--muted);">Parution : ${formatDateFr(found.dateParution)}</div>
@@ -1603,7 +1649,7 @@
         illustrateur: found.illustrateur,
         dateParution: found.dateParution,
         nbPages: found.nbPages,
-        cover: found.cover,
+        cover: sanitizeDriveUrl(found.cover),
         dateAjout,
         completedPages: []
       };
@@ -1695,7 +1741,7 @@
     }
 
     function closeModal() {
-      draftCoverDataUrl = "";
+      draftCoverUrl = "";
       document.getElementById("modal-root").innerHTML = "";
     }
 
@@ -1713,6 +1759,7 @@
 
     function renderReleaseBookCard(book, isFuture) {
       const days = daysUntilRelease(book.dateParution);
+      const coverUrl = sanitizeDriveUrl(book.cover);
       const countdownHtml = isFuture && typeof days === "number"
         ? `<div class="countdown-pill">Ce livre va paraître dans ${days} jour${days > 1 ? "s" : ""}</div>`
         : "";
@@ -1720,7 +1767,7 @@
       return `
         <div class="release-book-mini">
           <div class="release-thumb">
-            ${book.cover ? `<img src="${book.cover}" alt="${escapeAttr(book.titre)}" loading="lazy" />` : `📘`}
+            ${coverUrl ? `<img src="${coverUrl}" alt="${escapeAttr(book.titre)}" loading="lazy" />` : `📘`}
           </div>
           <div style="flex:1; min-width:0;">
             <div style="font-weight:700; font-size:0.86rem; color:var(--text);">${escapeHtml(book.titre)}</div>
@@ -1769,15 +1816,18 @@
 
         const ensemblePreviewHtml = recentCatalog.length
           ? `<div class="mini-catalog-row">
-              ${recentCatalog.map(item => `
-                <div class="mini-cat-card">
-                  <div class="mini-cat-cover">
-                    ${item.cover ? `<img src="${item.cover}" alt="${escapeAttr(item.titre)}" loading="lazy" />` : `<span>📘<br>${escapeHtml(item.titre)}</span>`}
+              ${recentCatalog.map(item => {
+                const cUrl = sanitizeDriveUrl(item.cover);
+                return `
+                  <div class="mini-cat-card">
+                    <div class="mini-cat-cover">
+                      ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(item.titre)}" loading="lazy" />` : `<span>📘<br>${escapeHtml(item.titre)}</span>`}
+                    </div>
+                    <div style="font-weight:700; font-size:0.8rem;">${escapeHtml(item.titre)}</div>
+                    <div style="font-size:0.72rem; color:var(--muted);">${item.subcategory}</div>
                   </div>
-                  <div style="font-weight:700; font-size:0.8rem;">${escapeHtml(item.titre)}</div>
-                  <div style="font-size:0.72rem; color:var(--muted);">${item.subcategory}</div>
-                </div>
-              `).join("")}
+                `;
+              }).join("")}
             </div>`
           : `<div class="release-meta">Aucun livre dans la base commune pour le moment. Clique ici pour en ajouter !</div>`;
 
@@ -1881,10 +1931,11 @@
                     .sort((a, b) => a.dateParution.localeCompare(b.dateParution))
                     .map(b => {
                       const d = daysUntilRelease(b.dateParution);
+                      const cUrl = sanitizeDriveUrl(b.cover);
                       return `
                         <div class="book-card">
                           <div class="book-cover">
-                            ${b.cover ? `<img src="${b.cover}" alt="${escapeAttr(b.titre)}" loading="lazy" />` : `<span>📘<br>${escapeHtml(b.titre)}</span>`}
+                            ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(b.titre)}" loading="lazy" />` : `<span>📘<br>${escapeHtml(b.titre)}</span>`}
                           </div>
                           <div class="book-info-box">
                             <div class="book-title" style="padding-right:0;">${escapeHtml(b.titre)}</div>
@@ -1929,22 +1980,26 @@
 
         const gridHtml = filteredBooks.length
           ? `<div class="books-grid">
-              ${filteredBooks.map(item => `
-                <div class="book-card">
-                  <div class="book-cover">
-                    <button class="btn-edit-book" title="Modifier ce livre" onclick="openEditCatalogModal('${item.id}')">Modifier</button>
-                    ${item.cover ? `<img src="${item.cover}" alt="${escapeAttr(item.titre)}" loading="lazy" />` : `<span>📘<br>${escapeHtml(item.titre)}</span>`}
-                  </div>
-                  <div class="book-info-box">
-                    <div class="book-title" style="padding-right:0;">${escapeHtml(item.titre)}</div>
-                    <div class="book-meta">
-                      Illustrateur : ${escapeHtml(item.illustrateur)}<br>
-                      Parution : ${formatDateFr(item.dateParution)}
+              ${filteredBooks.map(item => {
+                const cUrl = sanitizeDriveUrl(item.cover);
+                return `
+                  <div class="book-card">
+                    <div class="book-cover">
+                      <button class="btn-edit-book" title="Modifier ce livre" onclick="openEditCatalogModal('${item.id}')">Modifier</button>
+                      <button class="btn-delete-book" title="Supprimer ce livre" onclick="deleteCatalogBook('${item.id}')">Supprimer</button>
+                      ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(item.titre)}" loading="lazy" />` : `<span>📘<br>${escapeHtml(item.titre)}</span>`}
                     </div>
-                    <div class="progress-text">${item.nbPages} coloriages</div>
+                    <div class="book-info-box">
+                      <div class="book-title" style="padding-right:0;">${escapeHtml(item.titre)}</div>
+                      <div class="book-meta">
+                        Illustrateur : ${escapeHtml(item.illustrateur)}<br>
+                        Parution : ${formatDateFr(item.dateParution)}
+                      </div>
+                      <div class="progress-text">${item.nbPages} coloriages</div>
+                    </div>
                   </div>
-                </div>
-              `).join("")}
+                `;
+              }).join("")}
             </div>`
           : `<div class="placeholder-section">Aucun livre dans <strong>${currentCat.label} — ${activeEnsembleSub}</strong> pour le moment.</div>`;
 
@@ -2027,12 +2082,13 @@
                 const total = book.nbPages || 50;
                 const done = book.completedPages ? book.completedPages.length : 0;
                 const pct = Math.round((done / total) * 100);
+                const cUrl = sanitizeDriveUrl(book.cover);
 
                 return `
                   <div class="book-card">
                     <div class="book-cover">
                       ${canEdit ? `<button class="btn-delete-book" title="Supprimer ce livre" onclick="deleteUserBook('${book.id}')">Supprimer</button>` : ""}
-                      ${book.cover ? `<img src="${book.cover}" alt="${escapeAttr(book.titre)}" loading="lazy" />` : `<span>📖<br>${escapeHtml(book.titre)}</span>`}
+                      ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(book.titre)}" loading="lazy" />` : `<span>📖<br>${escapeHtml(book.titre)}</span>`}
                     </div>
                     <div class="book-info-box">
                       <div class="book-title">${escapeHtml(book.titre)}</div>
