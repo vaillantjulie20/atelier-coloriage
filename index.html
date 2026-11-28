@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Les coloriages de Mathilde et Julie</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>" />
   <style>
     :root {
       --bg: #f5f7f5;
@@ -15,6 +16,8 @@
       --accent-soft: #e6f4f1;
       --danger: #b91c1c;
       --danger-soft: #fef2f2;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
       --text: #1e293b;
       --muted: #64748b;
       --border: #d8e0d8;
@@ -40,23 +43,65 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 24px;
+      padding: 16px 22px;
       box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       margin-bottom: 22px;
     }
 
     .header-title {
-      font-size: 1.45rem;
+      font-size: 1.42rem;
       font-weight: 700;
       color: var(--primary);
       letter-spacing: -0.02em;
       cursor: pointer;
     }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .save-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 6px 4px 12px;
+      border-radius: 999px;
+    }
+
+    .save-status-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .save-status-text.ok { color: var(--primary); }
+    .save-status-text.err { color: var(--danger); }
+    .save-status-text.pending { color: var(--warn); }
+
+    .btn-save-now {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-save-now:hover { opacity: 0.9; }
+    .btn-save-now:disabled { opacity: 0.6; cursor: wait; }
 
     .user-pill {
       display: flex;
@@ -334,7 +379,7 @@
       object-fit: cover;
     }
 
-    /* VUE LATÉRALE (BIBLIOTHÈQUES, ENSEMBLE, PARUTIONS) */
+    /* VUE LATÉRALE */
     .library-layout {
       display: grid;
       grid-template-columns: 250px 1fr;
@@ -797,12 +842,6 @@
       border-radius: 12px;
       color: var(--muted);
     }
-
-    .sync-status {
-      font-size: 0.76rem;
-      color: var(--muted);
-      font-weight: normal;
-    }
   </style>
 </head>
 <body>
@@ -812,10 +851,16 @@
     <div class="header-title" onclick="goHome()">
       Les coloriages de Mathilde et Julie
     </div>
-    <div class="user-pill">
-      <span>Utilisatrice :</span>
-      <button class="user-btn active" id="btn-user-Mathilde" onclick="setCurrentUser('Mathilde')">Mathilde</button>
-      <button class="user-btn" id="btn-user-Julie" onclick="setCurrentUser('Julie')">Julie</button>
+    <div class="header-actions">
+      <div class="save-bar">
+        <span id="save-status" class="save-status-text">Prêt</span>
+        <button id="btn-save-now" class="btn-save-now" onclick="saveState(true)">Enregistrer</button>
+      </div>
+      <div class="user-pill">
+        <span>Utilisatrice :</span>
+        <button class="user-btn active" id="btn-user-Mathilde" onclick="setCurrentUser('Mathilde')">Mathilde</button>
+        <button class="user-btn" id="btn-user-Julie" onclick="setCurrentUser('Julie')">Julie</button>
+      </div>
     </div>
   </header>
 
@@ -832,6 +877,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyD12im7lQNgxM01IfY-uhpSWOgbU178kdunoAWZeTY26V3ta8fOX0HEKZ4J49KMHbn/exec";
+    const LOCAL_BACKUP_KEY = "atelier_coloriage_backup_v1";
 
     const LIB_CATEGORIES = [
       { id: "livres", label: "Mes livres" },
@@ -864,13 +910,52 @@
 
     let isLoading = false;
     let isSyncing = false;
+    let hasUnsavedChanges = false;
     let draftCoverDataUrl = "";
 
     let appState = {
-      catalog: [], // { id, category, subcategory, titre, illustrateur, dateParution, nbPages, cover, addedBy, createdAt }
-      livres: [],  // { id, owner, catalogId, titre, illustrateur, dateParution, nbPages, cover, dateAjout, completedPages }
-      logs: []     // { who, type, detail, dateStr } -> uniquement "coloriage" ou "acquisition"
+      catalog: [],
+      livres: [],
+      logs: [],
+      updatedAt: 0
     };
+
+    function updateSaveStatus(text, type = "") {
+      const el = document.getElementById("save-status");
+      const btn = document.getElementById("btn-save-now");
+      if (el) {
+        el.textContent = text;
+        el.className = "save-status-text" + (type ? " " + type : "");
+      }
+      if (btn) {
+        btn.disabled = isSyncing;
+      }
+    }
+
+    function saveLocalBackup() {
+      try {
+        appState.updatedAt = Date.now();
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Impossible d'écrire dans localStorage :", e);
+      }
+    }
+
+    function readLocalBackup() {
+      try {
+        const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    window.addEventListener("beforeunload", function(e) {
+      if (hasUnsavedChanges || isSyncing) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
 
     function setCurrentUser(user) {
       currentUser = user;
@@ -942,7 +1027,6 @@
       const todayIso = getTodayIsoLocal();
       const datedBooks = appState.catalog.filter(b => b.dateParution && /^\d{4}-\d{2}-\d{2}$/.test(b.dateParution));
 
-      // Dernière parution : date <= aujourd'hui la plus récente (tous les livres à cette date)
       const pastOrTodayDates = datedBooks
         .map(b => b.dateParution)
         .filter(d => d <= todayIso)
@@ -950,7 +1034,6 @@
       const latestPastDate = pastOrTodayDates.length ? pastOrTodayDates[pastOrTodayDates.length - 1] : null;
       const lastBooks = latestPastDate ? datedBooks.filter(b => b.dateParution === latestPastDate) : [];
 
-      // Prochaine parution : date > aujourd'hui la plus proche (tous les livres à cette date)
       const futureDates = datedBooks
         .map(b => b.dateParution)
         .filter(d => d > todayIso)
@@ -961,54 +1044,96 @@
       return { lastBooks, nextBooks };
     }
 
-    // CHARGEMENT & SAUVEGARDE GOOGLE SHEETS
+    // CHARGEMENT & SAUVEGARDE GOOGLE SHEETS + SECOURS LOCAL
     async function loadState() {
       isLoading = true;
+      updateSaveStatus("Chargement...", "pending");
+      const localData = readLocalBackup();
+      if (localData) {
+        if (Array.isArray(localData.catalog)) appState.catalog = localData.catalog;
+        if (Array.isArray(localData.livres)) appState.livres = localData.livres;
+        if (Array.isArray(localData.logs)) {
+          appState.logs = localData.logs.filter(l => l.type === "coloriage" || l.type === "acquisition");
+        }
+        appState.updatedAt = localData.updatedAt || 0;
+      }
       render();
+
       try {
-        const res = await fetch(API_URL);
-        const data = await res.json();
-        if (data) {
-          if (Array.isArray(data.catalog)) appState.catalog = data.catalog;
-          if (Array.isArray(data.livres)) appState.livres = data.livres;
-          if (Array.isArray(data.logs)) {
-            appState.logs = data.logs.filter(l => l.type === "coloriage" || l.type === "acquisition");
+        const res = await fetch(API_URL + "?t=" + Date.now());
+        const remoteData = await res.json();
+        if (remoteData) {
+          const remoteTime = Number(remoteData.updatedAt) || 0;
+          const localTime = Number(appState.updatedAt) || 0;
+
+          if (localTime > remoteTime && (appState.catalog.length > 0 || appState.livres.length > 0)) {
+            updateSaveStatus("Sauvegarde locale récupérée", "pending");
+            hasUnsavedChanges = true;
+            await saveState(false);
+          } else {
+            if (Array.isArray(remoteData.catalog)) appState.catalog = remoteData.catalog;
+            if (Array.isArray(remoteData.livres)) appState.livres = remoteData.livres;
+            if (Array.isArray(remoteData.logs)) {
+              appState.logs = remoteData.logs.filter(l => l.type === "coloriage" || l.type === "acquisition");
+            }
+            appState.updatedAt = remoteTime;
+            saveLocalBackup();
+            updateSaveStatus("Synchronisé", "ok");
           }
         }
       } catch (e) {
         console.error("Erreur lecture BDD :", e);
+        updateSaveStatus("Hors-ligne (copie locale)", "err");
       }
       isLoading = false;
       render();
     }
 
-    async function saveState() {
+    async function saveState(manualClick = false) {
+      saveLocalBackup();
+      hasUnsavedChanges = true;
       isSyncing = true;
-      renderSyncBadge();
+      updateSaveStatus("Enregistrement...", "pending");
+
+      const payload = JSON.stringify({
+        catalog: appState.catalog,
+        livres: appState.livres,
+        logs: appState.logs,
+        updatedAt: appState.updatedAt
+      });
+
       try {
-        await fetch(API_URL, {
+        const response = await fetch(API_URL, {
           method: "POST",
-          body: JSON.stringify({
-            catalog: appState.catalog,
-            livres: appState.livres,
-            logs: appState.logs
-          })
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: payload
         });
+
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+
+        const result = await response.json();
+        if (result && result.status === "ok") {
+          hasUnsavedChanges = false;
+          const nowStr = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+          updateSaveStatus("Enregistré à " + nowStr, "ok");
+        } else {
+          throw new Error("Réponse inattendue du serveur");
+        }
       } catch (e) {
         console.error("Erreur sauvegarde BDD :", e);
-      }
-      isSyncing = false;
-      renderSyncBadge();
-    }
-
-    function renderSyncBadge() {
-      const el = document.getElementById("sync-indicator");
-      if (el) {
-        el.textContent = isSyncing ? "Enregistrement..." : "Synchronisé";
+        updateSaveStatus("Non envoyé (gardé en local)", "err");
+        if (manualClick) {
+          alert("L'envoi vers Google Sheets a échoué (vérifie ta connexion ou la taille d'une image). Tes données restent gardées sur cet appareil : réessaie en cliquant sur Enregistrer.");
+        }
+      } finally {
+        isSyncing = false;
+        updateSaveStatus(document.getElementById("save-status").textContent, hasUnsavedChanges ? "err" : "ok");
       }
     }
 
-    // Ajouts récents : UNIQUEMENT coloriage fini ("Coloriage fini") et acquisition de livre ("Acquisition livre")
+    // Ajouts récents : UNIQUEMENT coloriage fini et acquisition de livre
     function addRecentActivity(who, type, bookTitle, pageNum = null) {
       let detail = bookTitle;
       let categoryLabel = "Acquisition de livre";
@@ -1034,7 +1159,7 @@
       }
     }
 
-    // GLISSER-DÉPOSER / COMPRESSION D'IMAGE
+    // GLISSER-DÉPOSER / COMPRESSION D'IMAGE LÉGÈRE POUR GOOGLE SHEETS
     function processCoverFile(file, callback) {
       if (!file || !file.type.startsWith("image/")) {
         alert("Merci de glisser ou sélectionner un fichier image (JPG, PNG, WEBP).");
@@ -1044,8 +1169,8 @@
       reader.onload = function(event) {
         const img = new Image();
         img.onload = function() {
-          const maxW = 420;
-          const maxH = 560;
+          const maxW = 300;
+          const maxH = 400;
           let w = img.width;
           let h = img.height;
           const ratio = Math.min(maxW / w, maxH / h, 1);
@@ -1057,7 +1182,7 @@
           canvas.height = h;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL("image/jpeg", 0.75));
+          callback(canvas.toDataURL("image/jpeg", 0.65));
         };
         img.src = event.target.result;
       };
@@ -1090,7 +1215,7 @@
       });
     }
 
-    // MODALE : AJOUTER UN LIVRE DANS UNE SOUS-CATÉGORIE DE "ENSEMBLE DE LIVRES DE COLORIAGES"
+    // MODALE : AJOUTER UN LIVRE DANS "ENSEMBLE DE LIVRES DE COLORIAGES"
     function openAddCatalogModal() {
       draftCoverDataUrl = "";
       const catObj = ENSEMBLE_CATEGORIES.find(c => c.id === activeEnsembleCat) || ENSEMBLE_CATEGORIES[0];
@@ -1180,7 +1305,7 @@
       appState.catalog.push(item);
       closeModal();
       render();
-      await saveState();
+      await saveState(false);
     }
 
     // MODALE : MODIFIER UN LIVRE EXISTANT DANS LA BASE COMMUNE
@@ -1311,7 +1436,6 @@
         cover: draftCoverDataUrl
       };
 
-      // Répercuter les infos mises à jour sur les exemplaires déjà présents dans "Mes livres"
       appState.livres = appState.livres.map(userBook => {
         if (userBook.catalogId !== catalogId) return userBook;
         const validPages = (userBook.completedPages || []).filter(p => p >= 1 && p <= nbPages);
@@ -1328,10 +1452,10 @@
 
       closeModal();
       render();
-      await saveState();
+      await saveState(false);
     }
 
-    // MODALE : AJOUTER UN LIVRE DANS "MES LIVRES" (DEPUIS L'ENSEMBLE COMMUN)
+    // MODALE : AJOUTER UN LIVRE DANS "MES LIVRES"
     function openAcquireBookModal() {
       if (appState.catalog.length === 0) {
         alert("Aucun livre n'est encore dans « Ensemble de livres de coloriages ». Ajoute-en un d'abord !");
@@ -1428,10 +1552,10 @@
       addRecentActivity(currentUser, "acquisition", found.titre);
       closeModal();
       render();
-      await saveState();
+      await saveState(false);
     }
 
-    // SUPPRIMER UN LIVRE DE "MES LIVRES" (MATHILDE OU JULIE)
+    // SUPPRIMER UN LIVRE DE "MES LIVRES"
     async function deleteUserBook(bookId) {
       const book = appState.livres.find(b => b.id === bookId);
       if (!book) return;
@@ -1445,7 +1569,7 @@
 
       appState.livres = appState.livres.filter(b => b.id !== bookId);
       render();
-      await saveState();
+      await saveState(false);
     }
 
     // TRACKER DES RONDS DE COLORIAGES (1 À N)
@@ -1507,7 +1631,7 @@
 
       openBookTracker(bookId);
       render();
-      await saveState();
+      await saveState(false);
     }
 
     function closeModal() {
@@ -1622,7 +1746,6 @@
             <div class="box-card">
               <h3>
                 <span>Ajouts récents</span>
-                <span id="sync-indicator" class="sync-status">${isSyncing ? "Enregistrement..." : "Synchronisé"}</span>
               </h3>
               ${logsHtml}
             </div>
