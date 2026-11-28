@@ -519,6 +519,28 @@
       color: #fff;
     }
 
+    .btn-edit-book {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      z-index: 2;
+    }
+
+    .btn-edit-book:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
     .book-info-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1161,6 +1183,154 @@
       await saveState();
     }
 
+    // MODALE : MODIFIER UN LIVRE EXISTANT DANS LA BASE COMMUNE
+    function openEditCatalogModal(catalogId) {
+      const book = appState.catalog.find(b => b.id === catalogId);
+      if (!book) return;
+
+      draftCoverDataUrl = book.cover || "";
+      const safeReleaseDate = book.dateParution && book.dateParution <= "2028-03-31"
+        ? book.dateParution
+        : "2028-03-31";
+
+      const modalRoot = document.getElementById("modal-root");
+      modalRoot.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3>Modifier le livre</h3>
+              <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+
+            <div class="form-group">
+              <label for="edit-book-cat">Catégorie</label>
+              <select id="edit-book-cat" onchange="syncEditSubOptions()">
+                ${ENSEMBLE_CATEGORIES.map(c => `
+                  <option value="${c.id}" ${book.category === c.id ? "selected" : ""}>${c.label}</option>
+                `).join("")}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="edit-book-sub">Sous-catégorie</label>
+              <select id="edit-book-sub"></select>
+            </div>
+
+            <div class="form-group">
+              <label for="edit-book-title">Titre du livre</label>
+              <input type="text" id="edit-book-title" value="${escapeAttr(book.titre)}" />
+            </div>
+
+            <div class="form-group">
+              <label for="edit-book-illustrator">Illustrateur</label>
+              <input type="text" id="edit-book-illustrator" value="${escapeAttr(book.illustrateur || "")}" placeholder="Ex : Nom de l'illustrateur" />
+            </div>
+
+            <div class="form-group">
+              <label for="edit-book-pages">Nombre de coloriages (entre 36 et 100)</label>
+              <input type="number" id="edit-book-pages" min="36" max="100" value="${Number(book.nbPages) || 50}" />
+            </div>
+
+            <div class="form-group">
+              <label for="edit-book-release">Date de parution (jusqu'au 31 mars 2028)</label>
+              <input type="date" id="edit-book-release" max="2028-03-31" value="${escapeAttr(safeReleaseDate)}" />
+            </div>
+
+            <div class="form-group">
+              <label>Photo de couverture (glisser-déposer ou cliquer pour remplacer)</label>
+              <div class="mini-dropzone"
+                   onclick="document.getElementById('edit-book-file').click()"
+                   ondragover="event.preventDefault(); this.classList.add('dragover')"
+                   ondragleave="this.classList.remove('dragover')"
+                   ondrop="handleCoverDrop(event)">
+                <div>Glisse une photo ici ou clique pour choisir une image</div>
+                <div id="cover-preview-box">
+                  ${draftCoverDataUrl
+                    ? `<img src="${draftCoverDataUrl}" alt="Aperçu couverture" /><div style="font-size:0.78rem; color:var(--primary); margin-top:4px;">Couverture actuelle chargée</div>`
+                    : `<div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Aucune photo pour le moment</div>`}
+                </div>
+              </div>
+              <input type="file" id="edit-book-file" accept="image/*" style="display:none;" onchange="handleCoverFileChange(event)" />
+            </div>
+
+            <button class="fab-add-book" style="width:100%; justify-content:center; margin-top:8px;" onclick="confirmEditCatalogBook('${book.id}')">
+              Enregistrer les modifications
+            </button>
+          </div>
+        </div>
+      `;
+
+      syncEditSubOptions(book.subcategory);
+    }
+
+    function syncEditSubOptions(preselectedSub = null) {
+      const catSelect = document.getElementById("edit-book-cat");
+      const subSelect = document.getElementById("edit-book-sub");
+      if (!catSelect || !subSelect) return;
+
+      const catObj = ENSEMBLE_CATEGORIES.find(c => c.id === catSelect.value) || ENSEMBLE_CATEGORIES[0];
+      const targetSub = preselectedSub && catObj.subcategories.includes(preselectedSub)
+        ? preselectedSub
+        : catObj.subcategories[0];
+
+      subSelect.innerHTML = catObj.subcategories
+        .map(s => `<option value="${s}" ${s === targetSub ? "selected" : ""}>${s}</option>`)
+        .join("");
+    }
+
+    async function confirmEditCatalogBook(catalogId) {
+      const idx = appState.catalog.findIndex(b => b.id === catalogId);
+      if (idx === -1) return;
+
+      const titre = document.getElementById("edit-book-title").value.trim();
+      const illustrateur = document.getElementById("edit-book-illustrator").value.trim() || "Inconnu";
+      const category = document.getElementById("edit-book-cat").value;
+      const subcategory = document.getElementById("edit-book-sub").value;
+
+      let nbPages = parseInt(document.getElementById("edit-book-pages").value, 10);
+      if (isNaN(nbPages)) nbPages = 50;
+      nbPages = Math.min(100, Math.max(36, nbPages));
+
+      let dateParution = document.getElementById("edit-book-release").value;
+      if (!dateParution) dateParution = getTodayIsoLocal();
+      if (dateParution > "2028-03-31") dateParution = "2028-03-31";
+
+      if (!titre) {
+        alert("Merci d'indiquer le titre du livre.");
+        return;
+      }
+
+      appState.catalog[idx] = {
+        ...appState.catalog[idx],
+        category,
+        subcategory,
+        titre,
+        illustrateur,
+        nbPages,
+        dateParution,
+        cover: draftCoverDataUrl
+      };
+
+      // Répercuter les infos mises à jour sur les exemplaires déjà présents dans "Mes livres"
+      appState.livres = appState.livres.map(userBook => {
+        if (userBook.catalogId !== catalogId) return userBook;
+        const validPages = (userBook.completedPages || []).filter(p => p >= 1 && p <= nbPages);
+        return {
+          ...userBook,
+          titre,
+          illustrateur,
+          dateParution,
+          nbPages,
+          cover: draftCoverDataUrl,
+          completedPages: validPages
+        };
+      });
+
+      closeModal();
+      render();
+      await saveState();
+    }
+
     // MODALE : AJOUTER UN LIVRE DANS "MES LIVRES" (DEPUIS L'ENSEMBLE COMMUN)
     function openAcquireBookModal() {
       if (appState.catalog.length === 0) {
@@ -1579,6 +1749,7 @@
               ${filteredBooks.map(item => `
                 <div class="book-card">
                   <div class="book-cover">
+                    <button class="btn-edit-book" title="Modifier ce livre" onclick="openEditCatalogModal('${item.id}')">Modifier</button>
                     ${item.cover ? `<img src="${item.cover}" alt="${escapeAttr(item.titre)}" />` : `<span>📘<br>${escapeHtml(item.titre)}</span>`}
                   </div>
                   <div class="book-info-box">
