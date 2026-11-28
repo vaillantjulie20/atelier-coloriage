@@ -13,6 +13,8 @@
       --primary-soft: #e9f0e8;
       --accent: #0f766e;
       --accent-soft: #e6f4f1;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
       --text: #1e293b;
       --muted: #64748b;
       --border: #d8e0d8;
@@ -467,6 +469,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      position: relative;
     }
 
     .book-cover {
@@ -484,6 +487,7 @@
       color: var(--muted);
       font-size: 0.82rem;
       overflow: hidden;
+      position: relative;
     }
 
     .book-cover img {
@@ -491,6 +495,28 @@
       height: 100%;
       object-fit: cover;
       border-radius: 8px;
+    }
+
+    .btn-delete-book {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      z-index: 2;
+    }
+
+    .btn-delete-book:hover {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
     }
 
     .book-info-box {
@@ -924,7 +950,6 @@
           if (Array.isArray(data.catalog)) appState.catalog = data.catalog;
           if (Array.isArray(data.livres)) appState.livres = data.livres;
           if (Array.isArray(data.logs)) {
-            // Garde uniquement les logs de coloriage fini ou acquisition de livre
             appState.logs = data.logs.filter(l => l.type === "coloriage" || l.type === "acquisition");
           }
         }
@@ -1232,6 +1257,23 @@
       appState.livres.push(userBook);
       addRecentActivity(currentUser, "acquisition", found.titre);
       closeModal();
+      render();
+      await saveState();
+    }
+
+    // SUPPRIMER UN LIVRE DE "MES LIVRES" (MATHILDE OU JULIE)
+    async function deleteUserBook(bookId) {
+      const book = appState.livres.find(b => b.id === bookId);
+      if (!book) return;
+      if (currentUser !== book.owner) {
+        alert("Tu ne peux supprimer que les livres de ta propre bibliothèque.");
+        return;
+      }
+
+      const ok = confirm(`Supprimer « ${book.titre} » de la bibliothèque de ${book.owner} ? Il sera retiré des statistiques et de sa liste.`);
+      if (!ok) return;
+
+      appState.livres = appState.livres.filter(b => b.id !== bookId);
       render();
       await saveState();
     }
@@ -1635,6 +1677,7 @@
                 return `
                   <div class="book-card">
                     <div class="book-cover">
+                      ${canEdit ? `<button class="btn-delete-book" title="Supprimer ce livre" onclick="deleteUserBook('${book.id}')">Supprimer</button>` : ""}
                       ${book.cover ? `<img src="${book.cover}" alt="${escapeAttr(book.titre)}" />` : `<span>📖<br>${escapeHtml(book.titre)}</span>`}
                     </div>
                     <div class="book-info-box">
