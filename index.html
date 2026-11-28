@@ -7,21 +7,21 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>" />
   <style>
     :root {
-      --bg: #f5f7f5;
+      --bg: #fdf6f8;
       --surface: #ffffff;
-      --primary: #4b6e46;
-      --primary-hover: #3c5938;
-      --primary-soft: #e9f0e8;
-      --accent: #0f766e;
-      --accent-soft: #e6f4f1;
-      --danger: #b91c1c;
-      --danger-soft: #fef2f2;
-      --warn: #b45309;
-      --warn-soft: #fef3c7;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #d8e0d8;
-      --shadow: 0 4px 14px rgba(30, 41, 59, 0.05);
+      --primary: #c86d85;
+      --primary-hover: #b35870;
+      --primary-soft: #fcebf0;
+      --accent: #5b9aa0;
+      --accent-soft: #e7f3f4;
+      --danger: #c45c6a;
+      --danger-soft: #fdecef;
+      --warn: #c48b3f;
+      --warn-soft: #fdf4e4;
+      --text: #3a3238;
+      --muted: #7c7078;
+      --border: #eddbe2;
+      --shadow: 0 4px 14px rgba(90, 68, 82, 0.06);
       --radius: 16px;
     }
 
@@ -36,6 +36,7 @@
       padding: 20px;
       max-width: 1180px;
       margin: 0 auto;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     /* EN-TÊTE */
@@ -211,7 +212,7 @@
 
     .box-card.clickable-panel:hover {
       border-color: var(--primary);
-      background: #fcfefd;
+      background: var(--primary-soft);
     }
 
     .box-card h3 {
@@ -309,8 +310,8 @@
       width: 48px;
       height: 64px;
       border-radius: 6px;
-      background: #e8eee8;
-      border: 1px dashed #b9c7b9;
+      background: var(--primary-soft);
+      border: 1px dashed var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -363,8 +364,8 @@
       width: 100%;
       aspect-ratio: 3 / 4;
       border-radius: 8px;
-      background: #e8eee8;
-      border: 1px dashed #b9c7b9;
+      background: var(--primary-soft);
+      border: 1px dashed var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -431,13 +432,13 @@
 
     .side-btn.back-btn {
       margin-top: 10px;
-      background: #f1f5f9;
+      background: var(--bg);
       color: var(--muted);
       border-style: dashed;
     }
 
     .side-btn.back-btn:hover {
-      background: #e2e8f0;
+      background: var(--primary-soft);
       color: var(--text);
     }
 
@@ -471,7 +472,7 @@
     }
 
     .mode-edit { background: var(--primary-soft); color: var(--primary); }
-    .mode-view { background: #f1f5f9; color: var(--muted); }
+    .mode-view { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
 
     /* SOUS-CATÉGORIES PILLS */
     .subcat-bar {
@@ -580,15 +581,15 @@
       padding: 8px 6px;
       font-size: 0.82rem;
       font-weight: 700;
-      color: #1e293b;
+      color: var(--text);
       border-right: 1px solid var(--border);
     }
 
-    .tier-badge.t-excellent { background: #dcfce7; color: #166534; }
-    .tier-badge.t-bien { background: #e0f2fe; color: #075985; }
-    .tier-badge.t-moyen { background: #fef9c3; color: #854d0e; }
-    .tier-badge.t-bof { background: #ffedd5; color: #9a3412; }
-    .tier-badge.t-super-nul { background: #fee2e2; color: #991b1b; }
+    .tier-badge.t-excellent { background: #e3f4e8; color: #366949; }
+    .tier-badge.t-bien { background: #e3f0fa; color: #386280; }
+    .tier-badge.t-moyen { background: #fbf4d9; color: #7c6626; }
+    .tier-badge.t-bof { background: #fae7da; color: #875436; }
+    .tier-badge.t-super-nul { background: #fae1e5; color: #8c414d; }
 
     .tier-drop-zone {
       padding: 8px 10px;
@@ -636,7 +637,7 @@
     .unranked-box {
       margin-top: 6px;
       background: var(--surface);
-      border: 1.5px dashed #94a3b8;
+      border: 1.5px dashed var(--border);
       border-radius: 12px;
       padding: 12px;
     }
@@ -659,7 +660,7 @@
     }
 
     .unranked-list.drag-over {
-      background: #f1f5f9;
+      background: var(--bg);
       border-radius: 8px;
     }
 
@@ -749,7 +750,7 @@
     .picker-item.selected {
       border-color: var(--primary);
       background: var(--primary-soft);
-      box-shadow: 0 0 0 2px rgba(75, 110, 70, 0.2);
+      box-shadow: 0 0 0 2px var(--primary-soft);
     }
 
     .picker-item img {
@@ -763,7 +764,7 @@
       width: 100%;
       aspect-ratio: 3 / 4;
       border-radius: 6px;
-      background: #e8eee8;
+      background: var(--primary-soft);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -805,8 +806,8 @@
     .book-cover {
       width: 100%;
       aspect-ratio: 3 / 4;
-      background: #e9eeea;
-      border: 1.5px dashed #b9c7b9;
+      background: var(--primary-soft);
+      border: 1.5px dashed var(--border);
       border-radius: 10px;
       display: flex;
       flex-direction: column;
@@ -831,8 +832,8 @@
       position: absolute;
       top: 8px;
       right: 8px;
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid #fecaca;
+      background: var(--surface);
+      border: 1px solid var(--danger);
       color: var(--danger);
       border-radius: 999px;
       padding: 4px 9px;
@@ -853,8 +854,8 @@
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid #cbd5e1;
+      background: var(--surface);
+      border: 1px solid var(--border);
       color: var(--text);
       border-radius: 999px;
       padding: 4px 9px;
@@ -875,7 +876,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
+      padding: 10px 10px 36px 10px;
       position: relative;
     }
 
@@ -884,23 +885,23 @@
       font-size: 0.94rem;
       color: var(--text);
       margin-bottom: 3px;
-      padding-right: 28px;
     }
 
     .book-meta {
       font-size: 0.78rem;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       line-height: 1.35;
     }
 
     .progress-bar-bg {
       width: 100%;
       height: 8px;
-      background: #e2e8f0;
+      background: var(--bg);
+      border: 1px solid var(--border);
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .progress-bar-fill {
@@ -914,6 +915,7 @@
       font-size: 0.78rem;
       font-weight: 600;
       color: var(--primary);
+      line-height: 26px;
     }
 
     .btn-open-tracker {
@@ -972,7 +974,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(58, 50, 56, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -982,13 +984,14 @@
 
     .modal-box {
       background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 24px;
       width: 100%;
       max-width: 580px;
       max-height: 90vh;
       overflow-y: auto;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+      box-shadow: 0 12px 32px rgba(58, 50, 56, 0.16);
     }
 
     .modal-header {
@@ -1026,11 +1029,12 @@
       border-radius: 10px;
       font-size: 0.95rem;
       background: var(--bg);
+      color: var(--text);
     }
 
     .form-group input[readonly] {
       color: var(--muted);
-      background: #eef2ee;
+      background: var(--primary-soft);
     }
 
     .mini-dropzone {
@@ -1081,6 +1085,7 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg);
+      color: var(--text);
       font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
@@ -1182,6 +1187,362 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyD12im7lQNgxM01IfY-uhpSWOgbU178kdunoAWZeTY26V3ta8fOX0HEKZ4J49KMHbn/exec";
     const LOCAL_BACKUP_KEY = "atelier_coloriage_backup_v1";
+
+    // 14 THÈMES PASTEL & COZY SELON LE CALENDRIER DEMANDÉ
+    const SEASONAL_THEMES = [
+      {
+        id: "noel",
+        name: "Noël",
+        startMd: "11-25",
+        endMd: "01-05",
+        vars: {
+          "--bg": "#fdf6f7",
+          "--surface": "#ffffff",
+          "--primary": "#b85d6b",
+          "--primary-hover": "#9e4957",
+          "--primary-soft": "#fbe9ec",
+          "--accent": "#5b8e7d",
+          "--accent-soft": "#e6f2ed",
+          "--danger": "#b85462",
+          "--danger-soft": "#fce8eb",
+          "--warn": "#c48b45",
+          "--warn-soft": "#fdf3e3",
+          "--text": "#3b3034",
+          "--muted": "#7d6d73",
+          "--border": "#ecd8dd"
+        }
+      },
+      {
+        id: "nouvel-an-janvier",
+        name: "Nouvel an",
+        startMd: "01-06",
+        endMd: "01-31",
+        vars: {
+          "--bg": "#f7f8fc",
+          "--surface": "#ffffff",
+          "--primary": "#7c72b5",
+          "--primary-hover": "#655b9e",
+          "--primary-soft": "#eceaf8",
+          "--accent": "#b89356",
+          "--accent-soft": "#faf2e3",
+          "--danger": "#bd637a",
+          "--danger-soft": "#fcebf0",
+          "--warn": "#ba8d48",
+          "--warn-soft": "#fdf4e4",
+          "--text": "#323042",
+          "--muted": "#706d85",
+          "--border": "#dddaf0"
+        }
+      },
+      {
+        id: "hiver-1",
+        name: "Hiver",
+        startMd: "03-01",
+        endMd: "03-21",
+        vars: {
+          "--bg": "#f4f8fb",
+          "--surface": "#ffffff",
+          "--primary": "#5d8aa8",
+          "--primary-hover": "#49738f",
+          "--primary-soft": "#e6f0f7",
+          "--accent": "#7b9eb2",
+          "--accent-soft": "#eaf2f7",
+          "--danger": "#ba687c",
+          "--danger-soft": "#fcecef",
+          "--warn": "#b88e52",
+          "--warn-soft": "#fdf4e6",
+          "--text": "#2e3942",
+          "--muted": "#697985",
+          "--border": "#d6e4ee"
+        }
+      },
+      {
+        id: "printemps-1",
+        name: "Printemps",
+        startMd: "03-22",
+        endMd: "04-01",
+        vars: {
+          "--bg": "#f6fbf6",
+          "--surface": "#ffffff",
+          "--primary": "#6ea378",
+          "--primary-hover": "#588a62",
+          "--primary-soft": "#e8f5ea",
+          "--accent": "#d1879d",
+          "--accent-soft": "#fcebf0",
+          "--danger": "#c26577",
+          "--danger-soft": "#fcecef",
+          "--warn": "#c2934b",
+          "--warn-soft": "#fdf5e6",
+          "--text": "#2f3b32",
+          "--muted": "#6c7d70",
+          "--border": "#d6ead9"
+        }
+      },
+      {
+        id: "paques",
+        name: "Pâques",
+        startMd: "04-02",
+        endMd: "04-30",
+        vars: {
+          "--bg": "#fdf8f4",
+          "--surface": "#ffffff",
+          "--primary": "#c7829b",
+          "--primary-hover": "#b06a84",
+          "--primary-soft": "#fcedf3",
+          "--accent": "#7ca89b",
+          "--accent-soft": "#e8f4f0",
+          "--danger": "#c26779",
+          "--danger-soft": "#fcecef",
+          "--warn": "#cca052",
+          "--warn-soft": "#fdf6e6",
+          "--text": "#3b3337",
+          "--muted": "#7d7076",
+          "--border": "#eedce3"
+        }
+      },
+      {
+        id: "printemps-2",
+        name: "Printemps fleuri",
+        startMd: "05-01",
+        endMd: "06-21",
+        vars: {
+          "--bg": "#faf7fc",
+          "--surface": "#ffffff",
+          "--primary": "#9976b8",
+          "--primary-hover": "#825fa1",
+          "--primary-soft": "#f2ebfa",
+          "--accent": "#6da384",
+          "--accent-soft": "#e8f5ed",
+          "--danger": "#c26780",
+          "--danger-soft": "#fcecf1",
+          "--warn": "#c4944d",
+          "--warn-soft": "#fdf5e7",
+          "--text": "#36303d",
+          "--muted": "#756d80",
+          "--border": "#e3d9ed"
+        }
+      },
+      {
+        id: "ete",
+        name: "Été",
+        startMd: "06-22",
+        endMd: "07-12",
+        vars: {
+          "--bg": "#fffaf2",
+          "--surface": "#ffffff",
+          "--primary": "#d48c46",
+          "--primary-hover": "#ba7532",
+          "--primary-soft": "#fef0e0",
+          "--accent": "#579ea8",
+          "--accent-soft": "#e5f4f6",
+          "--danger": "#c4626e",
+          "--danger-soft": "#fcebed",
+          "--warn": "#c9963e",
+          "--warn-soft": "#fef5e1",
+          "--text": "#3d352d",
+          "--muted": "#7d7165",
+          "--border": "#f2e1ca"
+        }
+      },
+      {
+        id: "nouvel-an-ete",
+        name: "Nouvel an",
+        startMd: "07-13",
+        endMd: "07-15",
+        vars: {
+          "--bg": "#f7f9fc",
+          "--surface": "#ffffff",
+          "--primary": "#697eb8",
+          "--primary-hover": "#53679e",
+          "--primary-soft": "#e9eefb",
+          "--accent": "#c49654",
+          "--accent-soft": "#fbf3e4",
+          "--danger": "#bd647b",
+          "--danger-soft": "#fcebf0",
+          "--warn": "#bd8f4a",
+          "--warn-soft": "#fdf4e5",
+          "--text": "#2f3442",
+          "--muted": "#6c7285",
+          "--border": "#d9e0f0"
+        }
+      },
+      {
+        id: "plage-vacances",
+        name: "Plage / Vacances",
+        startMd: "07-16",
+        endMd: "08-25",
+        vars: {
+          "--bg": "#f4fafb",
+          "--surface": "#ffffff",
+          "--primary": "#4f9aa6",
+          "--primary-hover": "#3c838f",
+          "--primary-soft": "#e4f4f7",
+          "--accent": "#d99b66",
+          "--accent-soft": "#fdf2e6",
+          "--danger": "#c26877",
+          "--danger-soft": "#fcecef",
+          "--warn": "#c79648",
+          "--warn-soft": "#fdf5e6",
+          "--text": "#2c3a3d",
+          "--muted": "#667b80",
+          "--border": "#d3eaee"
+        }
+      },
+      {
+        id: "rentree",
+        name: "Rentrée des classes",
+        startMd: "08-26",
+        endMd: "09-15",
+        vars: {
+          "--bg": "#fbf8f3",
+          "--surface": "#ffffff",
+          "--primary": "#9e7b56",
+          "--primary-hover": "#856543",
+          "--primary-soft": "#f6eee4",
+          "--accent": "#5f8c7a",
+          "--accent-soft": "#e6f2ed",
+          "--danger": "#bd6372",
+          "--danger-soft": "#fcebec",
+          "--warn": "#bf9049",
+          "--warn-soft": "#fdf4e5",
+          "--text": "#38332e",
+          "--muted": "#787067",
+          "--border": "#e8ded2"
+        }
+      },
+      {
+        id: "automne-1",
+        name: "Automne",
+        startMd: "09-16",
+        endMd: "10-15",
+        vars: {
+          "--bg": "#fcf7f2",
+          "--surface": "#ffffff",
+          "--primary": "#c4764b",
+          "--primary-hover": "#ab6037",
+          "--primary-soft": "#fcece2",
+          "--accent": "#8c7a5b",
+          "--accent-soft": "#f2eee6",
+          "--danger": "#bd5d6b",
+          "--danger-soft": "#fce9ec",
+          "--warn": "#c48e43",
+          "--warn-soft": "#fdf4e3",
+          "--text": "#3d332d",
+          "--muted": "#7d6e65",
+          "--border": "#eedcd0"
+        }
+      },
+      {
+        id: "halloween",
+        name: "Halloween",
+        startMd: "10-16",
+        endMd: "10-31",
+        vars: {
+          "--bg": "#faf6fc",
+          "--surface": "#ffffff",
+          "--primary": "#8d68ad",
+          "--primary-hover": "#755294",
+          "--primary-soft": "#efe8f7",
+          "--accent": "#d4844a",
+          "--accent-soft": "#fceee3",
+          "--danger": "#bd5d73",
+          "--danger-soft": "#fce9ee",
+          "--warn": "#c78e42",
+          "--warn-soft": "#fdf4e3",
+          "--text": "#352f3d",
+          "--muted": "#736b80",
+          "--border": "#e1d7ed"
+        }
+      },
+      {
+        id: "automne-2",
+        name: "Automne doré",
+        startMd: "11-01",
+        endMd: "11-21",
+        vars: {
+          "--bg": "#fbf7f4",
+          "--surface": "#ffffff",
+          "--primary": "#b07356",
+          "--primary-hover": "#965e43",
+          "--primary-soft": "#f9ebe4",
+          "--accent": "#788f6b",
+          "--accent-soft": "#ecf2e8",
+          "--danger": "#ba5f6e",
+          "--danger-soft": "#fce9ec",
+          "--warn": "#c28f48",
+          "--warn-soft": "#fdf4e5",
+          "--text": "#3b322e",
+          "--muted": "#7a6f69",
+          "--border": "#eadad2"
+        }
+      },
+      {
+        id: "hiver-2",
+        name: "Hiver doux",
+        startMd: "11-22",
+        endMd: "11-24",
+        vars: {
+          "--bg": "#f5f8fa",
+          "--surface": "#ffffff",
+          "--primary": "#6b889e",
+          "--primary-hover": "#557187",
+          "--primary-soft": "#e9eff4",
+          "--accent": "#9c85a8",
+          "--accent-soft": "#f1ecf5",
+          "--danger": "#ba6679",
+          "--danger-soft": "#fcecef",
+          "--warn": "#ba8f52",
+          "--warn-soft": "#fdf4e6",
+          "--text": "#2f373e",
+          "--muted": "#6a7580",
+          "--border": "#d8e2ea"
+        }
+      }
+    ];
+
+    const FALLBACK_COZY_VARS = {
+      "--bg": "#f6f7fb",
+      "--surface": "#ffffff",
+      "--primary": "#7c88b5",
+      "--primary-hover": "#65719e",
+      "--primary-soft": "#eceef8",
+      "--accent": "#6ba398",
+      "--accent-soft": "#e7f4f1",
+      "--danger": "#bd6479",
+      "--danger-soft": "#fcebf0",
+      "--warn": "#bd8f4a",
+      "--warn-soft": "#fdf4e5",
+      "--text": "#323442",
+      "--muted": "#6e7185",
+      "--border": "#dce0ef"
+    };
+
+    function isDateInRangeMd(md, startMd, endMd) {
+      if (startMd <= endMd) {
+        return md >= startMd && md <= endMd;
+      }
+      return md >= startMd || md <= endMd;
+    }
+
+    function getActiveSeasonalTheme() {
+      const now = new Date();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const md = `${m}-${d}`;
+      const matched = SEASONAL_THEMES.find(th => isDateInRangeMd(md, th.startMd, th.endMd));
+      if (matched) return matched;
+      return { id: "cozy-doux", name: "Cozy doux", vars: FALLBACK_COZY_VARS };
+    }
+
+    function applySeasonalTheme() {
+      const theme = getActiveSeasonalTheme();
+      const root = document.documentElement;
+      Object.entries(theme.vars).forEach(([prop, val]) => {
+        root.style.setProperty(prop, val);
+      });
+    }
+
+    applySeasonalTheme();
 
     const LIB_CATEGORIES = [
       { id: "livres", label: "Mes livres" },
@@ -2531,6 +2892,7 @@
 
     // RENDU PRINCIPAL
     function render() {
+      applySeasonalTheme();
       const app = document.getElementById("app");
 
       // 1. INTERFACE PRINCIPALE (ACCUEIL)
@@ -2796,7 +3158,7 @@
                             ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(b.titre)}" loading="lazy" />` : `<span>📘<br>${escapeHtml(b.titre)}</span>`}
                           </div>
                           <div class="book-info-box">
-                            <div class="book-title" style="padding-right:0;">${escapeHtml(b.titre)}</div>
+                            <div class="book-title">${escapeHtml(b.titre)}</div>
                             <div class="book-meta">Illustrateur : ${escapeHtml(b.illustrateur)}<br>Parution : ${formatDateFr(b.dateParution)}</div>
                             ${typeof d === "number" && d > 0 ? `<div class="countdown-pill">Ce livre va paraître dans ${d} jour${d > 1 ? "s" : ""}</div>` : `<div class="progress-text">Paru</div>`}
                           </div>
@@ -2848,7 +3210,7 @@
                       ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(item.titre)}" loading="lazy" />` : `<span>📘<br>${escapeHtml(item.titre)}</span>`}
                     </div>
                     <div class="book-info-box">
-                      <div class="book-title" style="padding-right:0;">${escapeHtml(item.titre)}</div>
+                      <div class="book-title">${escapeHtml(item.titre)}</div>
                       <div class="book-meta">
                         Illustrateur : ${escapeHtml(item.illustrateur)}<br>
                         Parution : ${formatDateFr(item.dateParution)}
