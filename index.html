@@ -690,6 +690,99 @@
       cursor: pointer;
     }
 
+    /* SÉLECTEUR PAR CATÉGORIE DANS "AJOUTER UN LIVRE" */
+    .picker-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .picker-chip-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .picker-chip-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 8px;
+      max-height: 230px;
+      overflow-y: auto;
+      padding: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .picker-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      transition: 0.15s;
+    }
+
+    .picker-item:hover {
+      border-color: var(--primary);
+    }
+
+    .picker-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(75, 110, 70, 0.2);
+    }
+
+    .picker-item img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .picker-item-placeholder {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 6px;
+      background: #e8eee8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--muted);
+    }
+
+    .picker-item-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .picker-item-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
     /* GRILLE DES LIVRES */
     .books-grid {
       display: grid;
@@ -892,7 +985,7 @@
       border-radius: var(--radius);
       padding: 24px;
       width: 100%;
-      max-width: 540px;
+      max-width: 580px;
       max-height: 90vh;
       overflow-y: auto;
       box-shadow: 0 12px 32px rgba(0,0,0,0.18);
@@ -1161,6 +1254,11 @@
     let activeParutionsTab = "apercu";
     let activeChallengeCategory = "tiers-list";
     let activeTierListId = "mystere-disney";
+
+    let pickerCatFilter = "all";
+    let pickerSubFilter = "all";
+    let pickerSearchQuery = "";
+    let selectedAcquireBookId = "";
 
     let isLoading = false;
     let isSyncing = false;
@@ -2072,55 +2170,119 @@
       await saveState(false);
     }
 
-    // MODALE : AJOUTER UN LIVRE DANS "MES LIVRES"
+    // MODALE : AJOUTER UN LIVRE DANS "MES LIVRES" (NAVIGATION PAR CATÉGORIE / SOUS-CATÉGORIE)
+    function getFilteredAcquireBooks() {
+      const q = pickerSearchQuery.trim().toLowerCase();
+      return appState.catalog.filter(b => {
+        if (pickerCatFilter !== "all" && b.category !== pickerCatFilter) return false;
+        if (pickerSubFilter !== "all" && b.subcategory !== pickerSubFilter) return false;
+        if (q) {
+          const hay = `${b.titre || ""} ${b.illustrateur || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
     function openAcquireBookModal() {
       if (appState.catalog.length === 0) {
         alert("Aucun livre n'est encore dans « Ensemble de livres de coloriages ». Ajoute-en un d'abord !");
         return;
       }
 
-      const first = appState.catalog[0];
-      const firstCover = sanitizeDriveUrl(first.cover);
-      const modalRoot = document.getElementById("modal-root");
+      pickerCatFilter = "all";
+      pickerSubFilter = "all";
+      pickerSearchQuery = "";
+      selectedAcquireBookId = appState.catalog[0].id;
+      renderAcquireModalContent();
+    }
 
+    function renderAcquireModalContent() {
+      const filtered = getFilteredAcquireBooks();
+      let selected = appState.catalog.find(b => b.id === selectedAcquireBookId) || null;
+      if (!selected && filtered.length > 0) {
+        selected = filtered[0];
+        selectedAcquireBookId = selected.id;
+      }
+
+      const selectedCover = selected ? sanitizeDriveUrl(selected.cover) : "";
+      const dateInput = document.getElementById("acq-date");
+      const currentDateVal = dateInput ? dateInput.value : "2026-11-28";
+
+      const modalRoot = document.getElementById("modal-root");
       modalRoot.innerHTML = `
         <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
           <div class="modal-box">
             <div class="modal-header">
-              <h3>Ajouter un livre à Mes livres</h3>
+              <h3>Ajouter un livre à Mes livres (${currentUser})</h3>
               <button class="close-modal" onclick="closeModal()">&times;</button>
             </div>
 
             <div class="form-group">
-              <label for="acq-select">Choisir un livre dans l'ensemble commun</label>
-              <select id="acq-select" onchange="onAcquireBookSelect()">
-                ${appState.catalog.map(b => `
-                  <option value="${b.id}">${b.titre} (${b.category === 'mysteres' ? 'Mystères' : 'Cozy colo'} • ${b.subcategory})</option>
-                `).join("")}
-              </select>
+              <label>1. Parcourir par catégorie et sous-catégorie</label>
+              <div class="picker-filter-row">
+                <button type="button" class="picker-chip-btn ${pickerCatFilter === 'all' ? 'active' : ''}" onclick="setAcquireCatFilter('all')">Toutes catégories</button>
+                <button type="button" class="picker-chip-btn ${pickerCatFilter === 'mysteres' ? 'active' : ''}" onclick="setAcquireCatFilter('mysteres')">Mystères</button>
+                <button type="button" class="picker-chip-btn ${pickerCatFilter === 'cozy' ? 'active' : ''}" onclick="setAcquireCatFilter('cozy')">Cozy colo</button>
+              </div>
+              <div class="picker-filter-row">
+                <button type="button" class="picker-chip-btn ${pickerSubFilter === 'all' ? 'active' : ''}" onclick="setAcquireSubFilter('all')">Toutes sous-catégories</button>
+                <button type="button" class="picker-chip-btn ${pickerSubFilter === 'Disney' ? 'active' : ''}" onclick="setAcquireSubFilter('Disney')">Disney</button>
+                <button type="button" class="picker-chip-btn ${pickerSubFilter === 'Licences' ? 'active' : ''}" onclick="setAcquireSubFilter('Licences')">Licences</button>
+                <button type="button" class="picker-chip-btn ${pickerSubFilter === 'Hors Disney' ? 'active' : ''}" onclick="setAcquireSubFilter('Hors Disney')">Hors Disney</button>
+              </div>
+              <input type="text"
+                     id="acq-search-input"
+                     value="${escapeAttr(pickerSearchQuery)}"
+                     placeholder="Filtrer par titre ou illustrateur..."
+                     oninput="setAcquireSearchQuery(this.value)" />
+            </div>
+
+            <div class="picker-grid">
+              ${filtered.length
+                ? filtered.map(b => {
+                    const cUrl = sanitizeDriveUrl(b.cover);
+                    const isSel = selected && selected.id === b.id;
+                    return `
+                      <button type="button" class="picker-item ${isSel ? 'selected' : ''}" onclick="selectAcquireBookCard('${b.id}')">
+                        ${cUrl
+                          ? `<img src="${cUrl}" alt="${escapeAttr(b.titre)}" loading="lazy" />`
+                          : `<div class="picker-item-placeholder">📖</div>`}
+                        <div class="picker-item-title">${escapeHtml(b.titre)}</div>
+                        <div class="picker-item-sub">${b.category === 'mysteres' ? 'Mystères' : 'Cozy'} • ${b.subcategory}</div>
+                      </button>
+                    `;
+                  }).join("")
+                : `<div style="grid-column:1/-1; padding:16px; text-align:center; font-size:0.84rem; color:var(--muted);">
+                    Aucun livre ne correspond à ce filtre.
+                   </div>`}
             </div>
 
             <div id="acq-preview" class="preview-card">
-              ${firstCover ? `<img src="${firstCover}" alt="${escapeAttr(first.titre)}" />` : `<span>📖</span>`}
-              <div>
-                <div><strong>${escapeHtml(first.titre)}</strong></div>
-                <div style="font-size:0.8rem; color:var(--muted);">Parution : ${formatDateFr(first.dateParution)}</div>
-              </div>
+              ${selected
+                ? `${selectedCover ? `<img src="${selectedCover}" alt="${escapeAttr(selected.titre)}" />` : `<span>📖</span>`}
+                   <div>
+                     <div><strong>${escapeHtml(selected.titre)}</strong></div>
+                     <div style="font-size:0.8rem; color:var(--muted);">
+                       ${selected.category === 'mysteres' ? 'Mystères' : 'Cozy colo'} • ${escapeHtml(selected.subcategory)} • Parution : ${formatDateFr(selected.dateParution)}
+                     </div>
+                   </div>`
+                : `<div>Sélectionne un livre ci-dessus.</div>`}
             </div>
 
             <div class="form-group">
               <label>Illustrateur</label>
-              <input type="text" id="acq-illustrator" value="${escapeAttr(first.illustrateur)}" readonly />
+              <input type="text" id="acq-illustrator" value="${escapeAttr(selected ? selected.illustrateur : "")}" readonly />
             </div>
 
             <div class="form-group">
               <label>Nombre de coloriages</label>
-              <input type="number" id="acq-pages" value="${first.nbPages}" readonly />
+              <input type="number" id="acq-pages" value="${selected ? selected.nbPages : 50}" readonly />
             </div>
 
             <div class="form-group">
               <label for="acq-date">Date d'acquisition (Novembre 2026 à Décembre 2028)</label>
-              <input type="date" id="acq-date" min="2026-11-01" max="2028-12-31" value="2026-11-28" />
+              <input type="date" id="acq-date" min="2026-11-01" max="2028-12-31" value="${escapeAttr(currentDateVal || "2026-11-28")}" />
             </div>
 
             <button class="fab-add-book" style="width:100%; justify-content:center; margin-top:8px;" onclick="confirmAcquireBook()">
@@ -2131,28 +2293,41 @@
       `;
     }
 
-    function onAcquireBookSelect() {
-      const id = document.getElementById("acq-select").value;
-      const found = appState.catalog.find(b => b.id === id);
-      if (!found) return;
-      const foundCover = sanitizeDriveUrl(found.cover);
-      document.getElementById("acq-illustrator").value = found.illustrateur;
-      document.getElementById("acq-pages").value = found.nbPages;
-      document.getElementById("acq-preview").innerHTML = `
-        ${foundCover ? `<img src="${foundCover}" alt="${escapeAttr(found.titre)}" />` : `<span>📖</span>`}
-        <div>
-          <div><strong>${escapeHtml(found.titre)}</strong></div>
-          <div style="font-size:0.8rem; color:var(--muted);">Parution : ${formatDateFr(found.dateParution)}</div>
-        </div>
-      `;
+    function setAcquireCatFilter(cat) {
+      pickerCatFilter = cat;
+      renderAcquireModalContent();
+    }
+
+    function setAcquireSubFilter(sub) {
+      pickerSubFilter = sub;
+      renderAcquireModalContent();
+    }
+
+    function setAcquireSearchQuery(val) {
+      pickerSearchQuery = val;
+      const caret = val.length;
+      renderAcquireModalContent();
+      const input = document.getElementById("acq-search-input");
+      if (input) {
+        input.focus();
+        input.setSelectionRange(caret, caret);
+      }
+    }
+
+    function selectAcquireBookCard(bookId) {
+      selectedAcquireBookId = bookId;
+      renderAcquireModalContent();
     }
 
     async function confirmAcquireBook() {
-      const id = document.getElementById("acq-select").value;
-      const found = appState.catalog.find(b => b.id === id);
-      if (!found) return;
+      const found = appState.catalog.find(b => b.id === selectedAcquireBookId);
+      if (!found) {
+        alert("Merci de sélectionner un livre dans la liste.");
+        return;
+      }
 
-      const dateAjout = document.getElementById("acq-date").value || "2026-11-28";
+      const dateInput = document.getElementById("acq-date");
+      const dateAjout = (dateInput && dateInput.value) ? dateInput.value : "2026-11-28";
 
       const userBook = {
         id: "userbook_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
