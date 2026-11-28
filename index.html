@@ -2170,10 +2170,14 @@
       await saveState(false);
     }
 
-    // MODALE : AJOUTER UN LIVRE DANS "MES LIVRES" (NAVIGATION PAR CATÉGORIE / SOUS-CATÉGORIE)
+    // MODALE : AJOUTER UN LIVRE DANS "MES LIVRES" (UNIQUEMENT LIVRES DÉJÀ PARUS + NAVIGATION PAR CATÉGORIE)
+    function getReleasedCatalogBooks() {
+      return appState.catalog.filter(b => isAlreadyReleased(b.dateParution));
+    }
+
     function getFilteredAcquireBooks() {
       const q = pickerSearchQuery.trim().toLowerCase();
-      return appState.catalog.filter(b => {
+      return getReleasedCatalogBooks().filter(b => {
         if (pickerCatFilter !== "all" && b.category !== pickerCatFilter) return false;
         if (pickerSubFilter !== "all" && b.subcategory !== pickerSubFilter) return false;
         if (q) {
@@ -2185,21 +2189,22 @@
     }
 
     function openAcquireBookModal() {
-      if (appState.catalog.length === 0) {
-        alert("Aucun livre n'est encore dans « Ensemble de livres de coloriages ». Ajoute-en un d'abord !");
+      const releasedBooks = getReleasedCatalogBooks();
+      if (releasedBooks.length === 0) {
+        alert("Aucun livre déjà paru n'est encore disponible dans « Ensemble de livres de coloriages ».");
         return;
       }
 
       pickerCatFilter = "all";
       pickerSubFilter = "all";
       pickerSearchQuery = "";
-      selectedAcquireBookId = appState.catalog[0].id;
+      selectedAcquireBookId = releasedBooks[0].id;
       renderAcquireModalContent();
     }
 
     function renderAcquireModalContent() {
       const filtered = getFilteredAcquireBooks();
-      let selected = appState.catalog.find(b => b.id === selectedAcquireBookId) || null;
+      let selected = getReleasedCatalogBooks().find(b => b.id === selectedAcquireBookId) || null;
       if (!selected && filtered.length > 0) {
         selected = filtered[0];
         selectedAcquireBookId = selected.id;
@@ -2219,7 +2224,7 @@
             </div>
 
             <div class="form-group">
-              <label>1. Parcourir par catégorie et sous-catégorie</label>
+              <label>1. Parcourir les livres déjà parus par catégorie et sous-catégorie</label>
               <div class="picker-filter-row">
                 <button type="button" class="picker-chip-btn ${pickerCatFilter === 'all' ? 'active' : ''}" onclick="setAcquireCatFilter('all')">Toutes catégories</button>
                 <button type="button" class="picker-chip-btn ${pickerCatFilter === 'mysteres' ? 'active' : ''}" onclick="setAcquireCatFilter('mysteres')">Mystères</button>
@@ -2254,7 +2259,7 @@
                     `;
                   }).join("")
                 : `<div style="grid-column:1/-1; padding:16px; text-align:center; font-size:0.84rem; color:var(--muted);">
-                    Aucun livre ne correspond à ce filtre.
+                    Aucun livre déjà paru ne correspond à ce filtre.
                    </div>`}
             </div>
 
@@ -2264,10 +2269,10 @@
                    <div>
                      <div><strong>${escapeHtml(selected.titre)}</strong></div>
                      <div style="font-size:0.8rem; color:var(--muted);">
-                       ${selected.category === 'mysteres' ? 'Mystères' : 'Cozy colo'} • ${escapeHtml(selected.subcategory)} • Parution : ${formatDateFr(selected.dateParution)}
+                       ${selected.category === 'mysteres' ? 'Mystères' : 'Cozy colo'} • ${escapeHtml(selected.subcategory)} • Paru le ${formatDateFr(selected.dateParution)}
                      </div>
                    </div>`
-                : `<div>Sélectionne un livre ci-dessus.</div>`}
+                : `<div>Sélectionne un livre déjà paru ci-dessus.</div>`}
             </div>
 
             <div class="form-group">
@@ -2320,9 +2325,9 @@
     }
 
     async function confirmAcquireBook() {
-      const found = appState.catalog.find(b => b.id === selectedAcquireBookId);
+      const found = getReleasedCatalogBooks().find(b => b.id === selectedAcquireBookId);
       if (!found) {
-        alert("Merci de sélectionner un livre dans la liste.");
+        alert("Merci de sélectionner un livre déjà paru dans la liste.");
         return;
       }
 
