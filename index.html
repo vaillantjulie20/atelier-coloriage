@@ -7,28 +7,39 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>" />
   <style>
     :root {
-      --bg: #fdf6f8;
-      --surface: #ffffff;
-      --primary: #c86d85;
-      --primary-hover: #b35870;
-      --primary-soft: #fcebf0;
-      --accent: #5b9aa0;
-      --accent-soft: #e7f3f4;
-      --danger: #c45c6a;
-      --danger-soft: #fdecef;
-      --warn: #c48b3f;
-      --warn-soft: #fdf4e4;
-      --text: #3a3238;
-      --muted: #7c7078;
-      --border: #eddbe2;
-      --shadow: 0 4px 14px rgba(90, 68, 82, 0.06);
+      --bg: #f6f8f5;
+      --surface: #fffdf9;
+      --primary: #b84a5a;
+      --primary-hover: #9c3a49;
+      --primary-soft: #fae8eb;
+      --accent: #3f6e5b;
+      --accent-soft: #e6f1ec;
+      --danger: #b84a5a;
+      --danger-soft: #fae8eb;
+      --warn: #c48a3f;
+      --warn-soft: #fdf3e2;
+      --text: #2f2a2b;
+      --muted: #6e6466;
+      --border: #e3dcd5;
+      --shadow: 0 4px 14px rgba(47, 42, 43, 0.06);
       --radius: 16px;
+      --bg-pattern: radial-gradient(circle at 12% 18%, rgba(184, 74, 90, 0.07) 0, transparent 26%),
+                    radial-gradient(circle at 88% 14%, rgba(63, 110, 91, 0.08) 0, transparent 28%),
+                    radial-gradient(circle at 78% 82%, rgba(196, 138, 63, 0.08) 0, transparent 30%),
+                    radial-gradient(rgba(184, 74, 90, 0.11) 1.2px, transparent 1.2px),
+                    radial-gradient(rgba(63, 110, 91, 0.11) 1.2px, transparent 1.2px);
+      --bg-pattern-size: auto, auto, auto, 44px 44px, 44px 44px;
+      --bg-pattern-pos: 0 0, 0 0, 0 0, 0 0, 22px 22px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
 
     body {
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: var(--bg-pattern);
+      background-size: var(--bg-pattern-size);
+      background-position: var(--bg-pattern-pos);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -85,7 +96,7 @@
       color: var(--muted);
     }
 
-    .save-status-text.ok { color: var(--primary); }
+    .save-status-text.ok { color: var(--accent); }
     .save-status-text.err { color: var(--danger); }
     .save-status-text.pending { color: var(--warn); }
 
@@ -287,7 +298,7 @@
     .release-col-title {
       font-size: 0.86rem;
       font-weight: 700;
-      color: var(--primary);
+      color: var(--accent);
       margin-bottom: 10px;
       padding-bottom: 6px;
       border-bottom: 1px solid var(--border);
@@ -471,7 +482,7 @@
       border-radius: 999px;
     }
 
-    .mode-edit { background: var(--primary-soft); color: var(--primary); }
+    .mode-edit { background: var(--accent-soft); color: var(--accent); }
     .mode-view { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
 
     /* SOUS-CATÉGORIES PILLS */
@@ -790,6 +801,7 @@
       grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
       gap: 18px;
       margin-bottom: 24px;
+      align-items: stretch;
     }
 
     .book-card {
@@ -800,6 +812,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      height: 100%;
       position: relative;
     }
 
@@ -819,6 +832,7 @@
       font-size: 0.82rem;
       overflow: hidden;
       position: relative;
+      flex-shrink: 0;
     }
 
     .book-cover img {
@@ -878,6 +892,21 @@
       border-radius: 10px;
       padding: 10px 10px 36px 10px;
       position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .book-info-top {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .book-info-bottom {
+      display: flex;
+      flex-direction: column;
+      margin-top: 6px;
     }
 
     .book-title {
@@ -890,7 +919,7 @@
     .book-meta {
       font-size: 0.78rem;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 4px;
       line-height: 1.35;
     }
 
@@ -906,7 +935,7 @@
 
     .progress-bar-fill {
       height: 100%;
-      background: var(--primary);
+      background: var(--accent);
       border-radius: 999px;
       transition: width 0.25s ease;
     }
@@ -914,7 +943,7 @@
     .progress-text {
       font-size: 0.78rem;
       font-weight: 600;
-      color: var(--primary);
+      color: var(--accent);
       line-height: 26px;
     }
 
@@ -974,7 +1003,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(58, 50, 56, 0.35);
+      background: rgba(47, 42, 43, 0.38);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -991,7 +1020,7 @@
       max-width: 580px;
       max-height: 90vh;
       overflow-y: auto;
-      box-shadow: 0 12px 32px rgba(58, 50, 56, 0.16);
+      box-shadow: 0 12px 32px rgba(47, 42, 43, 0.18);
     }
 
     .modal-header {
@@ -1127,8 +1156,8 @@
     }
 
     .colo-circle.done {
-      background: var(--primary);
-      border-color: var(--primary);
+      background: var(--accent);
+      border-color: var(--accent);
       color: #fff;
       transform: scale(1.04);
     }
@@ -1192,24 +1221,27 @@
     const SEASONAL_THEMES = [
       {
         id: "noel",
-        name: "Noël",
+        name: "Noël cozy",
         startMd: "11-25",
         endMd: "01-05",
         vars: {
-          "--bg": "#fdf6f7",
-          "--surface": "#ffffff",
-          "--primary": "#b85d6b",
-          "--primary-hover": "#9e4957",
-          "--primary-soft": "#fbe9ec",
-          "--accent": "#5b8e7d",
-          "--accent-soft": "#e6f2ed",
-          "--danger": "#b85462",
-          "--danger-soft": "#fce8eb",
-          "--warn": "#c48b45",
-          "--warn-soft": "#fdf3e3",
-          "--text": "#3b3034",
-          "--muted": "#7d6d73",
-          "--border": "#ecd8dd"
+          "--bg": "#f5f8f5",
+          "--surface": "#fffdf9",
+          "--primary": "#b84a5a",
+          "--primary-hover": "#9c3a49",
+          "--primary-soft": "#fae8eb",
+          "--accent": "#3f6e5b",
+          "--accent-soft": "#e6f1ec",
+          "--danger": "#b84a5a",
+          "--danger-soft": "#fae8eb",
+          "--warn": "#c48a3f",
+          "--warn-soft": "#fdf3e2",
+          "--text": "#2f2a2b",
+          "--muted": "#6e6466",
+          "--border": "#e3dcd5",
+          "--bg-pattern": "radial-gradient(circle at 12% 18%, rgba(184, 74, 90, 0.08) 0, transparent 26%), radial-gradient(circle at 88% 14%, rgba(63, 110, 91, 0.09) 0, transparent 28%), radial-gradient(circle at 78% 82%, rgba(196, 138, 63, 0.09) 0, transparent 30%), radial-gradient(rgba(184, 74, 90, 0.12) 1.3px, transparent 1.3px), radial-gradient(rgba(63, 110, 91, 0.12) 1.3px, transparent 1.3px)",
+          "--bg-pattern-size": "auto, auto, auto, 44px 44px, 44px 44px",
+          "--bg-pattern-pos": "0 0, 0 0, 0 0, 0 0, 22px 22px"
         }
       },
       {
@@ -1218,7 +1250,7 @@
         startMd: "01-06",
         endMd: "01-31",
         vars: {
-          "--bg": "#f7f8fc",
+          "--bg": "#f6f7fc",
           "--surface": "#ffffff",
           "--primary": "#7c72b5",
           "--primary-hover": "#655b9e",
@@ -1231,7 +1263,10 @@
           "--warn-soft": "#fdf4e4",
           "--text": "#323042",
           "--muted": "#706d85",
-          "--border": "#dddaf0"
+          "--border": "#dddaf0",
+          "--bg-pattern": "radial-gradient(rgba(124, 114, 181, 0.10) 1.2px, transparent 1.2px), radial-gradient(rgba(184, 147, 86, 0.10) 1.2px, transparent 1.2px)",
+          "--bg-pattern-size": "48px 48px, 48px 48px",
+          "--bg-pattern-pos": "0 0, 24px 24px"
         }
       },
       {
@@ -1240,7 +1275,7 @@
         startMd: "03-01",
         endMd: "03-21",
         vars: {
-          "--bg": "#f4f8fb",
+          "--bg": "#f3f7fa",
           "--surface": "#ffffff",
           "--primary": "#5d8aa8",
           "--primary-hover": "#49738f",
@@ -1253,7 +1288,10 @@
           "--warn-soft": "#fdf4e6",
           "--text": "#2e3942",
           "--muted": "#697985",
-          "--border": "#d6e4ee"
+          "--border": "#d6e4ee",
+          "--bg-pattern": "radial-gradient(rgba(93, 138, 168, 0.10) 1.2px, transparent 1.2px), radial-gradient(rgba(123, 158, 178, 0.09) 1.2px, transparent 1.2px)",
+          "--bg-pattern-size": "46px 46px, 46px 46px",
+          "--bg-pattern-pos": "0 0, 23px 23px"
         }
       },
       {
@@ -1262,7 +1300,7 @@
         startMd: "03-22",
         endMd: "04-01",
         vars: {
-          "--bg": "#f6fbf6",
+          "--bg": "#f5fbf6",
           "--surface": "#ffffff",
           "--primary": "#6ea378",
           "--primary-hover": "#588a62",
@@ -1275,7 +1313,10 @@
           "--warn-soft": "#fdf5e6",
           "--text": "#2f3b32",
           "--muted": "#6c7d70",
-          "--border": "#d6ead9"
+          "--border": "#d6ead9",
+          "--bg-pattern": "radial-gradient(rgba(110, 163, 120, 0.11) 1.2px, transparent 1.2px), radial-gradient(rgba(209, 135, 157, 0.10) 1.2px, transparent 1.2px)",
+          "--bg-pattern-size": "46px 46px, 46px 46px",
+          "--bg-pattern-pos": "0 0, 23px 23px"
         }
       },
       {
@@ -1297,7 +1338,10 @@
           "--warn-soft": "#fdf6e6",
           "--text": "#3b3337",
           "--muted": "#7d7076",
-          "--border": "#eedce3"
+          "--border": "#eedce3",
+          "--bg-pattern": "radial-gradient(rgba(199, 130, 155, 0.11) 1.2px, transparent 1.2px), radial-gradient(rgba(124, 168, 155, 0.10) 1.2px, transparent 1.2px)",
+          "--bg-pattern-size": "46px 46px, 46px 46px",
+          "--bg-pattern-pos": "0 0, 23px 23px"
         }
       },
       {
@@ -1319,7 +1363,10 @@
           "--warn-soft": "#fdf5e7",
           "--text": "#36303d",
           "--muted": "#756d80",
-          "--border": "#e3d9ed"
+          "--border": "#e3d9ed",
+          "--bg-pattern": "radial-gradient(rgba(153, 118, 184, 0.10) 1.2px, transparent 1.2px), radial-gradient(rgba(109, 163, 132, 0.10) 1.2px, transparent 1.2px)",
+          "--bg-pattern-size": "46px 46px, 46px 46px",
+          "--bg-pattern-pos": "0 0, 23px 23px"
         }
       },
       {
@@ -1341,7 +1388,10 @@
           "--warn-soft": "#fef5e1",
           "--text": "#3d352d",
           "--muted": "#7d7165",
-          "--border": "#f2e1ca"
+          "--border": "#f2e1ca",
+          "--bg-pattern": "radial-gradient(rgba(212, 140, 70, 0.11) 1.2px, transparent 1.2px), radial-gradient(rgba(87, 158, 168, 0.10) 1.2px, transparent 1.2px)",
+          "--bg-pattern-size": "46px 46px, 46px 46px",
+          "--bg-pattern-pos": "0 0, 23px 23px"
         }
       },
       {
@@ -1363,7 +1413,10 @@
           "--warn-soft": "#fdf4e5",
           "--text": "#2f3442",
           "--muted": "#6c7285",
-          "--border": "#d9e0f0"
+          "--border": "#d9e0f0",
+          "--bg-pattern": "radial-gradient(rgba(105, 126, 184, 0.10) 1.2px, transparent 1.2px), radial-gradient(rgba(196, 150, 84, 0.10) 1.2px, transparent 1.2px)",
+          "--bg-pattern-size": "48px 48px, 48px 48px",
+          "--bg-pattern-pos": "0 0, 24px 24px"
         }
       },
       {
@@ -1385,7 +1438,10 @@
           "--warn-soft": "#fdf5e6",
           "--text": "#2c3a3d",
           "--muted": "#667b80",
-          "--border": "#d3eaee"
+          "--border": "#d3eaee",
+          "--bg-pattern": "radial-gradient(rgba(79, 154, 166, 0.11) 1.2px, transparent 1.2px), radial-gradient(rgba(217, 155, 102, 0.10) 1.2px, transparent 1.2px)",
+          "--bg-pattern-size": "46px 46px, 46px 46px",
+          "--bg-pattern-pos": "0 0, 23px 23px"
         }
       },
       {
@@ -1407,7 +1463,10 @@
           "--warn-soft": "#fdf4e5",
           "--text": "#38332e",
           "--muted": "#787067",
-          "--border": "#e8ded2"
+          "--border": "#e8ded2",
+          "--bg-pattern": "radial-gradient(rgba(158, 123, 86, 0.10) 1.2px, transparent 1.2px), radial-gradient(rgba(95, 140, 122, 0.10) 1.2px, transparent 1.2px)",
+          "--bg-pattern-size": "46px 46px, 46px 46px",
+          "--bg-pattern-pos": "0 0, 23px 23px"
         }
       },
       {
@@ -1429,7 +1488,10 @@
           "--warn-soft": "#fdf4e3",
           "--text": "#3d332d",
           "--muted": "#7d6e65",
-          "--border": "#eedcd0"
+          "--border": "#eedcd0",
+          "--bg-pattern": "radial-gradient(rgba(196, 118, 75, 0.11) 1.2px, transparent 1.2px), radial-gradient(rgba(140, 122, 91, 0.10) 1.2px, transparent 1.2px)",
+          "--bg-pattern-size": "46px 46px, 46px 46px",
+          "--bg-pattern-pos": "0 0, 23px 23px"
         }
       },
       {
@@ -1451,7 +1513,10 @@
           "--warn-soft": "#fdf4e3",
           "--text": "#352f3d",
           "--muted": "#736b80",
-          "--border": "#e1d7ed"
+          "--border": "#e1d7ed",
+          "--bg-pattern": "radial-gradient(rgba(141, 104, 173, 0.11) 1.2px, transparent 1.2px), radial-gradient(rgba(212, 132, 74, 0.10) 1.2px, transparent 1.2px)",
+          "--bg-pattern-size": "46px 46px, 46px 46px",
+          "--bg-pattern-pos": "0 0, 23px 23px"
         }
       },
       {
@@ -1473,7 +1538,10 @@
           "--warn-soft": "#fdf4e5",
           "--text": "#3b322e",
           "--muted": "#7a6f69",
-          "--border": "#eadad2"
+          "--border": "#eadad2",
+          "--bg-pattern": "radial-gradient(rgba(176, 115, 86, 0.10) 1.2px, transparent 1.2px), radial-gradient(rgba(120, 143, 107, 0.10) 1.2px, transparent 1.2px)",
+          "--bg-pattern-size": "46px 46px, 46px 46px",
+          "--bg-pattern-pos": "0 0, 23px 23px"
         }
       },
       {
@@ -1495,7 +1563,10 @@
           "--warn-soft": "#fdf4e6",
           "--text": "#2f373e",
           "--muted": "#6a7580",
-          "--border": "#d8e2ea"
+          "--border": "#d8e2ea",
+          "--bg-pattern": "radial-gradient(rgba(107, 136, 158, 0.10) 1.2px, transparent 1.2px), radial-gradient(rgba(156, 133, 168, 0.10) 1.2px, transparent 1.2px)",
+          "--bg-pattern-size": "46px 46px, 46px 46px",
+          "--bg-pattern-pos": "0 0, 23px 23px"
         }
       }
     ];
@@ -1514,7 +1585,10 @@
       "--warn-soft": "#fdf4e5",
       "--text": "#323442",
       "--muted": "#6e7185",
-      "--border": "#dce0ef"
+      "--border": "#dce0ef",
+      "--bg-pattern": "radial-gradient(rgba(124, 136, 181, 0.10) 1.2px, transparent 1.2px)",
+      "--bg-pattern-size": "46px 46px",
+      "--bg-pattern-pos": "0 0"
     };
 
     function isDateInRangeMd(md, startMd, endMd) {
@@ -2241,7 +2315,7 @@
         draftCoverUrl = driveUrl;
         const preview = document.getElementById("cover-preview-box");
         if (preview) {
-          preview.innerHTML = `<img src="${driveUrl}" alt="Aperçu couverture" /><div style="font-size:0.78rem; color:var(--primary); margin-top:4px;">Enregistrée sur Google Drive</div>`;
+          preview.innerHTML = `<img src="${driveUrl}" alt="Aperçu couverture" /><div style="font-size:0.78rem; color:var(--accent); margin-top:4px;">Enregistrée sur Google Drive</div>`;
         }
       } catch (e) {
         draftCoverUrl = "";
@@ -2426,7 +2500,7 @@
                 <div>Glisse une photo ici ou clique pour choisir une image</div>
                 <div id="cover-preview-box">
                   ${draftCoverUrl
-                    ? `<img src="${draftCoverUrl}" alt="Aperçu couverture" /><div style="font-size:0.78rem; color:var(--primary); margin-top:4px;">Couverture liée à Google Drive</div>`
+                    ? `<img src="${draftCoverUrl}" alt="Aperçu couverture" /><div style="font-size:0.78rem; color:var(--accent); margin-top:4px;">Couverture liée à Google Drive</div>`
                     : `<div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Aucune photo pour le moment</div>`}
                 </div>
               </div>
@@ -3158,9 +3232,13 @@
                             ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(b.titre)}" loading="lazy" />` : `<span>📘<br>${escapeHtml(b.titre)}</span>`}
                           </div>
                           <div class="book-info-box">
-                            <div class="book-title">${escapeHtml(b.titre)}</div>
-                            <div class="book-meta">Illustrateur : ${escapeHtml(b.illustrateur)}<br>Parution : ${formatDateFr(b.dateParution)}</div>
-                            ${typeof d === "number" && d > 0 ? `<div class="countdown-pill">Ce livre va paraître dans ${d} jour${d > 1 ? "s" : ""}</div>` : `<div class="progress-text">Paru</div>`}
+                            <div class="book-info-top">
+                              <div class="book-title">${escapeHtml(b.titre)}</div>
+                              <div class="book-meta">Illustrateur : ${escapeHtml(b.illustrateur)}<br>Parution : ${formatDateFr(b.dateParution)}</div>
+                            </div>
+                            <div class="book-info-bottom">
+                              ${typeof d === "number" && d > 0 ? `<div class="countdown-pill">Ce livre va paraître dans ${d} jour${d > 1 ? "s" : ""}</div>` : `<div class="progress-text">Paru</div>`}
+                            </div>
                           </div>
                         </div>
                       `;
@@ -3210,12 +3288,16 @@
                       ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(item.titre)}" loading="lazy" />` : `<span>📘<br>${escapeHtml(item.titre)}</span>`}
                     </div>
                     <div class="book-info-box">
-                      <div class="book-title">${escapeHtml(item.titre)}</div>
-                      <div class="book-meta">
-                        Illustrateur : ${escapeHtml(item.illustrateur)}<br>
-                        Parution : ${formatDateFr(item.dateParution)}
+                      <div class="book-info-top">
+                        <div class="book-title">${escapeHtml(item.titre)}</div>
+                        <div class="book-meta">
+                          Illustrateur : ${escapeHtml(item.illustrateur)}<br>
+                          Parution : ${formatDateFr(item.dateParution)}
+                        </div>
                       </div>
-                      <div class="progress-text">${item.nbPages} coloriages</div>
+                      <div class="book-info-bottom">
+                        <div class="progress-text">${item.nbPages} coloriages</div>
+                      </div>
                     </div>
                   </div>
                 `;
@@ -3266,7 +3348,7 @@
               <div class="book-info-box" style="text-align:center; padding:20px;">
                 <div class="book-meta">Livres de Julie</div>
                 <strong style="font-size:1.8rem; color:var(--accent);">${livresJ.length}</strong>
-                <div class="progress-text" style="margin-top:6px; color:var(--accent);">${colosJ} coloriages finis</div>
+                <div class="progress-text" style="margin-top:6px;">${colosJ} coloriages finis</div>
               </div>
               <div class="book-info-box" style="text-align:center; padding:20px;">
                 <div class="book-meta">Base commune</div>
@@ -3311,12 +3393,16 @@
                       ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(book.titre)}" loading="lazy" />` : `<span>📖<br>${escapeHtml(book.titre)}</span>`}
                     </div>
                     <div class="book-info-box">
-                      <div class="book-title">${escapeHtml(book.titre)}</div>
-                      <div class="book-meta">${escapeHtml(book.illustrateur || "Inconnu")} • ${formatDateFr(book.dateAjout)}</div>
-                      <div class="progress-bar-bg">
-                        <div class="progress-bar-fill" style="width:${pct}%"></div>
+                      <div class="book-info-top">
+                        <div class="book-title">${escapeHtml(book.titre)}</div>
+                        <div class="book-meta">${escapeHtml(book.illustrateur || "Inconnu")} • ${formatDateFr(book.dateAjout)}</div>
                       </div>
-                      <div class="progress-text">${done}/${total} (${pct}%)</div>
+                      <div class="book-info-bottom">
+                        <div class="progress-bar-bg">
+                          <div class="progress-bar-fill" style="width:${pct}%"></div>
+                        </div>
+                        <div class="progress-text">${done}/${total} (${pct}%)</div>
+                      </div>
                       <button class="btn-open-tracker" title="Cocher les coloriages finis" onclick="openBookTracker('${book.id}')">+</button>
                     </div>
                   </div>
