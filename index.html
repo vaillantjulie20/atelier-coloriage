@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>" />
   <style>
     :root {
-      --bg: #f6f8f5;
+      --bg: #eef5f0;
       --surface: #fffdf9;
       --primary: #b84a5a;
       --primary-hover: #9c3a49;
@@ -20,16 +20,12 @@
       --warn-soft: #fdf3e2;
       --text: #2f2a2b;
       --muted: #6e6466;
-      --border: #e3dcd5;
-      --shadow: 0 4px 14px rgba(47, 42, 43, 0.06);
+      --border: #dfd6ce;
+      --shadow: 0 4px 14px rgba(47, 42, 43, 0.08);
       --radius: 16px;
-      --bg-pattern: radial-gradient(circle at 12% 18%, rgba(184, 74, 90, 0.07) 0, transparent 26%),
-                    radial-gradient(circle at 88% 14%, rgba(63, 110, 91, 0.08) 0, transparent 28%),
-                    radial-gradient(circle at 78% 82%, rgba(196, 138, 63, 0.08) 0, transparent 30%),
-                    radial-gradient(rgba(184, 74, 90, 0.11) 1.2px, transparent 1.2px),
-                    radial-gradient(rgba(63, 110, 91, 0.11) 1.2px, transparent 1.2px);
-      --bg-pattern-size: auto, auto, auto, 44px 44px, 44px 44px;
-      --bg-pattern-pos: 0 0, 0 0, 0 0, 0 0, 22px 22px;
+      --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M36 18 L24 38 L31 38 L21 56 L51 56 L41 38 L48 38 Z' fill='%237aa893' fill-opacity='0.34' stroke='%2356826e' stroke-opacity='0.32' stroke-width='1.5'/%3E%3Crect x='34' y='56' width='4' height='6' fill='%23a67c52' fill-opacity='0.45'/%3E%3Ccircle cx='36' cy='44' r='2.2' fill='%23d97b88' fill-opacity='0.6'/%3E%3Ccircle cx='29' cy='51' r='2.2' fill='%23e3b462' fill-opacity='0.65'/%3E%3Ccircle cx='43' cy='51' r='2.2' fill='%23d97b88' fill-opacity='0.6'/%3E%3Cpath d='M132 24 L132 46 M121 35 L143 35 M124 27 L140 43 M140 27 L124 43' stroke='%23789db8' stroke-opacity='0.45' stroke-width='1.8'/%3E%3Cpath d='M86 78 L89 85 L97 86 L91 91 L93 99 L86 95 L79 99 L81 91 L75 86 L83 85 Z' fill='%23e6b865' fill-opacity='0.42' stroke='%23c4923f' stroke-opacity='0.4' stroke-width='1.3'/%3E%3Ccircle cx='144' cy='116' r='11' fill='%23e38d99' fill-opacity='0.34' stroke='%23bd5b69' stroke-opacity='0.36' stroke-width='1.5'/%3E%3Crect x='141' y='101' width='6' height='5' rx='1' fill='%23d4a656' fill-opacity='0.55'/%3E%3Cpath d='M38 128 L38 152 M26 140 L50 140 M30 132 L46 148 M46 132 L30 148' stroke='%23789db8' stroke-opacity='0.42' stroke-width='1.7'/%3E%3Cpath d='M92 146 L82 162 L87 162 L79 175 L105 175 L97 162 L102 162 Z' fill='%237aa893' fill-opacity='0.30' stroke='%2356826e' stroke-opacity='0.28' stroke-width='1.4'/%3E%3Ccircle cx='14' cy='86' r='2.5' fill='%23d97b88' fill-opacity='0.45'/%3E%3Ccircle cx='164' cy='68' r='2.5' fill='%23e3b462' fill-opacity='0.5'/%3E%3Ccircle cx='66' cy='24' r='2' fill='%23789db8' fill-opacity='0.45'/%3E%3Ccircle cx='122' cy='162' r='2.5' fill='%237aa893' fill-opacity='0.45'/%3E%3C/g%3E%3C/svg%3E");
+      --bg-pattern-size: 180px 180px;
+      --bg-pattern-pos: 0 0;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
@@ -39,6 +35,7 @@
       background-image: var(--bg-pattern);
       background-size: var(--bg-pattern-size);
       background-position: var(--bg-pattern-pos);
+      background-repeat: repeat;
       background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
@@ -1170,6 +1167,10 @@
       font-size: 0.82rem;
       color: var(--muted);
       padding: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
     }
 
     .placeholder-section {
@@ -1225,7 +1226,7 @@
         startMd: "11-25",
         endMd: "01-05",
         vars: {
-          "--bg": "#f5f8f5",
+          "--bg": "#eef5f0",
           "--surface": "#fffdf9",
           "--primary": "#b84a5a",
           "--primary-hover": "#9c3a49",
@@ -1238,10 +1239,10 @@
           "--warn-soft": "#fdf3e2",
           "--text": "#2f2a2b",
           "--muted": "#6e6466",
-          "--border": "#e3dcd5",
-          "--bg-pattern": "radial-gradient(circle at 12% 18%, rgba(184, 74, 90, 0.08) 0, transparent 26%), radial-gradient(circle at 88% 14%, rgba(63, 110, 91, 0.09) 0, transparent 28%), radial-gradient(circle at 78% 82%, rgba(196, 138, 63, 0.09) 0, transparent 30%), radial-gradient(rgba(184, 74, 90, 0.12) 1.3px, transparent 1.3px), radial-gradient(rgba(63, 110, 91, 0.12) 1.3px, transparent 1.3px)",
-          "--bg-pattern-size": "auto, auto, auto, 44px 44px, 44px 44px",
-          "--bg-pattern-pos": "0 0, 0 0, 0 0, 0 0, 22px 22px"
+          "--border": "#dfd6ce",
+          "--bg-pattern": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M36 18 L24 38 L31 38 L21 56 L51 56 L41 38 L48 38 Z' fill='%237aa893' fill-opacity='0.34' stroke='%2356826e' stroke-opacity='0.32' stroke-width='1.5'/%3E%3Crect x='34' y='56' width='4' height='6' fill='%23a67c52' fill-opacity='0.45'/%3E%3Ccircle cx='36' cy='44' r='2.2' fill='%23d97b88' fill-opacity='0.6'/%3E%3Ccircle cx='29' cy='51' r='2.2' fill='%23e3b462' fill-opacity='0.65'/%3E%3Ccircle cx='43' cy='51' r='2.2' fill='%23d97b88' fill-opacity='0.6'/%3E%3Cpath d='M132 24 L132 46 M121 35 L143 35 M124 27 L140 43 M140 27 L124 43' stroke='%23789db8' stroke-opacity='0.45' stroke-width='1.8'/%3E%3Cpath d='M86 78 L89 85 L97 86 L91 91 L93 99 L86 95 L79 99 L81 91 L75 86 L83 85 Z' fill='%23e6b865' fill-opacity='0.42' stroke='%23c4923f' stroke-opacity='0.4' stroke-width='1.3'/%3E%3Ccircle cx='144' cy='116' r='11' fill='%23e38d99' fill-opacity='0.34' stroke='%23bd5b69' stroke-opacity='0.36' stroke-width='1.5'/%3E%3Crect x='141' y='101' width='6' height='5' rx='1' fill='%23d4a656' fill-opacity='0.55'/%3E%3Cpath d='M38 128 L38 152 M26 140 L50 140 M30 132 L46 148 M46 132 L30 148' stroke='%23789db8' stroke-opacity='0.42' stroke-width='1.7'/%3E%3Cpath d='M92 146 L82 162 L87 162 L79 175 L105 175 L97 162 L102 162 Z' fill='%237aa893' fill-opacity='0.30' stroke='%2356826e' stroke-opacity='0.28' stroke-width='1.4'/%3E%3Ccircle cx='14' cy='86' r='2.5' fill='%23d97b88' fill-opacity='0.45'/%3E%3Ccircle cx='164' cy='68' r='2.5' fill='%23e3b462' fill-opacity='0.5'/%3E%3Ccircle cx='66' cy='24' r='2' fill='%23789db8' fill-opacity='0.45'/%3E%3Ccircle cx='122' cy='162' r='2.5' fill='%237aa893' fill-opacity='0.45'/%3E%3C/g%3E%3C/svg%3E\")",
+          "--bg-pattern-size": "180px 180px",
+          "--bg-pattern-pos": "0 0"
         }
       },
       {
@@ -3348,7 +3349,7 @@
               <div class="book-info-box" style="text-align:center; padding:20px;">
                 <div class="book-meta">Livres de Julie</div>
                 <strong style="font-size:1.8rem; color:var(--accent);">${livresJ.length}</strong>
-                <div class="progress-text" style="margin-top:6px;">${colosJ} coloriages finis</div>
+                <div class="progress-text" style="margin-top:6px; color:var(--accent);">${colosJ} coloriages finis</div>
               </div>
               <div class="book-info-box" style="text-align:center; padding:20px;">
                 <div class="book-meta">Base commune</div>
