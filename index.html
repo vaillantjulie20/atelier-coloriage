@@ -477,6 +477,7 @@
     .subcat-bar {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
       margin-bottom: 20px;
     }
@@ -499,26 +500,53 @@
       color: #fff;
     }
 
-    /* TIER-LIST CÔTE À CÔTE (JULIE & MATHILDE) */
-    .tierlist-duo-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      align-items: start;
+    .btn-create-tierlist {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
     }
 
-    @media (max-width: 920px) {
-      .tierlist-duo-grid { grid-template-columns: 1fr; }
+    .btn-create-tierlist:hover {
+      background: var(--primary-hover);
+    }
+
+    .tierlist-meta-banner {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* TIER-LIST EMPILÉES L'UNE EN DESSOUS DE L'AUTRE */
+    .tierlist-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
     }
 
     .person-tier-panel {
       background: var(--bg);
       border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      width: 100%;
     }
 
     .person-tier-header {
@@ -530,18 +558,18 @@
     }
 
     .person-tier-header h3 {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       color: var(--primary);
     }
 
     .tier-row {
       display: grid;
-      grid-template-columns: 92px 1fr;
+      grid-template-columns: 112px 1fr;
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
       background: var(--surface);
-      min-height: 76px;
+      min-height: 82px;
     }
 
     .tier-badge {
@@ -550,7 +578,7 @@
       justify-content: center;
       text-align: center;
       padding: 8px 6px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: #1e293b;
       border-right: 1px solid var(--border);
@@ -563,7 +591,7 @@
     .tier-badge.t-super-nul { background: #fee2e2; color: #991b1b; }
 
     .tier-drop-zone {
-      padding: 8px;
+      padding: 8px 10px;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -584,8 +612,8 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 4px 10px 4px 5px;
-      font-size: 0.78rem;
+      padding: 4px 11px 4px 5px;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--text);
       cursor: pointer;
@@ -610,11 +638,11 @@
       background: var(--surface);
       border: 1.5px dashed #94a3b8;
       border-radius: 12px;
-      padding: 10px;
+      padding: 12px;
     }
 
     .unranked-title {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--muted);
       margin-bottom: 8px;
@@ -627,12 +655,39 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      min-height: 44px;
+      min-height: 46px;
     }
 
     .unranked-list.drag-over {
       background: #f1f5f9;
       border-radius: 8px;
+    }
+
+    /* CHECKBOXES DANS MODALE CRÉATION TIER-LIST */
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .checkbox-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .checkbox-pill input[type="checkbox"] {
+      width: auto;
+      accent-color: var(--primary);
+      cursor: pointer;
     }
 
     /* GRILLE DES LIVRES */
@@ -1063,21 +1118,30 @@
       { id: "tiers-list", label: "Tiers-List" }
     ];
 
-    const TIER_LISTS_CONFIG = [
+    const DEFAULT_TIER_LISTS = [
       {
         id: "mystere-disney",
         label: "Livre mystère Disney",
-        match: (book) => book.category === "mysteres" && book.subcategory === "Disney"
+        categories: ["mysteres"],
+        subcategories: ["Disney"],
+        scope: "all",
+        isDefault: true
       },
       {
         id: "mystere-licence",
         label: "Livres mystère Licence",
-        match: (book) => book.category === "mysteres" && book.subcategory === "Licences"
+        categories: ["mysteres"],
+        subcategories: ["Licences"],
+        scope: "all",
+        isDefault: true
       },
       {
         id: "mystere-hors-disney",
         label: "Livre mystère hors disney",
-        match: (book) => book.category === "mysteres" && book.subcategory === "Hors Disney"
+        categories: ["mysteres"],
+        subcategories: ["Hors Disney"],
+        scope: "all",
+        isDefault: true
       }
     ];
 
@@ -1109,6 +1173,7 @@
       livres: [],
       logs: [],
       tierLists: {},
+      customTierLists: [],
       updatedAt: 0
     };
 
@@ -1135,6 +1200,9 @@
       }
       if (!stateObj.tierLists || typeof stateObj.tierLists !== "object") {
         stateObj.tierLists = {};
+      }
+      if (!Array.isArray(stateObj.customTierLists)) {
+        stateObj.customTierLists = [];
       }
     }
 
@@ -1231,7 +1299,94 @@
       render();
     }
 
-    // GESTION DES TIERS-LISTS (JULIE & MATHILDE)
+    // DATES, PARUTION & DÉCOMPTE QUOTIDIEN
+    function getTodayIsoLocal() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function isAlreadyReleased(dateIso) {
+      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return true;
+      return dateIso <= getTodayIsoLocal();
+    }
+
+    function daysUntilRelease(dateIso) {
+      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return null;
+      const [y, m, d] = dateIso.split("-").map(Number);
+      const target = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffMs = target.getTime() - today.getTime();
+      return Math.round(diffMs / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDateFr(dateIso) {
+      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return dateIso || "Date non précisée";
+      const [y, m, d] = dateIso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function getLastAndNextReleases() {
+      const todayIso = getTodayIsoLocal();
+      const datedBooks = appState.catalog.filter(b => b.dateParution && /^\d{4}-\d{2}-\d{2}$/.test(b.dateParution));
+
+      const pastOrTodayDates = datedBooks
+        .map(b => b.dateParution)
+        .filter(d => d <= todayIso)
+        .sort();
+      const latestPastDate = pastOrTodayDates.length ? pastOrTodayDates[pastOrTodayDates.length - 1] : null;
+      const lastBooks = latestPastDate ? datedBooks.filter(b => b.dateParution === latestPastDate) : [];
+
+      const futureDates = datedBooks
+        .map(b => b.dateParution)
+        .filter(d => d > todayIso)
+        .sort();
+      const nextReleaseDate = futureDates.length ? futureDates[0] : null;
+      const nextBooks = nextReleaseDate ? datedBooks.filter(b => b.dateParution === nextReleaseDate) : [];
+
+      return { lastBooks, nextBooks };
+    }
+
+    // TIERS-LISTS : LISTES PAR DÉFAUT + LISTES PERSONNALISÉES
+    function getAllTierLists() {
+      const customs = Array.isArray(appState.customTierLists) ? appState.customTierLists : [];
+      return [...DEFAULT_TIER_LISTS, ...customs];
+    }
+
+    function getEligibleBooksForTierList(listConfig, person) {
+      const cats = Array.isArray(listConfig.categories) && listConfig.categories.length
+        ? listConfig.categories
+        : ["mysteres", "cozy"];
+      const subs = Array.isArray(listConfig.subcategories) && listConfig.subcategories.length
+        ? listConfig.subcategories
+        : ["Disney", "Licences", "Hors Disney"];
+
+      let pool = appState.catalog.filter(b =>
+        cats.includes(b.category) &&
+        subs.includes(b.subcategory) &&
+        isAlreadyReleased(b.dateParution)
+      );
+
+      if (listConfig.scope === "owned") {
+        const ownedCatalogIds = new Set(
+          appState.livres
+            .filter(ub => ub.owner === person)
+            .map(ub => ub.catalogId)
+            .filter(Boolean)
+        );
+        pool = pool.filter(b => ownedCatalogIds.has(b.id));
+      }
+
+      const uniqueById = new Map();
+      pool.forEach(b => {
+        if (!uniqueById.has(b.id)) uniqueById.set(b.id, b);
+      });
+      return Array.from(uniqueById.values());
+    }
+
     function getBookTier(person, listId, bookId) {
       const tiers = appState.tierLists && appState.tierLists[person] && appState.tierLists[person][listId];
       if (!tiers || typeof tiers !== "object") return null;
@@ -1254,6 +1409,113 @@
       } else {
         delete appState.tierLists[person][listId][bookId];
       }
+
+      closeModal();
+      render();
+      await saveState(false);
+    }
+
+    function openCreateTierListModal() {
+      const modalRoot = document.getElementById("modal-root");
+      modalRoot.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3>Créer une nouvelle Tier-List</h3>
+              <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+
+            <div class="form-group">
+              <label for="custom-tl-name">Nom de la Tier-List</label>
+              <input type="text" id="custom-tl-name" placeholder="Ex : Cozy Disney possédés, Mystères & Cozy Licences..." />
+            </div>
+
+            <div class="form-group">
+              <label>Catégorie(s) à inclure (tu peux cocher les deux)</label>
+              <div class="checkbox-group">
+                <label class="checkbox-pill">
+                  <input type="checkbox" id="tl-cat-mysteres" value="mysteres" checked />
+                  <span>Mystères</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" id="tl-cat-cozy" value="cozy" />
+                  <span>Cozy colo</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Sous-catégorie(s) à inclure (aucune cochée = toutes)</label>
+              <div class="checkbox-group">
+                <label class="checkbox-pill">
+                  <input type="checkbox" id="tl-sub-Disney" value="Disney" />
+                  <span>Disney</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" id="tl-sub-Licences" value="Licences" />
+                  <span>Licences</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" id="tl-sub-HorsDisney" value="Hors Disney" />
+                  <span>Hors Disney</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="custom-tl-scope">Quels livres inclure (uniquement ceux déjà parus) ?</label>
+              <select id="custom-tl-scope">
+                <option value="all">Tous les livres existants (catalogue)</option>
+                <option value="owned">Uniquement les livres possédés dans notre bibliothèque</option>
+              </select>
+            </div>
+
+            <button class="fab-add-book" style="width:100%; justify-content:center; margin-top:8px;" onclick="confirmCreateTierList()">
+              Créer cette Tier-List
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function confirmCreateTierList() {
+      const selectedCats = [];
+      if (document.getElementById("tl-cat-mysteres").checked) selectedCats.push("mysteres");
+      if (document.getElementById("tl-cat-cozy").checked) selectedCats.push("cozy");
+
+      if (selectedCats.length === 0) {
+        alert("Coche au moins une catégorie (Mystères ou Cozy colo).");
+        return;
+      }
+
+      const selectedSubs = [];
+      if (document.getElementById("tl-sub-Disney").checked) selectedSubs.push("Disney");
+      if (document.getElementById("tl-sub-Licences").checked) selectedSubs.push("Licences");
+      if (document.getElementById("tl-sub-HorsDisney").checked) selectedSubs.push("Hors Disney");
+
+      const finalSubs = selectedSubs.length > 0 ? selectedSubs : ["Disney", "Licences", "Hors Disney"];
+      const scope = document.getElementById("custom-tl-scope").value === "owned" ? "owned" : "all";
+
+      const catLabels = selectedCats.map(c => c === "mysteres" ? "Mystères" : "Cozy colo").join(" & ");
+      const subLabels = selectedSubs.length > 0 ? selectedSubs.join(", ") : "Toutes sous-catégories";
+      const scopeLabel = scope === "owned" ? "Possédés" : "Tous";
+      const rawName = document.getElementById("custom-tl-name").value.trim();
+      const label = rawName || `${catLabels} — ${subLabels} (${scopeLabel})`;
+
+      const newList = {
+        id: "tl_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        label,
+        categories: selectedCats,
+        subcategories: finalSubs,
+        scope,
+        isDefault: false
+      };
+
+      if (!Array.isArray(appState.customTierLists)) {
+        appState.customTierLists = [];
+      }
+      appState.customTierLists.push(newList);
+      activeTierListId = newList.id;
 
       closeModal();
       render();
@@ -1309,52 +1571,6 @@
       }
     }
 
-    // DATES & DÉCOMPTE QUOTIDIEN
-    function getTodayIsoLocal() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    function daysUntilRelease(dateIso) {
-      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return null;
-      const [y, m, d] = dateIso.split("-").map(Number);
-      const target = new Date(y, m - 1, d);
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const diffMs = target.getTime() - today.getTime();
-      return Math.round(diffMs / (1000 * 60 * 60 * 24));
-    }
-
-    function formatDateFr(dateIso) {
-      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return dateIso || "Date non précisée";
-      const [y, m, d] = dateIso.split("-");
-      return `${d}/${m}/${y}`;
-    }
-
-    function getLastAndNextReleases() {
-      const todayIso = getTodayIsoLocal();
-      const datedBooks = appState.catalog.filter(b => b.dateParution && /^\d{4}-\d{2}-\d{2}$/.test(b.dateParution));
-
-      const pastOrTodayDates = datedBooks
-        .map(b => b.dateParution)
-        .filter(d => d <= todayIso)
-        .sort();
-      const latestPastDate = pastOrTodayDates.length ? pastOrTodayDates[pastOrTodayDates.length - 1] : null;
-      const lastBooks = latestPastDate ? datedBooks.filter(b => b.dateParution === latestPastDate) : [];
-
-      const futureDates = datedBooks
-        .map(b => b.dateParution)
-        .filter(d => d > todayIso)
-        .sort();
-      const nextReleaseDate = futureDates.length ? futureDates[0] : null;
-      const nextBooks = nextReleaseDate ? datedBooks.filter(b => b.dateParution === nextReleaseDate) : [];
-
-      return { lastBooks, nextBooks };
-    }
-
     // CHARGEMENT & SAUVEGARDE GOOGLE SHEETS + SECOURS LOCAL
     async function loadState() {
       isLoading = true;
@@ -1368,6 +1584,9 @@
         }
         if (localData.tierLists && typeof localData.tierLists === "object") {
           appState.tierLists = localData.tierLists;
+        }
+        if (Array.isArray(localData.customTierLists)) {
+          appState.customTierLists = localData.customTierLists;
         }
         appState.updatedAt = localData.updatedAt || 0;
         sanitizeStateImages(appState);
@@ -1395,6 +1614,9 @@
             if (remoteData.tierLists && typeof remoteData.tierLists === "object") {
               appState.tierLists = remoteData.tierLists;
             }
+            if (Array.isArray(remoteData.customTierLists)) {
+              appState.customTierLists = remoteData.customTierLists;
+            }
             appState.updatedAt = remoteTime;
             saveLocalBackup();
             updateSaveStatus("Synchronisé", "ok");
@@ -1419,6 +1641,7 @@
         livres: appState.livres,
         logs: appState.logs,
         tierLists: appState.tierLists,
+        customTierLists: appState.customTierLists,
         updatedAt: appState.updatedAt
       });
 
@@ -2083,7 +2306,7 @@
       `;
     }
 
-    function renderPersonTierColumn(person, listId, eligibleBooks) {
+    function renderPersonTierPanel(person, listId, eligibleBooks) {
       const unrankedBooks = eligibleBooks.filter(b => !getBookTier(person, listId, b.id));
 
       const rowsHtml = TIER_LEVELS.map(level => {
@@ -2111,7 +2334,7 @@
           <div class="unranked-box">
             <div class="unranked-title">
               <span>À classer (${unrankedBooks.length})</span>
-              <span style="font-size:0.72rem; font-weight:500;">Clique ou glisse un livre</span>
+              <span style="font-size:0.74rem; font-weight:500;">Livres déjà parus uniquement • Clique ou glisse</span>
             </div>
             <div class="unranked-list"
                  ondragover="event.preventDefault(); this.classList.add('drag-over')"
@@ -2119,7 +2342,7 @@
                  ondrop="handleTierDrop(event, '${person}', '${listId}', null)">
               ${unrankedBooks.length
                 ? unrankedBooks.map(b => renderTierChip(b, person, listId)).join("")
-                : `<span style="font-size:0.78rem; color:var(--muted);">Tous les livres de cette liste sont classés.</span>`}
+                : `<span style="font-size:0.78rem; color:var(--muted);">Tous les livres parus de cette liste sont classés.</span>`}
             </div>
           </div>
         </div>
@@ -2221,7 +2444,7 @@
                   <span>Challenge</span>
                   <span class="panel-hint">Tiers-List →</span>
                 </h3>
-                <div class="release-meta">Fil rouge • Bingo colo • Tiers-List (Julie & Mathilde).</div>
+                <div class="release-meta">Fil rouge • Bingo colo • Tiers-List (Mathilde & Julie).</div>
               </div>
             </div>
 
@@ -2286,21 +2509,41 @@
         let challengeBodyHtml = "";
 
         if (activeChallengeCategory === "tiers-list") {
-          const activeList = TIER_LISTS_CONFIG.find(l => l.id === activeTierListId) || TIER_LISTS_CONFIG[0];
-          const eligibleBooks = appState.catalog.filter(activeList.match);
+          const allLists = getAllTierLists();
+          const activeList = allLists.find(l => l.id === activeTierListId) || allLists[0];
+          activeTierListId = activeList.id;
 
-          const pillsHtml = TIER_LISTS_CONFIG.map(lst => `
+          const mathildeBooks = getEligibleBooksForTierList(activeList, "Mathilde");
+          const julieBooks = getEligibleBooksForTierList(activeList, "Julie");
+
+          const catSummary = (activeList.categories || ["mysteres", "cozy"])
+            .map(c => c === "mysteres" ? "Mystères" : "Cozy colo")
+            .join(" + ");
+          const subSummary = (activeList.subcategories || ["Disney", "Licences", "Hors Disney"]).join(", ");
+          const scopeSummary = activeList.scope === "owned"
+            ? "Livres possédés uniquement (déjà parus)"
+            : "Tous les livres existants (déjà parus)";
+
+          const pillsHtml = allLists.map(lst => `
             <button class="subcat-pill ${activeTierListId === lst.id ? 'active' : ''}"
                     onclick="activeTierListId='${lst.id}'; render();">
-              ${lst.label}
+              ${escapeHtml(lst.label)}
             </button>
-          `).join("");
+          `).join("") + `
+            <button class="btn-create-tierlist" onclick="openCreateTierListModal()">
+              + Créer une Tier-List
+            </button>
+          `;
 
           challengeBodyHtml = `
             <div class="subcat-bar">${pillsHtml}</div>
-            <div class="tierlist-duo-grid">
-              ${renderPersonTierColumn("Julie", activeList.id, eligibleBooks)}
-              ${renderPersonTierColumn("Mathilde", activeList.id, eligibleBooks)}
+            <div class="tierlist-meta-banner">
+              <span><strong>Filtres :</strong> ${catSummary} • <strong>Sous-catégories :</strong> ${subSummary}</span>
+              <span><strong>Périmètre :</strong> ${scopeSummary}</span>
+            </div>
+            <div class="tierlist-stack">
+              ${renderPersonTierPanel("Mathilde", activeList.id, mathildeBooks)}
+              ${renderPersonTierPanel("Julie", activeList.id, julieBooks)}
             </div>
           `;
         } else {
@@ -2317,7 +2560,7 @@
             <main class="main-area">
               <div class="area-header">
                 <h2>Challenge — ${currentChallengeCat.label}</h2>
-                <span class="mode-tag mode-edit">Julie & Mathilde</span>
+                <span class="mode-tag mode-edit">Mathilde & Julie</span>
               </div>
               ${challengeBodyHtml}
             </main>
