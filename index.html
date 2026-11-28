@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
@@ -29,7 +29,7 @@
       display: flex;
       flex-direction: column;
       padding: 20px;
-      max-width: 1140px;
+      max-width: 1160px;
       margin: 0 auto;
     }
 
@@ -53,6 +53,7 @@
       font-weight: 700;
       color: var(--primary);
       letter-spacing: -0.02em;
+      cursor: pointer;
     }
 
     .user-pill {
@@ -88,7 +89,7 @@
       color: #fff;
     }
 
-    /* INTERFACE PRINCIPALE (ACCUEIL) */
+    /* 3 CARTES PRINCIPALES */
     .home-cards {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -96,7 +97,7 @@
       margin-bottom: 22px;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 780px) {
       .home-cards { grid-template-columns: 1fr; }
     }
 
@@ -104,7 +105,7 @@
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: var(--radius);
-      padding: 26px 20px;
+      padding: 24px 20px;
       text-align: center;
       cursor: pointer;
       box-shadow: var(--shadow);
@@ -122,19 +123,26 @@
     }
 
     .nav-card-icon { font-size: 1.8rem; }
-    .nav-card h2 { font-size: 1.15rem; color: var(--text); }
+    .nav-card h2 { font-size: 1.12rem; color: var(--text); }
     .nav-card p { font-size: 0.85rem; color: var(--muted); }
 
     /* ZONE INFÉRIEURE ACCUEIL */
     .home-bottom {
       display: grid;
-      grid-template-columns: 1fr 1.35fr;
+      grid-template-columns: 1fr 1.25fr;
       gap: 20px;
       flex: 1;
+      align-items: start;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 820px) {
       .home-bottom { grid-template-columns: 1fr; }
+    }
+
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
     .box-card {
@@ -147,6 +155,17 @@
       flex-direction: column;
     }
 
+    .box-card.clickable-panel {
+      cursor: pointer;
+      transition: 0.2s;
+      border: 1.5px solid var(--border);
+    }
+
+    .box-card.clickable-panel:hover {
+      border-color: var(--primary);
+      background: #fcfefd;
+    }
+
     .box-card h3 {
       font-size: 1.05rem;
       color: var(--primary);
@@ -154,14 +173,25 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
+    .panel-hint {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* AJOUTS RÉCENTS */
     .feed-list {
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 320px;
+      max-height: 440px;
       overflow-y: auto;
     }
 
@@ -170,7 +200,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 14px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       display: flex;
       align-items: flex-start;
       gap: 10px;
@@ -187,48 +217,131 @@
 
     .feed-dot.julie { background: var(--accent); }
 
-    .dropzone {
-      flex: 1;
-      min-height: 250px;
-      border: 2px dashed #9fb39e;
+    /* PARUTIONS APERÇU */
+    .releases-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 620px) {
+      .releases-split { grid-template-columns: 1fr; }
+    }
+
+    .release-col {
+      background: var(--bg);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      background: linear-gradient(135deg, #eef4ed 0%, #e4f0ee 100%);
+      padding: 12px;
+    }
+
+    .release-col-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .release-book-mini {
       display: flex;
-      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .release-book-mini:last-child { margin-bottom: 0; }
+
+    .release-thumb {
+      width: 48px;
+      height: 64px;
+      border-radius: 6px;
+      background: #e8eee8;
+      border: 1px dashed #b9c7b9;
+      display: flex;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      padding: 16px;
+      font-size: 1.1rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .release-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .release-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .countdown-pill {
+      display: inline-block;
+      margin-top: 5px;
+      background: var(--primary-soft);
       color: var(--primary);
-      cursor: pointer;
-      transition: 0.2s;
-      position: relative;
+      font-weight: 700;
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    /* ENSEMBLE DE LIVRES APERÇU */
+    .mini-catalog-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .mini-cat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mini-cat-cover {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 8px;
+      background: #e8eee8;
+      border: 1px dashed #b9c7b9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-align: center;
       overflow: hidden;
     }
 
-    .dropzone.dragover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      transform: scale(0.99);
-    }
-
-    .dropzone img {
-      max-width: 100%;
-      max-height: 290px;
+    .mini-cat-cover img {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      border-radius: 10px;
     }
 
-    /* VUE BIBLIOTHÈQUE */
+    /* VUE LATÉRALE (BIBLIOTHÈQUES, ENSEMBLE, PARUTIONS) */
     .library-layout {
       display: grid;
-      grid-template-columns: 245px 1fr;
+      grid-template-columns: 250px 1fr;
       gap: 20px;
       flex: 1;
       align-items: start;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 780px) {
       .library-layout { grid-template-columns: 1fr; }
     }
 
@@ -286,7 +399,7 @@
       border-radius: var(--radius);
       padding: 24px;
       box-shadow: var(--shadow);
-      min-height: 440px;
+      min-height: 460px;
     }
 
     .area-header {
@@ -295,12 +408,12 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
 
-    .area-header h2 { font-size: 1.3rem; color: var(--primary); }
+    .area-header h2 { font-size: 1.28rem; color: var(--primary); }
 
     .mode-tag {
       font-size: 0.82rem;
@@ -311,6 +424,32 @@
 
     .mode-edit { background: var(--primary-soft); color: var(--primary); }
     .mode-view { background: #f1f5f9; color: var(--muted); }
+
+    /* SOUS-CATÉGORIES PILLS */
+    .subcat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .subcat-pill {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .subcat-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
 
     /* GRILLE DES LIVRES */
     .books-grid {
@@ -364,16 +503,17 @@
 
     .book-title {
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       color: var(--text);
-      margin-bottom: 2px;
+      margin-bottom: 3px;
       padding-right: 28px;
     }
 
     .book-meta {
       font-size: 0.78rem;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      line-height: 1.35;
     }
 
     .progress-bar-bg {
@@ -426,7 +566,7 @@
     .add-book-fab-wrap {
       display: flex;
       justify-content: flex-end;
-      margin-top: 10px;
+      margin-top: 12px;
     }
 
     .fab-add-book {
@@ -439,7 +579,7 @@
       padding: 12px 20px;
       border-radius: 999px;
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       cursor: pointer;
       box-shadow: var(--shadow);
       transition: 0.2s;
@@ -602,12 +742,18 @@
     }
 
     .placeholder-section {
-      padding: 40px 20px;
+      padding: 36px 20px;
       text-align: center;
       background: var(--bg);
       border: 1px dashed var(--border);
       border-radius: 12px;
       color: var(--muted);
+    }
+
+    .sync-status {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: normal;
     }
   </style>
 </head>
@@ -615,7 +761,7 @@
 
   <!-- EN-TÊTE -->
   <header>
-    <div class="header-title" style="cursor:pointer;" onclick="goHome()">
+    <div class="header-title" onclick="goHome()">
       Les coloriages de Mathilde et Julie
     </div>
     <div class="user-pill">
@@ -639,9 +785,8 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyD12im7lQNgxM01IfY-uhpSWOgbU178kdunoAWZeTY26V3ta8fOX0HEKZ4J49KMHbn/exec";
 
-    const CATEGORIES = [
+    const LIB_CATEGORIES = [
       { id: "livres", label: "Mes livres" },
-      { id: "mysteres", label: "Livres de coloriages mystères" },
       { id: "pac", label: "Ma PAC" },
       { id: "envies", label: "Mes envies" },
       { id: "materiel", label: "Mon matériel" },
@@ -649,17 +794,34 @@
       { id: "stats", label: "Statistiques" }
     ];
 
+    const ENSEMBLE_CATEGORIES = [
+      {
+        id: "mysteres",
+        label: "Livres de coloriages mystères",
+        subcategories: ["Disney", "Licences", "Hors Disney"]
+      },
+      {
+        id: "cozy",
+        label: "Livres de cozy colo",
+        subcategories: ["Disney", "Licences", "Hors Disney"]
+      }
+    ];
+
     let currentUser = "Mathilde";
-    let currentView = "home"; // "home" | "Mathilde" | "Julie" | "stats-cumulees"
-    let activeCategory = "livres";
+    let currentView = "home"; // "home" | "Mathilde" | "Julie" | "stats-cumulees" | "ensemble" | "parutions"
+    let activeLibCategory = "livres";
+    let activeEnsembleCat = "mysteres";
+    let activeEnsembleSub = "Disney";
+    let activeParutionsTab = "apercu";
+
     let isLoading = false;
-    let draftCatalogCover = "";
+    let isSyncing = false;
+    let draftCoverDataUrl = "";
 
     let appState = {
-      catalog: [],   // { id, titre, illustrateur, dateParution, nbPages, cover, addedBy }
-      livres: [],    // { id, owner, catalogId, titre, illustrateur, dateParution, nbPages, cover, dateAjout, completedPages }
-      logs: [],      // { who, category, detail, timestamp }
-      seasonImage: ""
+      catalog: [], // { id, category, subcategory, titre, illustrateur, dateParution, nbPages, cover, addedBy, createdAt }
+      livres: [],  // { id, owner, catalogId, titre, illustrateur, dateParution, nbPages, cover, dateAjout, completedPages }
+      logs: []     // { who, type, detail, dateStr } -> uniquement "coloriage" ou "acquisition"
     };
 
     function setCurrentUser(user) {
@@ -676,7 +838,7 @@
 
     function openLibrary(owner) {
       currentView = owner;
-      activeCategory = "livres";
+      activeLibCategory = "livres";
       render();
     }
 
@@ -685,12 +847,73 @@
       render();
     }
 
-    function setCategory(catId) {
-      activeCategory = catId;
+    function openEnsemble(catId = "mysteres", subId = "Disney") {
+      currentView = "ensemble";
+      activeEnsembleCat = catId;
+      activeEnsembleSub = subId;
       render();
     }
 
-    // CHARGEMENT DEPUIS GOOGLE SHEETS
+    function openParutions() {
+      currentView = "parutions";
+      activeParutionsTab = "apercu";
+      render();
+    }
+
+    function setLibCategory(catId) {
+      activeLibCategory = catId;
+      render();
+    }
+
+    // DATES & DÉCOMPTE QUOTIDIEN
+    function getTodayIsoLocal() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function daysUntilRelease(dateIso) {
+      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return null;
+      const [y, m, d] = dateIso.split("-").map(Number);
+      const target = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffMs = target.getTime() - today.getTime();
+      return Math.round(diffMs / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDateFr(dateIso) {
+      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return dateIso || "Date non précisée";
+      const [y, m, d] = dateIso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function getLastAndNextReleases() {
+      const todayIso = getTodayIsoLocal();
+      const datedBooks = appState.catalog.filter(b => b.dateParution && /^\d{4}-\d{2}-\d{2}$/.test(b.dateParution));
+
+      // Dernière parution : date <= aujourd'hui la plus récente (tous les livres à cette date)
+      const pastOrTodayDates = datedBooks
+        .map(b => b.dateParution)
+        .filter(d => d <= todayIso)
+        .sort();
+      const latestPastDate = pastOrTodayDates.length ? pastOrTodayDates[pastOrTodayDates.length - 1] : null;
+      const lastBooks = latestPastDate ? datedBooks.filter(b => b.dateParution === latestPastDate) : [];
+
+      // Prochaine parution : date > aujourd'hui la plus proche (tous les livres à cette date)
+      const futureDates = datedBooks
+        .map(b => b.dateParution)
+        .filter(d => d > todayIso)
+        .sort();
+      const nextReleaseDate = futureDates.length ? futureDates[0] : null;
+      const nextBooks = nextReleaseDate ? datedBooks.filter(b => b.dateParution === nextReleaseDate) : [];
+
+      return { lastBooks, nextBooks };
+    }
+
+    // CHARGEMENT & SAUVEGARDE GOOGLE SHEETS
     async function loadState() {
       isLoading = true;
       render();
@@ -700,8 +923,10 @@
         if (data) {
           if (Array.isArray(data.catalog)) appState.catalog = data.catalog;
           if (Array.isArray(data.livres)) appState.livres = data.livres;
-          if (Array.isArray(data.logs)) appState.logs = data.logs;
-          if (typeof data.seasonImage === "string") appState.seasonImage = data.seasonImage;
+          if (Array.isArray(data.logs)) {
+            // Garde uniquement les logs de coloriage fini ou acquisition de livre
+            appState.logs = data.logs.filter(l => l.type === "coloriage" || l.type === "acquisition");
+          }
         }
       } catch (e) {
         console.error("Erreur lecture BDD :", e);
@@ -710,43 +935,73 @@
       render();
     }
 
-    // SAUVEGARDE VERS GOOGLE SHEETS
     async function saveState() {
+      isSyncing = true;
+      renderSyncBadge();
       try {
         await fetch(API_URL, {
           method: "POST",
-          body: JSON.stringify(appState)
+          body: JSON.stringify({
+            catalog: appState.catalog,
+            livres: appState.livres,
+            logs: appState.logs
+          })
         });
       } catch (e) {
         console.error("Erreur sauvegarde BDD :", e);
       }
+      isSyncing = false;
+      renderSyncBadge();
     }
 
-    function addLog(who, category, detail) {
-      appState.logs.unshift({
-        who,
-        category,
-        detail,
-        timestamp: new Date().toLocaleDateString("fr-FR")
-      });
-      if (appState.logs.length > 25) {
-        appState.logs = appState.logs.slice(0, 25);
+    function renderSyncBadge() {
+      const el = document.getElementById("sync-indicator");
+      if (el) {
+        el.textContent = isSyncing ? "Enregistrement..." : "Synchronisé";
       }
     }
 
-    // CONVERSION IMAGE (GLISSER-DÉPOSER OU FICHIER) EN MINIATURE BASE64
-    function processImageFile(file, maxWidth, maxHeight, callback) {
+    // Ajouts récents : UNIQUEMENT coloriage fini ("Coloriage fini") et acquisition de livre ("Acquisition livre")
+    function addRecentActivity(who, type, bookTitle, pageNum = null) {
+      let detail = bookTitle;
+      let categoryLabel = "Acquisition de livre";
+
+      if (type === "coloriage") {
+        categoryLabel = "Coloriage fini";
+        detail = `${bookTitle} (n°${pageNum})`;
+      } else {
+        categoryLabel = "Acquisition de livre";
+        detail = `"${bookTitle}"`;
+      }
+
+      appState.logs.unshift({
+        who,
+        type,
+        category: categoryLabel,
+        detail,
+        dateStr: new Date().toLocaleDateString("fr-FR")
+      });
+
+      if (appState.logs.length > 30) {
+        appState.logs = appState.logs.slice(0, 30);
+      }
+    }
+
+    // GLISSER-DÉPOSER / COMPRESSION D'IMAGE
+    function processCoverFile(file, callback) {
       if (!file || !file.type.startsWith("image/")) {
-        alert("Merci de choisir ou glisser une image (JPG, PNG, WEBP).");
+        alert("Merci de glisser ou sélectionner un fichier image (JPG, PNG, WEBP).");
         return;
       }
       const reader = new FileReader();
       reader.onload = function(event) {
         const img = new Image();
         img.onload = function() {
+          const maxW = 420;
+          const maxH = 560;
           let w = img.width;
           let h = img.height;
-          const ratio = Math.min(maxWidth / w, maxHeight / h, 1);
+          const ratio = Math.min(maxW / w, maxH / h, 1);
           w = Math.round(w * ratio);
           h = Math.round(h * ratio);
 
@@ -755,229 +1010,214 @@
           canvas.height = h;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL("image/jpeg", 0.78));
+          callback(canvas.toDataURL("image/jpeg", 0.75));
         };
         img.src = event.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    async function handleSeasonDrop(event) {
+    function handleCoverDrop(event) {
       event.preventDefault();
       event.currentTarget.classList.remove("dragover");
       const file = event.dataTransfer.files[0];
       if (!file) return;
-      processImageFile(file, 800, 500, async (dataUrl) => {
-        appState.seasonImage = dataUrl;
-        addLog(currentUser, "Accueil", "Image de saison");
-        render();
-        await saveState();
+      processCoverFile(file, (dataUrl) => {
+        draftCoverDataUrl = dataUrl;
+        const preview = document.getElementById("cover-preview-box");
+        if (preview) {
+          preview.innerHTML = `<img src="${dataUrl}" alt="Aperçu couverture" /><div style="font-size:0.78rem; color:var(--primary); margin-top:4px;">Couverture prête à être enregistrée</div>`;
+        }
       });
     }
 
-    async function handleSeasonFileInput(event) {
+    function handleCoverFileChange(event) {
       const file = event.target.files[0];
       if (!file) return;
-      processImageFile(file, 800, 500, async (dataUrl) => {
-        appState.seasonImage = dataUrl;
-        addLog(currentUser, "Accueil", "Image de saison");
-        render();
-        await saveState();
+      processCoverFile(file, (dataUrl) => {
+        draftCoverDataUrl = dataUrl;
+        const preview = document.getElementById("cover-preview-box");
+        if (preview) {
+          preview.innerHTML = `<img src="${dataUrl}" alt="Aperçu couverture" /><div style="font-size:0.78rem; color:var(--primary); margin-top:4px;">Couverture prête à être enregistrée</div>`;
+        }
       });
     }
 
-    // MODALE : AJOUTER UN LIVRE AU CATALOGUE COMMUN ("LIVRES DE COLORIAGES MYSTÈRES")
-    function openAddCatalogBookModal() {
-      draftCatalogCover = "";
+    // MODALE : AJOUTER UN LIVRE DANS UNE SOUS-CATÉGORIE DE "ENSEMBLE DE LIVRES DE COLORIAGES"
+    function openAddCatalogModal() {
+      draftCoverDataUrl = "";
+      const catObj = ENSEMBLE_CATEGORIES.find(c => c.id === activeEnsembleCat) || ENSEMBLE_CATEGORIES[0];
       const modalRoot = document.getElementById("modal-root");
 
       modalRoot.innerHTML = `
         <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
           <div class="modal-box">
             <div class="modal-header">
-              <h3>Ajouter au répertoire commun</h3>
+              <h3>Ajouter un livre — ${activeEnsembleSub}</h3>
               <button class="close-modal" onclick="closeModal()">&times;</button>
             </div>
-            <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
-              Ce livre sera disponible dans la liste de suggestions pour <strong>Mathilde et Julie</strong>.
+            <p style="font-size:0.83rem; color:var(--muted); margin-bottom:14px;">
+              Catégorie : <strong>${catObj.label}</strong> • Sous-catégorie : <strong>${activeEnsembleSub}</strong>
             </p>
 
             <div class="form-group">
-              <label for="cat-titre">Titre du livre</label>
-              <input type="text" id="cat-titre" placeholder="Ex : Disney Mystères Tome 11..." />
+              <label for="new-book-title">Titre du livre</label>
+              <input type="text" id="new-book-title" placeholder="Ex : Disney Mystères Tome 11..." />
             </div>
 
             <div class="form-group">
-              <label for="cat-illustrateur">Illustrateur</label>
-              <input type="text" id="cat-illustrateur" placeholder="Ex : Collectif Disney / Nom de l'illustrateur" />
+              <label for="new-book-illustrator">Illustrateur</label>
+              <input type="text" id="new-book-illustrator" placeholder="Ex : Nom de l'illustrateur" />
             </div>
 
             <div class="form-group">
-              <label for="cat-parution">Date de parution</label>
-              <input type="date" id="cat-parution" />
+              <label for="new-book-pages">Nombre de coloriages (entre 36 et 100)</label>
+              <input type="number" id="new-book-pages" min="36" max="100" value="50" />
             </div>
 
             <div class="form-group">
-              <label for="cat-nbpages">Nombre de coloriages (entre 36 et 100)</label>
-              <input type="number" id="cat-nbpages" min="36" max="100" value="50" />
+              <label for="new-book-release">Date de parution (jusqu'au 31 mars 2028)</label>
+              <input type="date" id="new-book-release" max="2028-03-31" value="${getTodayIsoLocal()}" />
             </div>
 
             <div class="form-group">
-              <label>Photo du livre (glisser-déposer ou clic)</label>
-              <div class="mini-dropzone" id="cat-dropzone"
-                   onclick="document.getElementById('cat-file-input').click()"
+              <label>Aperçu de la couverture (glisser-déposer ou cliquer)</label>
+              <div class="mini-dropzone"
+                   onclick="document.getElementById('new-book-file').click()"
                    ondragover="event.preventDefault(); this.classList.add('dragover')"
                    ondragleave="this.classList.remove('dragover')"
-                   ondrop="handleCatalogDrop(event)">
-                <div id="cat-drop-label">Glisse une photo ici ou clique pour choisir un fichier</div>
-                <div id="cat-drop-preview"></div>
+                   ondrop="handleCoverDrop(event)">
+                <div>Glisse la photo de couverture ici ou clique pour choisir une image</div>
+                <div id="cover-preview-box"></div>
               </div>
-              <input type="file" id="cat-file-input" accept="image/*" style="display:none;" onchange="handleCatalogFileInput(event)" />
+              <input type="file" id="new-book-file" accept="image/*" style="display:none;" onchange="handleCoverFileChange(event)" />
             </div>
 
             <button class="fab-add-book" style="width:100%; justify-content:center; margin-top:8px;" onclick="confirmAddCatalogBook()">
-              Enregistrer dans le répertoire commun
+              Enregistrer dans la base commune
             </button>
           </div>
         </div>
       `;
     }
 
-    function handleCatalogDrop(event) {
-      event.preventDefault();
-      event.currentTarget.classList.remove("dragover");
-      const file = event.dataTransfer.files[0];
-      if (!file) return;
-      processImageFile(file, 450, 600, (dataUrl) => {
-        draftCatalogCover = dataUrl;
-        document.getElementById("cat-drop-preview").innerHTML = `<img src="${dataUrl}" alt="Aperçu" />`;
-      });
-    }
-
-    function handleCatalogFileInput(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      processImageFile(file, 450, 600, (dataUrl) => {
-        draftCatalogCover = dataUrl;
-        document.getElementById("cat-drop-preview").innerHTML = `<img src="${dataUrl}" alt="Aperçu" />`;
-      });
-    }
-
     async function confirmAddCatalogBook() {
-      const titre = document.getElementById("cat-titre").value.trim();
-      const illustrateur = document.getElementById("cat-illustrateur").value.trim() || "Inconnu";
-      const dateParution = document.getElementById("cat-parution").value || "Non précisée";
-      let nbPages = parseInt(document.getElementById("cat-nbpages").value, 10);
+      const titre = document.getElementById("new-book-title").value.trim();
+      const illustrateur = document.getElementById("new-book-illustrator").value.trim() || "Inconnu";
+      let nbPages = parseInt(document.getElementById("new-book-pages").value, 10);
       if (isNaN(nbPages)) nbPages = 50;
       nbPages = Math.min(100, Math.max(36, nbPages));
 
+      let dateParution = document.getElementById("new-book-release").value;
+      if (!dateParution) dateParution = getTodayIsoLocal();
+      if (dateParution > "2028-03-31") dateParution = "2028-03-31";
+
       if (!titre) {
-        alert("Merci d'indiquer au moins le titre du livre.");
+        alert("Merci d'indiquer le titre du livre.");
         return;
       }
 
-      const newCatalogBook = {
-        id: "cat_" + Date.now(),
+      const item = {
+        id: "cat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        category: activeEnsembleCat,
+        subcategory: activeEnsembleSub,
         titre,
         illustrateur,
-        dateParution,
         nbPages,
-        cover: draftCatalogCover,
-        addedBy: currentUser
+        dateParution,
+        cover: draftCoverDataUrl,
+        addedBy: currentUser,
+        createdAt: Date.now()
       };
 
-      appState.catalog.push(newCatalogBook);
-      addLog(currentUser, "Livres mystères", `"${titre}"`);
+      appState.catalog.push(item);
       closeModal();
       render();
       await saveState();
     }
 
-    // MODALE : AJOUTER UN TOME DANS "MES LIVRES" À PARTIR DU RÉPERTOIRE COMMUN
-    function openAddBookModal() {
+    // MODALE : AJOUTER UN LIVRE DANS "MES LIVRES" (DEPUIS L'ENSEMBLE COMMUN)
+    function openAcquireBookModal() {
       if (appState.catalog.length === 0) {
-        alert("Aucun livre n'est encore dans le répertoire commun ! Ajoute-en un dans « Livres de coloriages mystères » d'abord.");
+        alert("Aucun livre n'est encore dans « Ensemble de livres de coloriages ». Ajoute-en un d'abord !");
         return;
       }
 
+      const first = appState.catalog[0];
       const modalRoot = document.getElementById("modal-root");
-      const firstBook = appState.catalog[0];
 
       modalRoot.innerHTML = `
         <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
           <div class="modal-box">
             <div class="modal-header">
-              <h3>Ajouter un livre à ma bibliothèque</h3>
+              <h3>Ajouter un livre à Mes livres</h3>
               <button class="close-modal" onclick="closeModal()">&times;</button>
             </div>
 
             <div class="form-group">
-              <label for="select-book">Choisir dans le répertoire commun</label>
-              <select id="select-book" onchange="onCatalogSelect()">
-                ${appState.catalog.map(b => `<option value="${b.id}">${b.titre}</option>`).join("")}
+              <label for="acq-select">Choisir un livre dans l'ensemble commun</label>
+              <select id="acq-select" onchange="onAcquireBookSelect()">
+                ${appState.catalog.map(b => `
+                  <option value="${b.id}">${b.titre} (${b.category === 'mysteres' ? 'Mystères' : 'Cozy colo'} • ${b.subcategory})</option>
+                `).join("")}
               </select>
             </div>
 
-            <div id="catalog-book-preview" class="preview-card">
-              ${firstBook.cover ? `<img src="${firstBook.cover}" alt="${firstBook.titre}" />` : `<span>📖</span>`}
+            <div id="acq-preview" class="preview-card">
+              ${first.cover ? `<img src="${first.cover}" alt="${escapeAttr(first.titre)}" />` : `<span>📖</span>`}
               <div>
-                <div><strong>${firstBook.titre}</strong></div>
-                <div style="font-size:0.8rem; color:var(--muted);">Parution : ${firstBook.dateParution}</div>
+                <div><strong>${escapeHtml(first.titre)}</strong></div>
+                <div style="font-size:0.8rem; color:var(--muted);">Parution : ${formatDateFr(first.dateParution)}</div>
               </div>
             </div>
 
             <div class="form-group">
               <label>Illustrateur</label>
-              <input type="text" id="input-illustrator" value="${escapeAttr(firstBook.illustrateur)}" readonly />
+              <input type="text" id="acq-illustrator" value="${escapeAttr(first.illustrateur)}" readonly />
             </div>
 
             <div class="form-group">
               <label>Nombre de coloriages</label>
-              <input type="number" id="input-pages" value="${firstBook.nbPages}" readonly />
+              <input type="number" id="acq-pages" value="${first.nbPages}" readonly />
             </div>
 
             <div class="form-group">
-              <label for="input-date">Date d'ajout (Novembre 2026 à Décembre 2028)</label>
-              <input type="date" id="input-date" min="2026-11-01" max="2028-12-31" value="2026-11-28" />
+              <label for="acq-date">Date d'acquisition (Novembre 2026 à Décembre 2028)</label>
+              <input type="date" id="acq-date" min="2026-11-01" max="2028-12-31" value="2026-11-28" />
             </div>
 
-            <button class="fab-add-book" style="width:100%; justify-content:center; margin-top:8px;" onclick="confirmAddBook()">
-              Enregistrer ce livre dans ma bibliothèque
+            <button class="fab-add-book" style="width:100%; justify-content:center; margin-top:8px;" onclick="confirmAcquireBook()">
+              Ajouter à ma bibliothèque
             </button>
           </div>
         </div>
       `;
     }
 
-    function escapeAttr(str) {
-      return String(str || "").replace(/"/g, "&quot;");
+    function onAcquireBookSelect() {
+      const id = document.getElementById("acq-select").value;
+      const found = appState.catalog.find(b => b.id === id);
+      if (!found) return;
+      document.getElementById("acq-illustrator").value = found.illustrateur;
+      document.getElementById("acq-pages").value = found.nbPages;
+      document.getElementById("acq-preview").innerHTML = `
+        ${found.cover ? `<img src="${found.cover}" alt="${escapeAttr(found.titre)}" />` : `<span>📖</span>`}
+        <div>
+          <div><strong>${escapeHtml(found.titre)}</strong></div>
+          <div style="font-size:0.8rem; color:var(--muted);">Parution : ${formatDateFr(found.dateParution)}</div>
+        </div>
+      `;
     }
 
-    function onCatalogSelect() {
-      const selectedId = document.getElementById("select-book").value;
-      const found = appState.catalog.find(b => b.id === selectedId);
-      if (found) {
-        document.getElementById("input-illustrator").value = found.illustrateur;
-        document.getElementById("input-pages").value = found.nbPages;
-        document.getElementById("catalog-book-preview").innerHTML = `
-          ${found.cover ? `<img src="${found.cover}" alt="${found.titre}" />` : `<span>📖</span>`}
-          <div>
-            <div><strong>${found.titre}</strong></div>
-            <div style="font-size:0.8rem; color:var(--muted);">Parution : ${found.dateParution}</div>
-          </div>
-        `;
-      }
-    }
-
-    async function confirmAddBook() {
-      const selectedId = document.getElementById("select-book").value;
-      const found = appState.catalog.find(b => b.id === selectedId);
+    async function confirmAcquireBook() {
+      const id = document.getElementById("acq-select").value;
+      const found = appState.catalog.find(b => b.id === id);
       if (!found) return;
 
-      const dateAjout = document.getElementById("input-date").value || "2026-11-28";
+      const dateAjout = document.getElementById("acq-date").value || "2026-11-28";
 
-      const newBook = {
-        id: "book_" + Date.now(),
+      const userBook = {
+        id: "userbook_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         owner: currentUser,
         catalogId: found.id,
         titre: found.titre,
@@ -985,18 +1225,18 @@
         dateParution: found.dateParution,
         nbPages: found.nbPages,
         cover: found.cover,
-        dateAjout: dateAjout,
+        dateAjout,
         completedPages: []
       };
 
-      appState.livres.push(newBook);
-      addLog(currentUser, "Mes livres", `"${found.titre}"`);
+      appState.livres.push(userBook);
+      addRecentActivity(currentUser, "acquisition", found.titre);
       closeModal();
       render();
       await saveState();
     }
 
-    // TRACKER RONDS 1..N
+    // TRACKER DES RONDS DE COLORIAGES (1 À N)
     function openBookTracker(bookId) {
       const book = appState.livres.find(b => b.id === bookId);
       if (!book) return;
@@ -1022,11 +1262,11 @@
         <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
           <div class="modal-box">
             <div class="modal-header">
-              <h3>${book.titre} — Avancée (${doneSet.size}/${total} • ${pct}%)</h3>
+              <h3>${escapeHtml(book.titre)} — ${doneSet.size}/${total} (${pct}%)</h3>
               <button class="close-modal" onclick="closeModal()">&times;</button>
             </div>
-            <p style="font-size:0.85rem; color:var(--muted);">
-              ${canEdit ? "Clique sur les numéros des coloriages terminés :" : "Mode consultation uniquement (bibliothèque de " + book.owner + ")."}
+            <p style="font-size:0.84rem; color:var(--muted);">
+              ${canEdit ? "Clique sur les numéros des coloriages finis :" : "Consultation seule (bibliothèque de " + book.owner + ")."}
             </p>
             <div class="circles-grid">
               ${circlesHtml}
@@ -1048,7 +1288,7 @@
 
       if (idx === -1) {
         book.completedPages.push(pageNum);
-        addLog(currentUser, "Mes livres", `${book.titre} (n°${pageNum})`);
+        addRecentActivity(currentUser, "coloriage", book.titre, pageNum);
       } else {
         book.completedPages.splice(idx, 1);
       }
@@ -1059,49 +1299,104 @@
     }
 
     function closeModal() {
+      draftCoverDataUrl = "";
       document.getElementById("modal-root").innerHTML = "";
     }
 
-    // RENDU GLOBAL
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;");
+    }
+
+    function renderReleaseBookCard(book, isFuture) {
+      const days = daysUntilRelease(book.dateParution);
+      const countdownHtml = isFuture && typeof days === "number"
+        ? `<div class="countdown-pill">Ce livre va paraître dans ${days} jour${days > 1 ? "s" : ""}</div>`
+        : "";
+
+      return `
+        <div class="release-book-mini">
+          <div class="release-thumb">
+            ${book.cover ? `<img src="${book.cover}" alt="${escapeAttr(book.titre)}" />` : `📘`}
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:700; font-size:0.86rem; color:var(--text);">${escapeHtml(book.titre)}</div>
+            <div class="release-meta">Illustrateur : ${escapeHtml(book.illustrateur || "Inconnu")}</div>
+            <div class="release-meta">Parution : ${formatDateFr(book.dateParution)}</div>
+            ${countdownHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // RENDU PRINCIPAL
     function render() {
       const app = document.getElementById("app");
 
-      // 1. ACCUEIL
+      // 1. INTERFACE PRINCIPALE (ACCUEIL)
       if (currentView === "home") {
         const logsHtml = isLoading
-          ? `<p style="color:var(--muted); font-size:0.9rem;">Synchronisation en cours...</p>`
+          ? `<p style="color:var(--muted); font-size:0.9rem;">Chargement...</p>`
           : appState.logs.length === 0
-            ? `<p style="color:var(--muted); font-size:0.9rem;">Aucun ajout récent pour le moment.</p>`
+            ? `<p style="color:var(--muted); font-size:0.9rem;">Aucun coloriage fini ou livre acquis récemment.</p>`
             : `<ul class="feed-list">
-                ${appState.logs.slice(0, 10).map(item => `
+                ${appState.logs.slice(0, 15).map(item => `
                   <li class="feed-item">
                     <span class="feed-dot ${item.who === 'Julie' ? 'julie' : ''}"></span>
                     <div>
-                      <strong>${item.who}</strong> - ${item.category} : <strong>${item.detail}</strong>
+                      <strong>${item.who}</strong> - ${item.category} : <strong>${escapeHtml(item.detail)}</strong>
                     </div>
                   </li>
                 `).join("")}
               </ul>`;
 
-        const seasonInner = appState.seasonImage
-          ? `<img src="${appState.seasonImage}" alt="Illustration de saison" />
-             <span style="font-size:0.78rem; color:var(--muted); margin-top:8px;">Glisser une autre image ou cliquer pour changer</span>`
-          : `<div style="font-size:2rem; margin-bottom:8px;">🍂❄️🌸☀️</div>
-             <strong>Jolie image de saison</strong>
-             <span style="font-size:0.82rem; color:var(--muted); margin-top:4px;">Glisse-dépose une image ici ou clique pour en choisir une</span>`;
+        const { lastBooks, nextBooks } = getLastAndNextReleases();
+
+        const lastReleaseHtml = lastBooks.length
+          ? lastBooks.map(b => renderReleaseBookCard(b, false)).join("")
+          : `<div class="release-meta">Aucune parution passée enregistrée.</div>`;
+
+        const nextReleaseHtml = nextBooks.length
+          ? nextBooks.map(b => renderReleaseBookCard(b, true)).join("")
+          : `<div class="release-meta">Aucune prochaine parution planifiée.</div>`;
+
+        const recentCatalog = [...appState.catalog]
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+          .slice(0, 3);
+
+        const ensemblePreviewHtml = recentCatalog.length
+          ? `<div class="mini-catalog-row">
+              ${recentCatalog.map(item => `
+                <div class="mini-cat-card">
+                  <div class="mini-cat-cover">
+                    ${item.cover ? `<img src="${item.cover}" alt="${escapeAttr(item.titre)}" />` : `<span>📘<br>${escapeHtml(item.titre)}</span>`}
+                  </div>
+                  <div style="font-weight:700; font-size:0.8rem;">${escapeHtml(item.titre)}</div>
+                  <div style="font-size:0.72rem; color:var(--muted);">${item.subcategory}</div>
+                </div>
+              `).join("")}
+            </div>`
+          : `<div class="release-meta">Aucun livre dans la base commune pour le moment. Clique ici pour en ajouter !</div>`;
 
         app.innerHTML = `
           <section class="home-cards">
             <div class="nav-card" onclick="openLibrary('Mathilde')">
               <div class="nav-card-icon">📚</div>
               <h2>La bibliothèque de Mathilde</h2>
-              <p>${currentUser === 'Mathilde' ? '✏️ Accéder et modifier mon espace' : '👁️ Consulter ses coloriages'}</p>
+              <p>${currentUser === 'Mathilde' ? '✏️ Modifier mon espace' : '👁️ Consulter ses coloriages'}</p>
             </div>
 
             <div class="nav-card" onclick="openLibrary('Julie')">
               <div class="nav-card-icon">🎨</div>
               <h2>La bibliothèque de Julie</h2>
-              <p>${currentUser === 'Julie' ? '✏️ Accéder et modifier mon espace' : '👁️ Consulter ses coloriages'}</p>
+              <p>${currentUser === 'Julie' ? '✏️ Modifier mon espace' : '👁️ Consulter ses coloriages'}</p>
             </div>
 
             <div class="nav-card" onclick="openGlobalStats()">
@@ -1114,28 +1409,171 @@
           <section class="home-bottom">
             <div class="box-card">
               <h3>
-                <span>Derniers ajouts</span>
-                <span style="font-size:0.75rem; color:var(--muted); font-weight:normal;">En direct</span>
+                <span>Ajouts récents</span>
+                <span id="sync-indicator" class="sync-status">${isSyncing ? "Enregistrement..." : "Synchronisé"}</span>
               </h3>
               ${logsHtml}
             </div>
 
-            <div class="box-card">
-              <div class="dropzone"
-                   onclick="document.getElementById('season-file-input').click()"
-                   ondragover="event.preventDefault(); this.classList.add('dragover')"
-                   ondragleave="this.classList.remove('dragover')"
-                   ondrop="handleSeasonDrop(event)">
-                ${seasonInner}
+            <div class="right-stack">
+              <div class="box-card clickable-panel" onclick="openParutions()">
+                <h3>
+                  <span>Dernière et Prochaine parutions</span>
+                  <span class="panel-hint">Ouvrir le menu →</span>
+                </h3>
+                <div class="releases-split">
+                  <div class="release-col">
+                    <div class="release-col-title">Dernière Parution</div>
+                    ${lastReleaseHtml}
+                  </div>
+                  <div class="release-col">
+                    <div class="release-col-title">Prochaine Parution</div>
+                    ${nextReleaseHtml}
+                  </div>
+                </div>
               </div>
-              <input type="file" id="season-file-input" accept="image/*" style="display:none;" onchange="handleSeasonFileInput(event)" />
+
+              <div class="box-card clickable-panel" onclick="openEnsemble()">
+                <h3>
+                  <span>Ensemble de livres de coloriages</span>
+                  <span class="panel-hint">Base commune →</span>
+                </h3>
+                ${ensemblePreviewHtml}
+              </div>
             </div>
           </section>
         `;
         return;
       }
 
-      // 2. STATISTIQUES CUMULÉES
+      // 2. MENU DÉDIÉ : DERNIÈRE ET PROCHAINE PARUTIONS
+      if (currentView === "parutions") {
+        const { lastBooks, nextBooks } = getLastAndNextReleases();
+
+        app.innerHTML = `
+          <div class="library-layout">
+            <aside class="sidebar">
+              <button class="side-btn ${activeParutionsTab === 'apercu' ? 'active' : ''}" onclick="activeParutionsTab='apercu'; render();">
+                Dernière & Prochaine parutions
+              </button>
+              <button class="side-btn ${activeParutionsTab === 'calendrier' ? 'active' : ''}" onclick="activeParutionsTab='calendrier'; render();">
+                Toutes les parutions datées
+              </button>
+              <button class="side-btn back-btn" onclick="goHome()">← Retour au menu principal</button>
+            </aside>
+
+            <main class="main-area">
+              <div class="area-header">
+                <h2>Dernière et Prochaine parutions</h2>
+                <span class="mode-tag mode-edit">Mise à jour quotidienne automatique</span>
+              </div>
+
+              ${activeParutionsTab === "apercu" ? `
+                <div class="releases-split">
+                  <div class="release-col">
+                    <div class="release-col-title">Dernière Parution</div>
+                    ${lastBooks.length ? lastBooks.map(b => renderReleaseBookCard(b, false)).join("") : `<div class="release-meta">Aucune parution passée.</div>`}
+                  </div>
+                  <div class="release-col">
+                    <div class="release-col-title">Prochaine Parution</div>
+                    ${nextBooks.length ? nextBooks.map(b => renderReleaseBookCard(b, true)).join("") : `<div class="release-meta">Aucune parution à venir.</div>`}
+                  </div>
+                </div>
+              ` : `
+                <div class="books-grid">
+                  ${[...appState.catalog]
+                    .filter(b => b.dateParution)
+                    .sort((a, b) => a.dateParution.localeCompare(b.dateParution))
+                    .map(b => {
+                      const d = daysUntilRelease(b.dateParution);
+                      return `
+                        <div class="book-card">
+                          <div class="book-cover">
+                            ${b.cover ? `<img src="${b.cover}" alt="${escapeAttr(b.titre)}" />` : `<span>📘<br>${escapeHtml(b.titre)}</span>`}
+                          </div>
+                          <div class="book-info-box">
+                            <div class="book-title" style="padding-right:0;">${escapeHtml(b.titre)}</div>
+                            <div class="book-meta">Illustrateur : ${escapeHtml(b.illustrateur)}<br>Parution : ${formatDateFr(b.dateParution)}</div>
+                            ${typeof d === "number" && d > 0 ? `<div class="countdown-pill">Ce livre va paraître dans ${d} jour${d > 1 ? "s" : ""}</div>` : `<div class="progress-text">Paru</div>`}
+                          </div>
+                        </div>
+                      `;
+                    }).join("") || `<div class="placeholder-section">Aucun livre daté enregistré.</div>`}
+                </div>
+              `}
+            </main>
+          </div>
+        `;
+        return;
+      }
+
+      // 3. BASE COMMUNE : ENSEMBLE DE LIVRES DE COLORIAGES
+      if (currentView === "ensemble") {
+        const currentCat = ENSEMBLE_CATEGORIES.find(c => c.id === activeEnsembleCat) || ENSEMBLE_CATEGORIES[0];
+        if (!currentCat.subcategories.includes(activeEnsembleSub)) {
+          activeEnsembleSub = currentCat.subcategories[0];
+        }
+
+        const filteredBooks = appState.catalog.filter(
+          b => b.category === activeEnsembleCat && b.subcategory === activeEnsembleSub
+        );
+
+        const sidebarHtml = ENSEMBLE_CATEGORIES.map(cat => `
+          <button class="side-btn ${activeEnsembleCat === cat.id ? 'active' : ''}"
+                  onclick="activeEnsembleCat='${cat.id}'; activeEnsembleSub='${cat.subcategories[0]}'; render();">
+            ${cat.label}
+          </button>
+        `).join("") + `<button class="side-btn back-btn" onclick="goHome()">← Retour au menu principal</button>`;
+
+        const subcatHtml = currentCat.subcategories.map(sub => `
+          <button class="subcat-pill ${activeEnsembleSub === sub ? 'active' : ''}"
+                  onclick="activeEnsembleSub='${sub}'; render();">
+            ${sub}
+          </button>
+        `).join("");
+
+        const gridHtml = filteredBooks.length
+          ? `<div class="books-grid">
+              ${filteredBooks.map(item => `
+                <div class="book-card">
+                  <div class="book-cover">
+                    ${item.cover ? `<img src="${item.cover}" alt="${escapeAttr(item.titre)}" />` : `<span>📘<br>${escapeHtml(item.titre)}</span>`}
+                  </div>
+                  <div class="book-info-box">
+                    <div class="book-title" style="padding-right:0;">${escapeHtml(item.titre)}</div>
+                    <div class="book-meta">
+                      Illustrateur : ${escapeHtml(item.illustrateur)}<br>
+                      Parution : ${formatDateFr(item.dateParution)}
+                    </div>
+                    <div class="progress-text">${item.nbPages} coloriages</div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>`
+          : `<div class="placeholder-section">Aucun livre dans <strong>${currentCat.label} — ${activeEnsembleSub}</strong> pour le moment.</div>`;
+
+        app.innerHTML = `
+          <div class="library-layout">
+            <aside class="sidebar">${sidebarHtml}</aside>
+            <main class="main-area">
+              <div class="area-header">
+                <h2>Ensemble de livres de coloriages — ${currentCat.label}</h2>
+                <span class="mode-tag mode-edit">Base commune Mathilde & Julie</span>
+              </div>
+              <div class="subcat-bar">${subcatHtml}</div>
+              ${gridHtml}
+              <div class="add-book-fab-wrap">
+                <button class="fab-add-book" onclick="openAddCatalogModal()">
+                  <span style="font-size:1.2rem;">+</span> Ajouter un livre (${activeEnsembleSub})
+                </button>
+              </div>
+            </main>
+          </div>
+        `;
+        return;
+      }
+
+      // 4. STATISTIQUES CUMULÉES
       if (currentView === "stats-cumulees") {
         const livresM = appState.livres.filter(b => b.owner === "Mathilde");
         const livresJ = appState.livres.filter(b => b.owner === "Julie");
@@ -1152,17 +1590,17 @@
               <div class="book-info-box" style="text-align:center; padding:20px;">
                 <div class="book-meta">Livres de Mathilde</div>
                 <strong style="font-size:1.8rem; color:var(--primary);">${livresM.length}</strong>
-                <div class="progress-text" style="margin-top:6px;">${colosM} coloriages réalisés</div>
+                <div class="progress-text" style="margin-top:6px;">${colosM} coloriages finis</div>
               </div>
               <div class="book-info-box" style="text-align:center; padding:20px;">
                 <div class="book-meta">Livres de Julie</div>
                 <strong style="font-size:1.8rem; color:var(--accent);">${livresJ.length}</strong>
-                <div class="progress-text" style="margin-top:6px; color:var(--accent);">${colosJ} coloriages réalisés</div>
+                <div class="progress-text" style="margin-top:6px; color:var(--accent);">${colosJ} coloriages finis</div>
               </div>
               <div class="book-info-box" style="text-align:center; padding:20px;">
-                <div class="book-meta">Répertoire commun</div>
+                <div class="book-meta">Base commune</div>
                 <strong style="font-size:1.8rem; color:var(--text);">${appState.catalog.length} livres</strong>
-                <div class="progress-text" style="margin-top:6px;">${livresM.length + livresJ.length} exemplaires suivis</div>
+                <div class="progress-text" style="margin-top:6px;">${colosM + colosJ} coloriages au total</div>
               </div>
             </div>
           </div>
@@ -1170,62 +1608,24 @@
         return;
       }
 
-      // 3. BIBLIOTHÈQUE INDIVIDUELLE (MATHILDE OU JULIE)
+      // 5. BIBLIOTHÈQUE DE MATHILDE OU JULIE
       const owner = currentView;
       const canEdit = (currentUser === owner);
-      const currentCatObj = CATEGORIES.find(c => c.id === activeCategory);
+      const currentCatObj = LIB_CATEGORIES.find(c => c.id === activeLibCategory) || LIB_CATEGORIES[0];
 
-      const sidebarHtml = CATEGORIES.map(c => `
-        <button class="side-btn ${activeCategory === c.id ? 'active' : ''}" onclick="setCategory('${c.id}')">
+      const sidebarHtml = LIB_CATEGORIES.map(c => `
+        <button class="side-btn ${activeLibCategory === c.id ? 'active' : ''}" onclick="setLibCategory('${c.id}')">
           ${c.label}
         </button>
-      `).join("") + `
-        <button class="side-btn back-btn" onclick="goHome()">← Retour au menu principal</button>
-      `;
+      `).join("") + `<button class="side-btn back-btn" onclick="goHome()">← Retour au menu principal</button>`;
 
       let contentHtml = "";
 
-      if (activeCategory === "mysteres") {
-        const catalogGridHtml = appState.catalog.length === 0
-          ? `<div class="placeholder-section">Le répertoire commun est vide pour l'instant. Ajoute un livre de coloriage mystère !</div>`
-          : `<div class="books-grid">
-              ${appState.catalog.map(item => `
-                <div class="book-card">
-                  <div class="book-cover">
-                    ${item.cover
-                      ? `<img src="${item.cover}" alt="${item.titre}" />`
-                      : `<span>📘</span><span style="margin-top:6px;">Aperçu<br>${item.titre}</span>`}
-                  </div>
-                  <div class="book-info-box">
-                    <div class="book-title" style="padding-right:0;">${item.titre}</div>
-                    <div class="book-meta" style="margin-bottom:4px;">Illustrateur : ${item.illustrateur}</div>
-                    <div class="book-meta" style="margin-bottom:4px;">Parution : ${item.dateParution}</div>
-                    <div class="progress-text">${item.nbPages} coloriages</div>
-                  </div>
-                </div>
-              `).join("")}
-            </div>`;
-
-        const addCatalogBtnHtml = canEdit ? `
-          <div class="add-book-fab-wrap">
-            <button class="fab-add-book" onclick="openAddCatalogBookModal()">
-              <span style="font-size:1.2rem;">+</span> Ajouter au répertoire commun
-            </button>
-          </div>
-        ` : "";
-
-        contentHtml = `
-          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:16px;">
-            Catalogue partagé entre Mathilde et Julie : tout livre ajouté ici alimente automatiquement la liste de suggestions dans <strong>Mes livres</strong>.
-          </p>
-          ${catalogGridHtml}
-          ${addCatalogBtnHtml}
-        `;
-      } else if (activeCategory === "livres") {
+      if (activeLibCategory === "livres") {
         const userBooks = appState.livres.filter(b => b.owner === owner);
 
         const gridHtml = userBooks.length === 0
-          ? `<div class="placeholder-section">Aucun livre enregistré dans « Mes livres » pour ${owner} pour le moment.</div>`
+          ? `<div class="placeholder-section">Aucun livre dans « Mes livres » pour ${owner} pour le moment.</div>`
           : `<div class="books-grid">
               ${userBooks.map(book => {
                 const total = book.nbPages || 50;
@@ -1235,50 +1635,42 @@
                 return `
                   <div class="book-card">
                     <div class="book-cover">
-                      ${book.cover
-                        ? `<img src="${book.cover}" alt="${book.titre}" />`
-                        : `<span>📖</span><span style="margin-top:6px;">Photo livre<br>${book.titre}</span>`}
+                      ${book.cover ? `<img src="${book.cover}" alt="${escapeAttr(book.titre)}" />` : `<span>📖<br>${escapeHtml(book.titre)}</span>`}
                     </div>
                     <div class="book-info-box">
-                      <div class="book-title">${book.titre}</div>
-                      <div class="book-meta">${book.illustrateur} • ${book.dateAjout}</div>
+                      <div class="book-title">${escapeHtml(book.titre)}</div>
+                      <div class="book-meta">${escapeHtml(book.illustrateur || "Inconnu")} • ${formatDateFr(book.dateAjout)}</div>
                       <div class="progress-bar-bg">
                         <div class="progress-bar-fill" style="width:${pct}%"></div>
                       </div>
                       <div class="progress-text">${done}/${total} (${pct}%)</div>
-                      <button class="btn-open-tracker" title="Voir / cocher les coloriages" onclick="openBookTracker('${book.id}')">+</button>
+                      <button class="btn-open-tracker" title="Cocher les coloriages finis" onclick="openBookTracker('${book.id}')">+</button>
                     </div>
                   </div>
                 `;
               }).join("")}
             </div>`;
 
-        const addButtonHtml = canEdit ? `
+        const addBtnHtml = canEdit ? `
           <div class="add-book-fab-wrap">
-            <button class="fab-add-book" onclick="openAddBookModal()">
+            <button class="fab-add-book" onclick="openAcquireBookModal()">
               <span style="font-size:1.2rem;">+</span> Ajouter un livre
             </button>
           </div>
         ` : "";
 
-        contentHtml = `
-          ${gridHtml}
-          ${addButtonHtml}
-        `;
+        contentHtml = `${gridHtml}${addBtnHtml}`;
       } else {
         contentHtml = `
           <div class="placeholder-section">
-            Catégorie <strong>« ${currentCatObj.label} »</strong> de ${owner} — prête pour la suite !
+            Catégorie <strong>« ${currentCatObj.label} »</strong> de ${owner} — prête pour la prochaine étape !
           </div>
         `;
       }
 
       app.innerHTML = `
         <div class="library-layout">
-          <aside class="sidebar">
-            ${sidebarHtml}
-          </aside>
-
+          <aside class="sidebar">${sidebarHtml}</aside>
           <main class="main-area">
             <div class="area-header">
               <h2>La bibliothèque de ${owner} — ${currentCatObj.label}</h2>
@@ -1292,7 +1684,6 @@
       `;
     }
 
-    // Démarrage
     loadState();
   </script>
 </body>
