@@ -1674,6 +1674,23 @@
 
     applySeasonalTheme();
 
+    const SUBCATEGORIES = [
+      "Hachette - Disney",
+      "Hachette - Licence",
+      "Hachette - Autre",
+      "Dessin & Tolra"
+    ];
+
+    function normalizeSubcategory(sub) {
+      if (!sub || typeof sub !== "string") return "Hachette - Disney";
+      const s = sub.trim();
+      if (s === "Disney" || s === "Hachette - Disney") return "Hachette - Disney";
+      if (s === "Licences" || s === "Licence" || s === "Hachette - Licence") return "Hachette - Licence";
+      if (s === "Hors Disney" || s === "Autre" || s === "Hachette - Autre") return "Hachette - Autre";
+      if (s === "Dessin & Tolra") return "Dessin & Tolra";
+      return SUBCATEGORIES.includes(s) ? s : "Hachette - Autre";
+    }
+
     const LIB_CATEGORIES = [
       { id: "livres", label: "Mes livres" },
       { id: "pac", label: "Ma PAC" },
@@ -1687,12 +1704,12 @@
       {
         id: "mysteres",
         label: "Livres de coloriages mystères",
-        subcategories: ["Disney", "Licences", "Hors Disney"]
+        subcategories: [...SUBCATEGORIES]
       },
       {
         id: "cozy",
         label: "Livres de cozy colo",
-        subcategories: ["Disney", "Licences", "Hors Disney"]
+        subcategories: [...SUBCATEGORIES]
       }
     ];
 
@@ -1705,25 +1722,25 @@
     const DEFAULT_TIER_LISTS = [
       {
         id: "mystere-disney",
-        label: "Livre mystère Disney",
+        label: "Livre mystère Hachette - Disney",
         categories: ["mysteres"],
-        subcategories: ["Disney"],
+        subcategories: ["Hachette - Disney"],
         scope: "all",
         isDefault: true
       },
       {
         id: "mystere-licence",
-        label: "Livres mystère Licence",
+        label: "Livres mystère Hachette - Licence",
         categories: ["mysteres"],
-        subcategories: ["Licences"],
+        subcategories: ["Hachette - Licence"],
         scope: "all",
         isDefault: true
       },
       {
-        id: "mystere-hors-disney",
-        label: "Livre mystère hors disney",
+        id: "mystere-autre",
+        label: "Livre mystère Hachette - Autre",
         categories: ["mysteres"],
-        subcategories: ["Hors Disney"],
+        subcategories: ["Hachette - Autre"],
         scope: "all",
         isDefault: true
       }
@@ -1741,7 +1758,7 @@
     let currentView = "home";
     let activeLibCategory = "livres";
     let activeEnsembleCat = "mysteres";
-    let activeEnsembleSub = "Disney";
+    let activeEnsembleSub = "Hachette - Disney";
     let activeParutionsTab = "apercu";
     let activeChallengeCategory = "tiers-list";
     let activeTierListId = "mystere-disney";
@@ -1778,6 +1795,7 @@
       if (Array.isArray(stateObj.catalog)) {
         stateObj.catalog = stateObj.catalog.map(b => ({
           ...b,
+          subcategory: normalizeSubcategory(b.subcategory),
           cover: sanitizeDriveUrl(b.cover)
         }));
       }
@@ -1785,6 +1803,14 @@
         stateObj.livres = stateObj.livres.map(b => ({
           ...b,
           cover: sanitizeDriveUrl(b.cover)
+        }));
+      }
+      if (Array.isArray(stateObj.customTierLists)) {
+        stateObj.customTierLists = stateObj.customTierLists.map(tl => ({
+          ...tl,
+          subcategories: Array.isArray(tl.subcategories) && tl.subcategories.length
+            ? tl.subcategories.map(normalizeSubcategory)
+            : [...SUBCATEGORIES]
         }));
       }
       if (!stateObj.tierLists || typeof stateObj.tierLists !== "object") {
@@ -1859,10 +1885,10 @@
       render();
     }
 
-    function openEnsemble(catId = "mysteres", subId = "Disney") {
+    function openEnsemble(catId = "mysteres", subId = "Hachette - Disney") {
       currentView = "ensemble";
       activeEnsembleCat = catId;
-      activeEnsembleSub = subId;
+      activeEnsembleSub = normalizeSubcategory(subId);
       render();
     }
 
@@ -1950,12 +1976,12 @@
         ? listConfig.categories
         : ["mysteres", "cozy"];
       const subs = Array.isArray(listConfig.subcategories) && listConfig.subcategories.length
-        ? listConfig.subcategories
-        : ["Disney", "Licences", "Hors Disney"];
+        ? listConfig.subcategories.map(normalizeSubcategory)
+        : [...SUBCATEGORIES];
 
       let pool = appState.catalog.filter(b =>
         cats.includes(b.category) &&
-        subs.includes(b.subcategory) &&
+        subs.includes(normalizeSubcategory(b.subcategory)) &&
         isAlreadyReleased(b.dateParution)
       );
 
@@ -2037,16 +2063,20 @@
               <label>Sous-catégorie(s) à inclure (aucune cochée = toutes)</label>
               <div class="checkbox-group">
                 <label class="checkbox-pill">
-                  <input type="checkbox" id="tl-sub-Disney" value="Disney" />
-                  <span>Disney</span>
+                  <input type="checkbox" id="tl-sub-HachetteDisney" value="Hachette - Disney" />
+                  <span>Hachette - Disney</span>
                 </label>
                 <label class="checkbox-pill">
-                  <input type="checkbox" id="tl-sub-Licences" value="Licences" />
-                  <span>Licences</span>
+                  <input type="checkbox" id="tl-sub-HachetteLicence" value="Hachette - Licence" />
+                  <span>Hachette - Licence</span>
                 </label>
                 <label class="checkbox-pill">
-                  <input type="checkbox" id="tl-sub-HorsDisney" value="Hors Disney" />
-                  <span>Hors Disney</span>
+                  <input type="checkbox" id="tl-sub-HachetteAutre" value="Hachette - Autre" />
+                  <span>Hachette - Autre</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" id="tl-sub-DessinTolra" value="Dessin & Tolra" />
+                  <span>Dessin & Tolra</span>
                 </label>
               </div>
             </div>
@@ -2078,11 +2108,12 @@
       }
 
       const selectedSubs = [];
-      if (document.getElementById("tl-sub-Disney").checked) selectedSubs.push("Disney");
-      if (document.getElementById("tl-sub-Licences").checked) selectedSubs.push("Licences");
-      if (document.getElementById("tl-sub-HorsDisney").checked) selectedSubs.push("Hors Disney");
+      if (document.getElementById("tl-sub-HachetteDisney").checked) selectedSubs.push("Hachette - Disney");
+      if (document.getElementById("tl-sub-HachetteLicence").checked) selectedSubs.push("Hachette - Licence");
+      if (document.getElementById("tl-sub-HachetteAutre").checked) selectedSubs.push("Hachette - Autre");
+      if (document.getElementById("tl-sub-DessinTolra").checked) selectedSubs.push("Dessin & Tolra");
 
-      const finalSubs = selectedSubs.length > 0 ? selectedSubs : ["Disney", "Licences", "Hors Disney"];
+      const finalSubs = selectedSubs.length > 0 ? selectedSubs : [...SUBCATEGORIES];
       const scope = document.getElementById("custom-tl-scope").value === "owned" ? "owned" : "all";
 
       const catLabels = selectedCats.map(c => c === "mysteres" ? "Mystères" : "Cozy colo").join(" & ");
@@ -2477,7 +2508,7 @@
       const item = {
         id: "cat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         category: activeEnsembleCat,
-        subcategory: activeEnsembleSub,
+        subcategory: normalizeSubcategory(activeEnsembleSub),
         titre,
         illustrateur,
         nbPages,
@@ -2502,6 +2533,7 @@
       const safeReleaseDate = book.dateParution && book.dateParution <= "2028-03-31"
         ? book.dateParution
         : "2028-03-31";
+      const normalizedBookSub = normalizeSubcategory(book.subcategory);
 
       const modalRoot = document.getElementById("modal-root");
       modalRoot.innerHTML = `
@@ -2570,7 +2602,7 @@
         </div>
       `;
 
-      syncEditSubOptions(book.subcategory);
+      syncEditSubOptions(normalizedBookSub);
     }
 
     function syncEditSubOptions(preselectedSub = null) {
@@ -2579,8 +2611,9 @@
       if (!catSelect || !subSelect) return;
 
       const catObj = ENSEMBLE_CATEGORIES.find(c => c.id === catSelect.value) || ENSEMBLE_CATEGORIES[0];
-      const targetSub = preselectedSub && catObj.subcategories.includes(preselectedSub)
-        ? preselectedSub
+      const normPre = preselectedSub ? normalizeSubcategory(preselectedSub) : null;
+      const targetSub = normPre && catObj.subcategories.includes(normPre)
+        ? normPre
         : catObj.subcategories[0];
 
       subSelect.innerHTML = catObj.subcategories
@@ -2600,7 +2633,7 @@
       const titre = document.getElementById("edit-book-title").value.trim();
       const illustrateur = document.getElementById("edit-book-illustrator").value.trim() || "Inconnu";
       const category = document.getElementById("edit-book-cat").value;
-      const subcategory = document.getElementById("edit-book-sub").value;
+      const subcategory = normalizeSubcategory(document.getElementById("edit-book-sub").value);
 
       let nbPages = parseInt(document.getElementById("edit-book-pages").value, 10);
       if (isNaN(nbPages)) nbPages = 50;
@@ -2670,7 +2703,7 @@
       const q = pickerSearchQuery.trim().toLowerCase();
       return getReleasedCatalogBooks().filter(b => {
         if (pickerCatFilter !== "all" && b.category !== pickerCatFilter) return false;
-        if (pickerSubFilter !== "all" && b.subcategory !== pickerSubFilter) return false;
+        if (pickerSubFilter !== "all" && normalizeSubcategory(b.subcategory) !== pickerSubFilter) return false;
         if (q) {
           const hay = `${b.titre || ""} ${b.illustrateur || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -2723,9 +2756,9 @@
               </div>
               <div class="picker-filter-row">
                 <button type="button" class="picker-chip-btn ${pickerSubFilter === 'all' ? 'active' : ''}" onclick="setAcquireSubFilter('all')">Toutes sous-catégories</button>
-                <button type="button" class="picker-chip-btn ${pickerSubFilter === 'Disney' ? 'active' : ''}" onclick="setAcquireSubFilter('Disney')">Disney</button>
-                <button type="button" class="picker-chip-btn ${pickerSubFilter === 'Licences' ? 'active' : ''}" onclick="setAcquireSubFilter('Licences')">Licences</button>
-                <button type="button" class="picker-chip-btn ${pickerSubFilter === 'Hors Disney' ? 'active' : ''}" onclick="setAcquireSubFilter('Hors Disney')">Hors Disney</button>
+                ${SUBCATEGORIES.map(sub => `
+                  <button type="button" class="picker-chip-btn ${pickerSubFilter === sub ? 'active' : ''}" onclick="setAcquireSubFilter('${sub}')">${sub}</button>
+                `).join("")}
               </div>
               <input type="text"
                      id="acq-search-input"
@@ -2739,13 +2772,14 @@
                 ? filtered.map(b => {
                     const cUrl = sanitizeDriveUrl(b.cover);
                     const isSel = selected && selected.id === b.id;
+                    const subLabel = normalizeSubcategory(b.subcategory);
                     return `
                       <button type="button" class="picker-item ${isSel ? 'selected' : ''}" onclick="selectAcquireBookCard('${b.id}')">
                         ${cUrl
                           ? `<img src="${cUrl}" alt="${escapeAttr(b.titre)}" loading="lazy" />`
                           : `<div class="picker-item-placeholder">📖</div>`}
                         <div class="picker-item-title">${escapeHtml(b.titre)}</div>
-                        <div class="picker-item-sub">${b.category === 'mysteres' ? 'Mystères' : 'Cozy'} • ${b.subcategory}</div>
+                        <div class="picker-item-sub">${b.category === 'mysteres' ? 'Mystères' : 'Cozy'} • ${escapeHtml(subLabel)}</div>
                       </button>
                     `;
                   }).join("")
@@ -2760,7 +2794,7 @@
                    <div>
                      <div><strong>${escapeHtml(selected.titre)}</strong></div>
                      <div style="font-size:0.8rem; color:var(--muted);">
-                       ${selected.category === 'mysteres' ? 'Mystères' : 'Cozy colo'} • ${escapeHtml(selected.subcategory)} • Paru le ${formatDateFr(selected.dateParution)}
+                       ${selected.category === 'mysteres' ? 'Mystères' : 'Cozy colo'} • ${escapeHtml(normalizeSubcategory(selected.subcategory))} • Paru le ${formatDateFr(selected.dateParution)}
                      </div>
                    </div>`
                 : `<div>Sélectionne un livre déjà paru ci-dessus.</div>`}
@@ -3060,13 +3094,14 @@
           ? `<div class="mini-catalog-row">
               ${recentCatalog.map(item => {
                 const cUrl = sanitizeDriveUrl(item.cover);
+                const subLabel = normalizeSubcategory(item.subcategory);
                 return `
                   <div class="mini-cat-card">
                     <div class="mini-cat-cover">
                       ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(item.titre)}" loading="lazy" />` : `<span>📘<br>${escapeHtml(item.titre)}</span>`}
                     </div>
                     <div style="font-weight:700; font-size:0.8rem;">${escapeHtml(item.titre)}</div>
-                    <div style="font-size:0.72rem; color:var(--muted);">${item.subcategory}</div>
+                    <div style="font-size:0.72rem; color:var(--muted);">${escapeHtml(subLabel)}</div>
                   </div>
                 `;
               }).join("")}
@@ -3191,7 +3226,7 @@
           const catSummary = (activeList.categories || ["mysteres", "cozy"])
             .map(c => c === "mysteres" ? "Mystères" : "Cozy colo")
             .join(" + ");
-          const subSummary = (activeList.subcategories || ["Disney", "Licences", "Hors Disney"]).join(", ");
+          const subSummary = (activeList.subcategories || SUBCATEGORIES).map(normalizeSubcategory).join(", ");
           const scopeSummary = activeList.scope === "owned"
             ? "Livres possédés uniquement (déjà parus)"
             : "Tous les livres existants (déjà parus)";
@@ -3310,12 +3345,13 @@
       // 3. BASE COMMUNE : ENSEMBLE DE LIVRES DE COLORIAGES
       if (currentView === "ensemble") {
         const currentCat = ENSEMBLE_CATEGORIES.find(c => c.id === activeEnsembleCat) || ENSEMBLE_CATEGORIES[0];
+        activeEnsembleSub = normalizeSubcategory(activeEnsembleSub);
         if (!currentCat.subcategories.includes(activeEnsembleSub)) {
           activeEnsembleSub = currentCat.subcategories[0];
         }
 
         const filteredBooks = appState.catalog.filter(
-          b => b.category === activeEnsembleCat && b.subcategory === activeEnsembleSub
+          b => b.category === activeEnsembleCat && normalizeSubcategory(b.subcategory) === activeEnsembleSub
         );
 
         const sidebarHtml = ENSEMBLE_CATEGORIES.map(cat => `
