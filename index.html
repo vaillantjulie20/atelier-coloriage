@@ -353,7 +353,7 @@
       border-radius: 999px;
     }
 
-    /* ENSEMBLE DE LIVRES APERÇU */
+    /* CATALOGUE APERÇU */
     .mini-catalog-row {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
@@ -484,13 +484,83 @@
     .mode-edit { background: var(--accent-soft); color: var(--accent); }
     .mode-view { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
 
+    /* BARRE RECHERCHE, FILTRES & TRI CATALOGUE */
+    .catalog-toolbar {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .catalog-toolbar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .filter-field label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .filter-field input,
+    .filter-field select {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.86rem;
+    }
+
+    .catalog-toolbar-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn-reset-filters {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-reset-filters:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
     /* SOUS-CATÉGORIES PILLS */
     .subcat-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .subcat-pill {
@@ -1763,6 +1833,13 @@
     let activeChallengeCategory = "tiers-list";
     let activeTierListId = "mystere-disney";
 
+    // Recherche, filtres et tri du Catalogue
+    let catalogTitleQuery = "";
+    let catalogAuthorFilter = "all";
+    let catalogReleaseFilter = "all"; // all | released | upcoming
+    let catalogPagesFilter = "all";   // all | short | medium | long
+    let catalogSortBy = "added_desc"; // added_desc | added_asc | release_asc | release_desc | pages_asc | pages_desc
+
     let pickerCatFilter = "all";
     let pickerSubFilter = "all";
     let pickerSearchQuery = "";
@@ -1963,6 +2040,83 @@
       const nextBooks = nextReleaseDate ? datedBooks.filter(b => b.dateParution === nextReleaseDate) : [];
 
       return { lastBooks, nextBooks };
+    }
+
+    // RECHERCHE, FILTRAGE & TRI DU CATALOGUE
+    function resetCatalogFilters() {
+      catalogTitleQuery = "";
+      catalogAuthorFilter = "all";
+      catalogReleaseFilter = "all";
+      catalogPagesFilter = "all";
+      catalogSortBy = "added_desc";
+      render();
+    }
+
+    function getCatalogQueryAndSortedBooks(catId, subId) {
+      const baseBooks = appState.catalog.filter(
+        b => b.category === catId && normalizeSubcategory(b.subcategory) === subId
+      );
+
+      const authors = Array.from(
+        new Set(
+          baseBooks
+            .map(b => (b.illustrateur || "").trim())
+            .filter(name => name.length > 0)
+        )
+      ).sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
+
+      const activeAuthor = catalogAuthorFilter !== "all" && authors.includes(catalogAuthorFilter)
+        ? catalogAuthorFilter
+        : "all";
+
+      const titleQ = catalogTitleQuery.trim().toLowerCase();
+
+      const filtered = baseBooks.filter(b => {
+        if (titleQ && !String(b.titre || "").toLowerCase().includes(titleQ)) {
+          return false;
+        }
+        if (activeAuthor !== "all" && (b.illustrateur || "").trim() !== activeAuthor) {
+          return false;
+        }
+        const released = isAlreadyReleased(b.dateParution);
+        if (catalogReleaseFilter === "released" && !released) return false;
+        if (catalogReleaseFilter === "upcoming" && released) return false;
+
+        const pages = Number(b.nbPages) || 0;
+        if (catalogPagesFilter === "short" && !(pages <= 45)) return false;
+        if (catalogPagesFilter === "medium" && !(pages >= 46 && pages <= 65)) return false;
+        if (catalogPagesFilter === "long" && !(pages >= 66)) return false;
+
+        return true;
+      });
+
+      const sorted = [...filtered].sort((a, b) => {
+        if (catalogSortBy === "added_desc") {
+          return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+        }
+        if (catalogSortBy === "added_asc") {
+          return (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0);
+        }
+        if (catalogSortBy === "release_asc") {
+          const da = a.dateParution || "9999-12-31";
+          const db = b.dateParution || "9999-12-31";
+          return da.localeCompare(db);
+        }
+        if (catalogSortBy === "release_desc") {
+          const da = a.dateParution || "0000-01-01";
+          const db = b.dateParution || "0000-01-01";
+          return db.localeCompare(da);
+        }
+        if (catalogSortBy === "pages_asc") {
+          return (Number(a.nbPages) || 0) - (Number(b.nbPages) || 0);
+        }
+        if (catalogSortBy === "pages_desc") {
+          return (Number(b.nbPages) || 0) - (Number(a.nbPages) || 0);
+        }
+        return 0;
+      });
+
+      return { totalInSub: baseBooks.length, authors, activeAuthor, books: sorted };
     }
 
     // TIERS-LISTS : LISTES PAR DÉFAUT + LISTES PERSONNALISÉES
@@ -2426,7 +2580,7 @@
       await applyUploadedCover(file);
     }
 
-    // MODALE : AJOUTER UN LIVRE DANS "ENSEMBLE DE LIVRES DE COLORIAGES"
+    // MODALE : AJOUTER UN LIVRE DANS "CATALOGUE"
     function openAddCatalogModal() {
       draftCoverUrl = "";
       const catObj = ENSEMBLE_CATEGORIES.find(c => c.id === activeEnsembleCat) || ENSEMBLE_CATEGORIES[0];
@@ -2449,7 +2603,7 @@
             </div>
 
             <div class="form-group">
-              <label for="new-book-illustrator">Illustrateur</label>
+              <label for="new-book-illustrator">Illustrateur / Auteur</label>
               <input type="text" id="new-book-illustrator" placeholder="Ex : Nom de l'illustrateur" />
             </div>
 
@@ -2477,7 +2631,7 @@
             </div>
 
             <button class="fab-add-book" style="width:100%; justify-content:center; margin-top:8px;" onclick="confirmAddCatalogBook()">
-              Enregistrer dans la base commune
+              Enregistrer dans le Catalogue
             </button>
           </div>
         </div>
@@ -2524,7 +2678,7 @@
       await saveState(false);
     }
 
-    // MODALE : MODIFIER UN LIVRE EXISTANT DANS LA BASE COMMUNE
+    // MODALE : MODIFIER UN LIVRE EXISTANT DANS LE CATALOGUE
     function openEditCatalogModal(catalogId) {
       const book = appState.catalog.find(b => b.id === catalogId);
       if (!book) return;
@@ -2564,7 +2718,7 @@
             </div>
 
             <div class="form-group">
-              <label for="edit-book-illustrator">Illustrateur</label>
+              <label for="edit-book-illustrator">Illustrateur / Auteur</label>
               <input type="text" id="edit-book-illustrator" value="${escapeAttr(book.illustrateur || "")}" placeholder="Ex : Nom de l'illustrateur" />
             </div>
 
@@ -2680,12 +2834,12 @@
       await saveState(false);
     }
 
-    // SUPPRIMER UN LIVRE DE LA BASE COMMUNE ("ENSEMBLE DE LIVRES DE COLORIAGES")
+    // SUPPRIMER UN LIVRE DU CATALOGUE
     async function deleteCatalogBook(catalogId) {
       const book = appState.catalog.find(b => b.id === catalogId);
       if (!book) return;
 
-      const ok = confirm(`Supprimer « ${book.titre} » de l'ensemble commun ? Cela supprimera aussi les exemplaires associés dans « Mes livres » de Mathilde et Julie.`);
+      const ok = confirm(`Supprimer « ${book.titre} » du Catalogue ? Cela supprimera aussi les exemplaires associés dans « Mes livres » de Mathilde et Julie.`);
       if (!ok) return;
 
       appState.catalog = appState.catalog.filter(b => b.id !== catalogId);
@@ -2715,7 +2869,7 @@
     function openAcquireBookModal() {
       const releasedBooks = getReleasedCatalogBooks();
       if (releasedBooks.length === 0) {
-        alert("Aucun livre déjà paru n'est encore disponible dans « Ensemble de livres de coloriages ».");
+        alert("Aucun livre déjà paru n'est encore disponible dans le « Catalogue ».");
         return;
       }
 
@@ -3106,7 +3260,7 @@
                 `;
               }).join("")}
             </div>`
-          : `<div class="release-meta">Aucun livre dans la base commune pour le moment. Clique ici pour en ajouter !</div>`;
+          : `<div class="release-meta">Aucun livre dans le Catalogue pour le moment. Clique ici pour en ajouter !</div>`;
 
         app.innerHTML = `
           <section class="home-cards">
@@ -3175,7 +3329,7 @@
 
               <div class="box-card clickable-panel" onclick="openEnsemble()">
                 <h3>
-                  <span>Ensemble de livres de coloriages</span>
+                  <span>Catalogue</span>
                   <span class="panel-hint">Base commune →</span>
                 </h3>
                 ${ensemblePreviewHtml}
@@ -3342,7 +3496,7 @@
         return;
       }
 
-      // 3. BASE COMMUNE : ENSEMBLE DE LIVRES DE COLORIAGES
+      // 3. BASE COMMUNE : CATALOGUE
       if (currentView === "ensemble") {
         const currentCat = ENSEMBLE_CATEGORIES.find(c => c.id === activeEnsembleCat) || ENSEMBLE_CATEGORIES[0];
         activeEnsembleSub = normalizeSubcategory(activeEnsembleSub);
@@ -3350,9 +3504,8 @@
           activeEnsembleSub = currentCat.subcategories[0];
         }
 
-        const filteredBooks = appState.catalog.filter(
-          b => b.category === activeEnsembleCat && normalizeSubcategory(b.subcategory) === activeEnsembleSub
-        );
+        const { totalInSub, authors, activeAuthor, books: filteredBooks } =
+          getCatalogQueryAndSortedBooks(activeEnsembleCat, activeEnsembleSub);
 
         const sidebarHtml = ENSEMBLE_CATEGORIES.map(cat => `
           <button class="side-btn ${activeEnsembleCat === cat.id ? 'active' : ''}"
@@ -3367,6 +3520,67 @@
             ${sub}
           </button>
         `).join("");
+
+        const toolbarHtml = `
+          <div class="catalog-toolbar">
+            <div class="catalog-toolbar-grid">
+              <div class="filter-field">
+                <label for="cat-search-title">Recherche par titre</label>
+                <input type="text"
+                       id="cat-search-title"
+                       value="${escapeAttr(catalogTitleQuery)}"
+                       placeholder="Tape un titre..."
+                       oninput="catalogTitleQuery = this.value; render();" />
+              </div>
+
+              <div class="filter-field">
+                <label for="cat-filter-author">Nom d'auteur / illustrateur</label>
+                <select id="cat-filter-author" onchange="catalogAuthorFilter = this.value; render();">
+                  <option value="all" ${activeAuthor === "all" ? "selected" : ""}>Tous les auteurs</option>
+                  ${authors.map(auth => `
+                    <option value="${escapeAttr(auth)}" ${activeAuthor === auth ? "selected" : ""}>${escapeHtml(auth)}</option>
+                  `).join("")}
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="cat-filter-release">Parution</label>
+                <select id="cat-filter-release" onchange="catalogReleaseFilter = this.value; render();">
+                  <option value="all" ${catalogReleaseFilter === "all" ? "selected" : ""}>Déjà paru et à paraître</option>
+                  <option value="released" ${catalogReleaseFilter === "released" ? "selected" : ""}>Déjà paru</option>
+                  <option value="upcoming" ${catalogReleaseFilter === "upcoming" ? "selected" : ""}>À paraître</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="cat-filter-pages">Nombre de pages</label>
+                <select id="cat-filter-pages" onchange="catalogPagesFilter = this.value; render();">
+                  <option value="all" ${catalogPagesFilter === "all" ? "selected" : ""}>Tous les formats</option>
+                  <option value="short" ${catalogPagesFilter === "short" ? "selected" : ""}>45 pages ou moins</option>
+                  <option value="medium" ${catalogPagesFilter === "medium" ? "selected" : ""}>46 à 65 pages</option>
+                  <option value="long" ${catalogPagesFilter === "long" ? "selected" : ""}>66 pages et plus</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="cat-sort-select">Trier par</label>
+                <select id="cat-sort-select" onchange="catalogSortBy = this.value; render();">
+                  <option value="added_desc" ${catalogSortBy === "added_desc" ? "selected" : ""}>Ajout au catalogue (récent → ancien)</option>
+                  <option value="added_asc" ${catalogSortBy === "added_asc" ? "selected" : ""}>Ajout au catalogue (ancien → récent)</option>
+                  <option value="release_asc" ${catalogSortBy === "release_asc" ? "selected" : ""}>Date de parution (croissante)</option>
+                  <option value="release_desc" ${catalogSortBy === "release_desc" ? "selected" : ""}>Date de parution (décroissante)</option>
+                  <option value="pages_asc" ${catalogSortBy === "pages_asc" ? "selected" : ""}>Nombre de pages (croissant)</option>
+                  <option value="pages_desc" ${catalogSortBy === "pages_desc" ? "selected" : ""}>Nombre de pages (décroissant)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="catalog-toolbar-footer">
+              <span><strong>${filteredBooks.length}</strong> livre${filteredBooks.length > 1 ? "s" : ""} affiché${filteredBooks.length > 1 ? "s" : ""} sur ${totalInSub} dans cette sous-catégorie</span>
+              <button type="button" class="btn-reset-filters" onclick="resetCatalogFilters()">Réinitialiser filtres & tri</button>
+            </div>
+          </div>
+        `;
 
         const gridHtml = filteredBooks.length
           ? `<div class="books-grid">
@@ -3395,17 +3609,22 @@
                 `;
               }).join("")}
             </div>`
-          : `<div class="placeholder-section">Aucun livre dans <strong>${currentCat.label} — ${activeEnsembleSub}</strong> pour le moment.</div>`;
+          : `<div class="placeholder-section">
+              ${totalInSub === 0
+                ? `Aucun livre dans <strong>${currentCat.label} — ${activeEnsembleSub}</strong> pour le moment.`
+                : `Aucun livre ne correspond à ta recherche ou à tes filtres actuels.`}
+             </div>`;
 
         app.innerHTML = `
           <div class="library-layout">
             <aside class="sidebar">${sidebarHtml}</aside>
             <main class="main-area">
               <div class="area-header">
-                <h2>Ensemble de livres de coloriages — ${currentCat.label}</h2>
+                <h2>Catalogue — ${currentCat.label}</h2>
                 <span class="mode-tag mode-edit">Base commune Mathilde & Julie</span>
               </div>
               <div class="subcat-bar">${subcatHtml}</div>
+              ${toolbarHtml}
               ${gridHtml}
               <div class="add-book-fab-wrap">
                 <button class="fab-add-book" onclick="openAddCatalogModal()">
@@ -3443,7 +3662,7 @@
                 <div class="progress-text" style="margin-top:6px; color:var(--accent);">${colosJ} coloriages finis</div>
               </div>
               <div class="book-info-box" style="text-align:center; padding:20px;">
-                <div class="book-meta">Base commune</div>
+                <div class="book-meta">Catalogue commun</div>
                 <strong style="font-size:1.8rem; color:var(--text);">${appState.catalog.length} livres</strong>
                 <div class="progress-text" style="margin-top:6px;">${colosM + colosJ} coloriages au total</div>
               </div>
