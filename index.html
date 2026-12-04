@@ -1080,7 +1080,7 @@
       transform: translateY(-1px);
     }
 
-    /* BANDEAUX STATISTIQUES PERSONNELLES */
+    /* BANDEAUX STATISTIQUES PERSONNELLES & ALÉATOIRE */
     .stats-banners-stack {
       display: flex;
       flex-direction: column;
@@ -1122,6 +1122,60 @@
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
+    }
+
+    .random-result-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 12px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .random-number-badge {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      font-size: 1.85rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .random-cover-thumb {
+      width: 66px;
+      height: 88px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      border: 1px dashed var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .random-cover-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .random-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
     }
 
     .kpi-strip {
@@ -1541,12 +1595,24 @@
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
+      transition: 0.15s;
     }
 
     .btn-small-action:hover {
       border-color: var(--primary);
       background: var(--primary-soft);
       color: var(--primary);
+    }
+
+    .btn-small-action.primary-pill {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-small-action.primary-pill:hover {
+      background: var(--primary-hover);
+      color: #fff;
     }
 
     footer {
@@ -2103,7 +2169,8 @@
     const CHALLENGE_CATEGORIES = [
       { id: "fil-rouge", label: "Fil rouge" },
       { id: "bingo-colo", label: "Bingo colo" },
-      { id: "tiers-list", label: "Tiers-List" }
+      { id: "tiers-list", label: "Tiers-List" },
+      { id: "coloriage-aleatoire", label: "Coloriage aléatoire" }
     ];
 
     const DEFAULT_TIER_LISTS = [
@@ -2149,6 +2216,15 @@
     let activeParutionsTab = "apercu";
     let activeChallengeCategory = "tiers-list";
     let activeTierListId = "mystere-disney";
+
+    // État de l'onglet "Coloriage aléatoire"
+    let randomRangeMax = 50;
+    let randomNumberResult = null;
+    let randomExcludeCompletedBooks = true;
+    let randomBookResult = null;
+    let randomColoringResult = null;
+    let randomSelectedBookId = "";
+    let randomHistory = [];
 
     // Recherche, filtres et tri du Catalogue
     let catalogTitleQuery = "";
@@ -2268,6 +2344,9 @@
 
     function setCurrentUser(user) {
       currentUser = user;
+      randomBookResult = null;
+      randomColoringResult = null;
+      randomSelectedBookId = "";
       document.getElementById("btn-user-Mathilde").classList.toggle("active", user === "Mathilde");
       document.getElementById("btn-user-Julie").classList.toggle("active", user === "Julie");
       render();
@@ -2316,6 +2395,306 @@
     function setLibCategory(catId) {
       activeLibCategory = catId;
       render();
+    }
+
+    // FONCTIONS ONGLET "COLORIAGE ALÉATOIRE"
+    function getUnfinishedPagesForBook(book) {
+      const norm = normalizeUserBook(book);
+      const total = Math.max(1, Number(norm.nbPages) || 50);
+      const doneSet = new Set((norm.completedPages || []).filter(p => p >= 1 && p <= total));
+      const unfinished = [];
+      for (let i = 1; i <= total; i++) {
+        if (!doneSet.has(i)) unfinished.push(i);
+      }
+      return unfinished;
+    }
+
+    function drawRandomNumber(maxVal = randomRangeMax) {
+      const upper = maxVal === 100 ? 100 : 50;
+      randomRangeMax = upper;
+      randomNumberResult = {
+        value: Math.floor(Math.random() * upper) + 1,
+        max: upper,
+        owner: currentUser,
+        time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+      };
+      pushRandomHistory(`Nombre (1–${upper}) : #${randomNumberResult.value} (${currentUser})`);
+      render();
+    }
+
+    function drawRandomOwnedBook() {
+      const ownedBooks = appState.livres.filter(b => b.owner === currentUser).map(normalizeUserBook);
+      const pool = randomExcludeCompletedBooks
+        ? ownedBooks.filter(b => getUnfinishedPagesForBook(b).length > 0)
+        : ownedBooks;
+
+      if (pool.length === 0) {
+        randomBookResult = {
+          empty: true,
+          message: ownedBooks.length === 0
+            ? `${currentUser} n'a pas encore de livre dans « Mes livres ».`
+            : `Tous les livres de ${currentUser} sont déjà terminés à 100% !`
+        };
+        render();
+        return;
+      }
+
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      const total = Math.max(1, Number(chosen.nbPages) || 50);
+      const done = chosen.completedPages.length;
+      const unfinished = getUnfinishedPagesForBook(chosen);
+
+      randomBookResult = {
+        empty: false,
+        bookId: chosen.id,
+        titre: chosen.titre,
+        illustrateur: chosen.illustrateur || "Inconnu",
+        cover: sanitizeDriveUrl(chosen.cover),
+        done,
+        total,
+        remainingCount: unfinished.length,
+        pct: Math.round((done / total) * 100)
+      };
+      pushRandomHistory(`Livre aléatoire : « ${chosen.titre} » (${currentUser})`);
+      render();
+    }
+
+    function drawRandomUnfinishedColoring(specificBookId = "") {
+      const ownedBooks = appState.livres.filter(b => b.owner === currentUser).map(normalizeUserBook);
+      let candidateBooks = ownedBooks.filter(b => getUnfinishedPagesForBook(b).length > 0);
+
+      if (specificBookId) {
+        candidateBooks = candidateBooks.filter(b => b.id === specificBookId);
+      }
+
+      if (candidateBooks.length === 0) {
+        randomColoringResult = {
+          empty: true,
+          message: specificBookId
+            ? "Ce livre n'a plus de coloriage non réalisé."
+            : `Aucun coloriage non réalisé trouvé dans les livres de ${currentUser}.`
+        };
+        render();
+        return;
+      }
+
+      const chosenBook = candidateBooks[Math.floor(Math.random() * candidateBooks.length)];
+      const remainingPages = getUnfinishedPagesForBook(chosenBook);
+      const chosenPage = remainingPages[Math.floor(Math.random() * remainingPages.length)];
+      const isWip = (chosenBook.wipPages || []).includes(chosenPage);
+      const total = Math.max(1, Number(chosenBook.nbPages) || 50);
+      const done = chosenBook.completedPages.length;
+
+      randomColoringResult = {
+        empty: false,
+        bookId: chosenBook.id,
+        titre: chosenBook.titre,
+        illustrateur: chosenBook.illustrateur || "Inconnu",
+        cover: sanitizeDriveUrl(chosenBook.cover),
+        pageNum: chosenPage,
+        isWip,
+        done,
+        total,
+        remainingCount: remainingPages.length
+      };
+      pushRandomHistory(`Coloriage aléatoire : « ${chosenBook.titre} » n°${chosenPage} (${currentUser})`);
+      render();
+    }
+
+    function pushRandomHistory(label) {
+      randomHistory.unshift(label);
+      if (randomHistory.length > 6) {
+        randomHistory = randomHistory.slice(0, 6);
+      }
+    }
+
+    function renderRandomChallengeTab() {
+      const ownedBooks = appState.livres.filter(b => b.owner === currentUser).map(normalizeUserBook);
+      const booksWithRemaining = ownedBooks.filter(b => getUnfinishedPagesForBook(b).length > 0);
+      if (randomSelectedBookId && !booksWithRemaining.some(b => b.id === randomSelectedBookId)) {
+        randomSelectedBookId = "";
+      }
+
+      const numBannerHtml = `
+        <div class="stat-banner">
+          <div class="stat-banner-header">
+            <span class="stat-banner-title">🎲 Tirage d'un nombre aléatoire (1–50 ou 1–100)</span>
+            <span class="stat-banner-badge">Plage 1–${randomRangeMax}</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <button type="button"
+                    class="subcat-pill ${randomRangeMax === 50 ? 'active' : ''}"
+                    onclick="randomRangeMax = 50; drawRandomNumber(50);">
+              Nombre entre 1 et 50
+            </button>
+            <button type="button"
+                    class="subcat-pill ${randomRangeMax === 100 ? 'active' : ''}"
+                    onclick="randomRangeMax = 100; drawRandomNumber(100);">
+              Nombre entre 1 et 100
+            </button>
+            <button type="button"
+                    class="btn-small-action primary-pill"
+                    onclick="drawRandomNumber(randomRangeMax)">
+              Relancer (1–${randomRangeMax})
+            </button>
+          </div>
+          ${randomNumberResult ? `
+            <div class="random-result-box">
+              <div class="random-number-badge">${randomNumberResult.value}</div>
+              <div>
+                <div style="font-weight:700; font-size:0.95rem; color:var(--text);">
+                  Numéro tiré : ${randomNumberResult.value} <span style="font-size:0.8rem; color:var(--muted);">(entre 1 et ${randomNumberResult.max})</span>
+                </div>
+                <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">
+                  Tiré pour ${randomNumberResult.owner} à ${randomNumberResult.time}
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div class="placeholder-section" style="margin-top:12px; padding:16px;">
+              Clique sur « Nombre entre 1 et 50 » ou « Nombre entre 1 et 100 » pour tirer un chiffre.
+            </div>
+          `}
+        </div>
+      `;
+
+      const bookBannerHtml = `
+        <div class="stat-banner">
+          <div class="stat-banner-header">
+            <span class="stat-banner-title">📚 Livre aléatoire parmi ceux de ${currentUser}</span>
+            <span class="stat-banner-badge">${ownedBooks.length} possédé${ownedBooks.length > 1 ? "s" : ""}</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <label class="checkbox-pill" style="margin:0;">
+              <input type="checkbox"
+                     ${randomExcludeCompletedBooks ? "checked" : ""}
+                     onchange="randomExcludeCompletedBooks = this.checked; render();" />
+              <span>Exclure les livres déjà terminés à 100%</span>
+            </label>
+            <button type="button" class="btn-small-action primary-pill" onclick="drawRandomOwnedBook()">
+              ✨ Donner un livre aléatoire
+            </button>
+          </div>
+          ${randomBookResult ? (
+            randomBookResult.empty
+              ? `<div class="placeholder-section" style="margin-top:12px; padding:16px;">${escapeHtml(randomBookResult.message)}</div>`
+              : `
+                <div class="random-result-box">
+                  <div class="random-cover-thumb">
+                    ${randomBookResult.cover
+                      ? `<img src="${randomBookResult.cover}" alt="${escapeAttr(randomBookResult.titre)}" loading="lazy" />`
+                      : `📘`}
+                  </div>
+                  <div style="flex:1; min-width:200px;">
+                    <div style="font-weight:800; font-size:1rem; color:var(--primary);">${escapeHtml(randomBookResult.titre)}</div>
+                    <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">
+                      Illustrateur : ${escapeHtml(randomBookResult.illustrateur)} • ${randomBookResult.done}/${randomBookResult.total} finis (${randomBookResult.pct}%) • ${randomBookResult.remainingCount} restant${randomBookResult.remainingCount > 1 ? "s" : ""}
+                    </div>
+                    <div class="random-actions-row">
+                      <button type="button" class="btn-small-action" onclick="openBookTracker('${randomBookResult.bookId}')">
+                        Ouvrir ce livre
+                      </button>
+                      <button type="button" class="btn-small-action" onclick="drawRandomOwnedBook()">
+                        Piocher un autre livre
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `
+          ) : `
+            <div class="placeholder-section" style="margin-top:12px; padding:16px;">
+              Besoin d'inspiration pour choisir un tome ? Clique sur « Donner un livre aléatoire ».
+            </div>
+          `}
+        </div>
+      `;
+
+      const coloBannerHtml = `
+        <div class="stat-banner">
+          <div class="stat-banner-header">
+            <span class="stat-banner-title">🎨 Coloriage aléatoire non réalisé (livre aléatoire ou ciblé)</span>
+            <span class="stat-banner-badge">${booksWithRemaining.length} livre${booksWithRemaining.length > 1 ? "s" : ""} avec colos restants</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <button type="button" class="btn-small-action primary-pill" onclick="randomSelectedBookId = ''; drawRandomUnfinishedColoring('');">
+              🎯 Livre aléatoire + Coloriage non fait
+            </button>
+            <select id="random-book-select"
+                    style="padding:7px 11px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:0.8rem; font-weight:600; max-width:260px;"
+                    onchange="randomSelectedBookId = this.value; if (this.value) drawRandomUnfinishedColoring(this.value);">
+              <option value="">Ou choisir un livre précis...</option>
+              ${booksWithRemaining.map(b => `
+                <option value="${b.id}" ${randomSelectedBookId === b.id ? "selected" : ""}>
+                  ${escapeHtml(b.titre)} (${getUnfinishedPagesForBook(b).length} restants)
+                </option>
+              `).join("")}
+            </select>
+          </div>
+          ${randomColoringResult ? (
+            randomColoringResult.empty
+              ? `<div class="placeholder-section" style="margin-top:12px; padding:16px;">${escapeHtml(randomColoringResult.message)}</div>`
+              : `
+                <div class="random-result-box">
+                  <div class="random-number-badge" style="background:var(--accent-soft); border-color:var(--accent); color:var(--accent);">
+                    n°${randomColoringResult.pageNum}
+                  </div>
+                  <div class="random-cover-thumb">
+                    ${randomColoringResult.cover
+                      ? `<img src="${randomColoringResult.cover}" alt="${escapeAttr(randomColoringResult.titre)}" loading="lazy" />`
+                      : `🎨`}
+                  </div>
+                  <div style="flex:1; min-width:210px;">
+                    <div style="font-weight:800; font-size:1rem; color:var(--text);">
+                      Coloriage n°${randomColoringResult.pageNum} — <span style="color:var(--primary);">${escapeHtml(randomColoringResult.titre)}</span>
+                    </div>
+                    <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">
+                      ${randomColoringResult.isWip ? "Statut actuel : déjà marqué en cours • " : "Statut actuel : non commencé • "}
+                      ${randomColoringResult.done}/${randomColoringResult.total} finis (${randomColoringResult.remainingCount} non faits dans ce livre)
+                    </div>
+                    <div class="random-actions-row">
+                      <button type="button" class="btn-small-action" onclick="openBookTracker('${randomColoringResult.bookId}')">
+                        Ouvrir le livre
+                      </button>
+                      <button type="button" class="btn-small-action" onclick="drawRandomUnfinishedColoring(randomSelectedBookId)">
+                        Tirer un autre coloriage
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `
+          ) : `
+            <div class="placeholder-section" style="margin-top:12px; padding:16px;">
+              Aucune idée de coloriage aujourd'hui ? Clique sur « Livre aléatoire + Coloriage non fait » pour piocher un numéro !
+            </div>
+          `}
+        </div>
+      `;
+
+      const historyBannerHtml = randomHistory.length ? `
+        <div class="stat-banner">
+          <div class="stat-banner-header">
+            <span class="stat-banner-title">🕘 Derniers tirages de la session</span>
+            <span class="stat-banner-badge">${randomHistory.length}</span>
+          </div>
+          <ul class="feed-list" style="max-height:160px;">
+            ${randomHistory.map(h => `
+              <li class="feed-item">
+                <span class="feed-dot ${currentUser === 'Julie' ? 'julie' : ''}"></span>
+                <div>${escapeHtml(h)}</div>
+              </li>
+            `).join("")}
+          </ul>
+        </div>
+      ` : "";
+
+      return `
+        <div class="stats-banners-stack">
+          ${numBannerHtml}
+          ${bookBannerHtml}
+          ${coloBannerHtml}
+          ${historyBannerHtml}
+        </div>
+      `;
     }
 
     // DATES, PARUTION & DÉCOMPTE QUOTIDIEN
@@ -4045,7 +4424,6 @@
       const stats = getPersonStats(owner);
       const shared = getSharedStatsForPerson(owner);
 
-      // Bandeau 1 : Vue d'ensemble & reste à faire
       const banner1Html = `
         <div class="stat-banner">
           <div class="stat-banner-header">
@@ -4085,7 +4463,6 @@
         </div>
       `;
 
-      // Bandeau 2 : Progression par tome
       const banner2Html = `
         <div class="stat-banner">
           <div class="stat-banner-header">
@@ -4122,7 +4499,6 @@
         </div>
       `;
 
-      // Bandeau 3 : Top 5 des livres les plus avancés
       const banner3Html = `
         <div class="stat-banner">
           <div class="stat-banner-header">
@@ -4155,7 +4531,6 @@
         </div>
       `;
 
-      // Bandeau 4 : Livres en commun avec la soeur
       const banner4Html = `
         <div class="stat-banner">
           <div class="stat-banner-header">
@@ -4180,7 +4555,6 @@
         </div>
       `;
 
-      // Bandeau 5 : Coloriages réalisés en commun avec la soeur
       const banner5Html = `
         <div class="stat-banner">
           <div class="stat-banner-header">
@@ -4202,7 +4576,6 @@
         </div>
       `;
 
-      // Bloc complémentaire : Coloriages en cours & code couleur
       const wipListHtml = stats.wipItems.length
         ? stats.wipItems.map(({ book, pageNum }) => {
             const code = getPageColorCode(book, pageNum);
@@ -4340,9 +4713,9 @@
               <div class="box-card clickable-panel" onclick="openChallenge('tiers-list')">
                 <h3>
                   <span>Challenge</span>
-                  <span class="panel-hint">Tiers-List →</span>
+                  <span class="panel-hint">Tiers-List & Aléatoire →</span>
                 </h3>
-                <div class="release-meta">Fil rouge • Bingo colo • Tiers-List (Mathilde & Julie).</div>
+                <div class="release-meta">Fil rouge • Bingo colo • Tiers-List • Coloriage aléatoire.</div>
               </div>
             </div>
 
@@ -4393,7 +4766,7 @@
         return;
       }
 
-      // 1C. ESPACE CHALLENGE (FIL ROUGE, BINGO COLO, TIERS-LIST)
+      // 1C. ESPACE CHALLENGE (FIL ROUGE, BINGO COLO, TIERS-LIST, COLORIAGE ALÉATOIRE)
       if (currentView === "challenge") {
         const currentChallengeCat = CHALLENGE_CATEGORIES.find(c => c.id === activeChallengeCategory) || CHALLENGE_CATEGORIES[2];
 
@@ -4444,6 +4817,8 @@
               ${renderPersonTierPanel("Julie", activeList.id, julieBooks)}
             </div>
           `;
+        } else if (activeChallengeCategory === "coloriage-aleatoire") {
+          challengeBodyHtml = renderRandomChallengeTab();
         } else {
           challengeBodyHtml = `
             <div class="placeholder-section">
@@ -4458,7 +4833,7 @@
             <main class="main-area">
               <div class="area-header">
                 <h2>Challenge — ${currentChallengeCat.label}</h2>
-                <span class="mode-tag mode-edit">Mathilde & Julie</span>
+                <span class="mode-tag mode-edit">Espace de ${currentUser}</span>
               </div>
               ${challengeBodyHtml}
             </main>
