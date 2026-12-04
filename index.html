@@ -994,7 +994,7 @@
 
     .progress-bar-bg {
       width: 100%;
-      height: 8px;
+      height: 9px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 999px;
@@ -1078,6 +1078,196 @@
     .fab-add-book:hover {
       background: var(--primary-hover);
       transform: translateY(-1px);
+    }
+
+    /* BANDEAUX STATISTIQUES PERSONNELLES */
+    .stats-banners-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stat-banner {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(56, 45, 41, 0.05);
+    }
+
+    .stat-banner-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-banner-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-banner-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .kpi-tile .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+
+    .kpi-tile .kpi-lbl {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .tome-progress-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tome-progress-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (max-width: 560px) {
+      .tome-progress-row {
+        grid-template-columns: 40px 1fr;
+      }
+      .tome-pct-col {
+        grid-column: 1 / -1;
+        text-align: left !important;
+      }
+    }
+
+    .tome-mini-cover {
+      width: 44px;
+      height: 58px;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      border: 1px dashed var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .tome-mini-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .tome-pct-col {
+      text-align: right;
+      min-width: 84px;
+    }
+
+    .tome-pct-big {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .top5-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 10px;
+    }
+
+    .top5-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .rank-medal {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rank-medal.gold { background: #fdf0cc; color: #8c6414; border: 1px solid #e6c675; }
+    .rank-medal.silver { background: #edf1f5; color: #4f5d6b; border: 1px solid #c7d1db; }
+    .rank-medal.bronze { background: #f9e5d6; color: #8a4f26; border: 1px solid #dfb394; }
+
+    .common-book-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .common-book-card:last-child { margin-bottom: 0; }
+
+    .common-pages-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .common-page-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
     }
 
     /* MODALES */
@@ -1330,11 +1520,11 @@
     }
 
     .wip-list-card {
-      background: var(--bg);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 14px;
-      margin-top: 10px;
+      padding: 11px 14px;
+      margin-top: 8px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -1346,7 +1536,7 @@
       padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--bg);
       color: var(--text);
       font-size: 0.78rem;
       font-weight: 700;
@@ -1372,12 +1562,13 @@
     }
 
     .placeholder-section {
-      padding: 36px 20px;
+      padding: 28px 20px;
       text-align: center;
-      background: var(--bg);
+      background: var(--surface);
       border: 1px dashed var(--border);
       border-radius: 12px;
       color: var(--muted);
+      font-size: 0.88rem;
     }
   </style>
 </head>
@@ -3369,7 +3560,6 @@
           </div>
         `;
       } else {
-        // status === "done"
         modalRoot.innerHTML = `
           <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
             <div class="modal-box">
@@ -3556,7 +3746,7 @@
                   Enregistrer le code couleur
                 </button>
               ` : ""}
-              <button class="tier-choice-btn" style="margin:0; width:auto;" onclick="${returnContext === "stats" ? `render()` : `openBookTracker('${book.id}')`}">
+              <button class="tier-choice-btn" style="margin:0; width:auto;" onclick="${returnContext === "stats" ? `closeModal(); render()` : `openBookTracker('${book.id}')`}">
                 ← Retour
               </button>
             </div>
@@ -3745,16 +3935,314 @@
       `;
     }
 
+    // CALCULS STATISTIQUES PERSONNELLES & COMMUNS ENTRE SOEURS
     function getPersonStats(owner) {
       const books = appState.livres.filter(b => b.owner === owner).map(normalizeUserBook);
+      const totalBooks = books.length;
+      const totalPages = books.reduce((acc, b) => acc + Math.max(1, Number(b.nbPages) || 50), 0);
       const doneCount = books.reduce((acc, b) => acc + b.completedPages.length, 0);
+      const remainingCount = Math.max(0, totalPages - doneCount);
+      const globalPct = totalPages > 0 ? Math.round((doneCount / totalPages) * 100) : 0;
+
       const wipItems = [];
-      books.forEach(b => {
-        (b.wipPages || []).forEach(pageNum => {
+      const tomeDetails = books.map(b => {
+        const pages = Math.max(1, Number(b.nbPages) || 50);
+        const donePages = Array.from(new Set(b.completedPages || [])).filter(p => p >= 1 && p <= pages);
+        const wipPages = Array.from(new Set(b.wipPages || [])).filter(p => p >= 1 && p <= pages && !donePages.includes(p));
+        wipPages.forEach(pageNum => {
           wipItems.push({ book: b, pageNum });
         });
+        const pct = Math.round((donePages.length / pages) * 100);
+        const wipPct = Math.round((wipPages.length / pages) * 100);
+        return {
+          book: b,
+          total: pages,
+          done: donePages.length,
+          wip: wipPages.length,
+          donePages,
+          pct,
+          wipPct
+        };
       });
-      return { books, doneCount, wipCount: wipItems.length, wipItems };
+
+      const top5Books = [...tomeDetails]
+        .sort((a, b) => {
+          if (b.pct !== a.pct) return b.pct - a.pct;
+          return b.done - a.done;
+        })
+        .slice(0, 5);
+
+      return {
+        books,
+        totalBooks,
+        totalPages,
+        doneCount,
+        wipCount: wipItems.length,
+        remainingCount,
+        globalPct,
+        tomeDetails,
+        top5Books,
+        wipItems
+      };
+    }
+
+    function getSharedStatsForPerson(owner) {
+      const sister = owner === "Mathilde" ? "Julie" : "Mathilde";
+      const myBooks = appState.livres.filter(b => b.owner === owner).map(normalizeUserBook);
+      const sisterBooks = appState.livres.filter(b => b.owner === sister).map(normalizeUserBook);
+
+      const commonBooks = [];
+      const sharedCompletedPagesByBook = [];
+
+      myBooks.forEach(mb => {
+        const match = sisterBooks.find(sb =>
+          (mb.catalogId && sb.catalogId && mb.catalogId === sb.catalogId) ||
+          (String(mb.titre || "").trim().toLowerCase() === String(sb.titre || "").trim().toLowerCase())
+        );
+        if (!match) return;
+
+        const mTotal = Math.max(1, Number(mb.nbPages) || 50);
+        const sTotal = Math.max(1, Number(match.nbPages) || 50);
+        const mDoneSet = new Set(mb.completedPages || []);
+        const sDoneSet = new Set(match.completedPages || []);
+
+        commonBooks.push({
+          title: mb.titre,
+          cover: sanitizeDriveUrl(mb.cover || match.cover),
+          myDone: mDoneSet.size,
+          myTotal: mTotal,
+          myPct: Math.round((mDoneSet.size / mTotal) * 100),
+          sisterName: sister,
+          sisterDone: sDoneSet.size,
+          sisterTotal: sTotal,
+          sisterPct: Math.round((sDoneSet.size / sTotal) * 100)
+        });
+
+        const bothPages = Array.from(mDoneSet)
+          .filter(p => sDoneSet.has(p))
+          .sort((a, b) => a - b);
+
+        if (bothPages.length > 0) {
+          sharedCompletedPagesByBook.push({
+            title: mb.titre,
+            cover: sanitizeDriveUrl(mb.cover || match.cover),
+            pages: bothPages
+          });
+        }
+      });
+
+      const totalSharedCompletedPages = sharedCompletedPagesByBook.reduce((acc, item) => acc + item.pages.length, 0);
+
+      return {
+        sister,
+        commonBooks,
+        sharedCompletedPagesByBook,
+        totalSharedCompletedPages
+      };
+    }
+
+    function renderPersonalStatsView(owner) {
+      const stats = getPersonStats(owner);
+      const shared = getSharedStatsForPerson(owner);
+
+      // Bandeau 1 : Vue d'ensemble & reste à faire
+      const banner1Html = `
+        <div class="stat-banner">
+          <div class="stat-banner-header">
+            <span class="stat-banner-title">📚 Vue d'ensemble & reste à faire</span>
+            <span class="stat-banner-badge">${stats.globalPct}% réalisé au total</span>
+          </div>
+          <div class="kpi-strip">
+            <div class="kpi-tile">
+              <div class="kpi-lbl">Livres possédés</div>
+              <div class="kpi-val" style="color:var(--primary);">${stats.totalBooks}</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-lbl">Coloriages au total</div>
+              <div class="kpi-val" style="color:var(--text);">${stats.totalPages}</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-lbl">Coloriages réalisés</div>
+              <div class="kpi-val" style="color:var(--accent);">${stats.doneCount}</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-lbl">En cours</div>
+              <div class="kpi-val" style="color:var(--warn);">${stats.wipCount}</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-lbl">Restants à faire</div>
+              <div class="kpi-val" style="color:var(--primary);">${stats.remainingCount}</div>
+            </div>
+          </div>
+          <div class="progress-bar-bg" style="height:11px; margin-bottom:4px;">
+            <div class="progress-bar-fill" style="width:${stats.totalPages ? Math.round((stats.doneCount / stats.totalPages) * 100) : 0}%"></div>
+            <div class="progress-bar-wip" style="width:${stats.totalPages ? Math.round((stats.wipCount / stats.totalPages) * 100) : 0}%"></div>
+          </div>
+          <div style="font-size:0.76rem; color:var(--muted); display:flex; justify-content:space-between;">
+            <span>Calcul : ${stats.totalPages} colos − ${stats.doneCount} réalisés = ${stats.remainingCount} restants</span>
+            <span>${stats.doneCount}/${stats.totalPages}</span>
+          </div>
+        </div>
+      `;
+
+      // Bandeau 2 : Progression par tome
+      const banner2Html = `
+        <div class="stat-banner">
+          <div class="stat-banner-header">
+            <span class="stat-banner-title">📖 Progression par tome</span>
+            <span class="stat-banner-badge">${stats.tomeDetails.length} tome${stats.tomeDetails.length > 1 ? "s" : ""}</span>
+          </div>
+          ${stats.tomeDetails.length ? `
+            <div class="tome-progress-list">
+              ${stats.tomeDetails.map(t => {
+                const cUrl = sanitizeDriveUrl(t.book.cover);
+                return `
+                  <div class="tome-progress-row">
+                    <div class="tome-mini-cover">
+                      ${cUrl ? `<img src="${cUrl}" alt="${escapeAttr(t.book.titre)}" loading="lazy" />` : `📘`}
+                    </div>
+                    <div style="min-width:0;">
+                      <div style="font-weight:700; font-size:0.9rem; color:var(--text);">${escapeHtml(t.book.titre)}</div>
+                      <div class="progress-bar-bg" style="margin-top:6px; margin-bottom:4px;">
+                        <div class="progress-bar-fill" style="width:${t.pct}%"></div>
+                        <div class="progress-bar-wip" style="width:${t.wipPct}%"></div>
+                      </div>
+                      <div style="font-size:0.75rem; color:var(--muted);">
+                        ${t.done}/${t.total} réalisés${t.wip > 0 ? ` • ${t.wip} en cours` : ""}
+                      </div>
+                    </div>
+                    <div class="tome-pct-col">
+                      <div class="tome-pct-big">${t.pct}%</div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : `<div class="placeholder-section">Aucun livre enregistré pour ${owner}.</div>`}
+        </div>
+      `;
+
+      // Bandeau 3 : Top 5 des livres les plus avancés
+      const banner3Html = `
+        <div class="stat-banner">
+          <div class="stat-banner-header">
+            <span class="stat-banner-title">🏆 Top 5 des livres les plus avancés</span>
+            <span class="stat-banner-badge">Podium</span>
+          </div>
+          ${stats.top5Books.length ? `
+            <div class="top5-grid">
+              ${stats.top5Books.map((item, idx) => {
+                const medalClass = idx === 0 ? "gold" : idx === 1 ? "silver" : idx === 2 ? "bronze" : "";
+                return `
+                  <div class="top5-card">
+                    <div class="rank-medal ${medalClass}">#${idx + 1}</div>
+                    <div style="flex:1; min-width:0;">
+                      <div style="font-weight:700; font-size:0.86rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        ${escapeHtml(item.book.titre)}
+                      </div>
+                      <div style="font-size:0.76rem; color:var(--accent); font-weight:700; margin-top:2px;">
+                        ${item.pct}% • ${item.done}/${item.total} colos
+                      </div>
+                      <div class="progress-bar-bg" style="height:6px; margin-top:5px; margin-bottom:0;">
+                        <div class="progress-bar-fill" style="width:${item.pct}%"></div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : `<div class="placeholder-section">Ajoute des livres et coche des coloriages pour voir le Top 5.</div>`}
+        </div>
+      `;
+
+      // Bandeau 4 : Livres en commun avec la soeur
+      const banner4Html = `
+        <div class="stat-banner">
+          <div class="stat-banner-header">
+            <span class="stat-banner-title">🤝 Livres en commun avec ${shared.sister}</span>
+            <span class="stat-banner-badge">${shared.commonBooks.length} livre${shared.commonBooks.length > 1 ? "s" : ""}</span>
+          </div>
+          ${shared.commonBooks.length ? `
+            ${shared.commonBooks.map(cb => `
+              <div class="common-book-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                  <strong style="font-size:0.9rem; color:var(--text);">${escapeHtml(cb.title)}</strong>
+                  <span style="font-size:0.78rem; color:var(--muted);">
+                    ${owner} : <strong>${cb.myPct}%</strong> (${cb.myDone}/${cb.myTotal}) • ${cb.sisterName} : <strong>${cb.sisterPct}%</strong> (${cb.sisterDone}/${cb.sisterTotal})
+                  </span>
+                </div>
+                <div class="progress-bar-bg" style="height:7px; margin-top:8px; margin-bottom:0;">
+                  <div class="progress-bar-fill" style="width:${cb.myPct}%"></div>
+                </div>
+              </div>
+            `).join("")}
+          ` : `<div class="placeholder-section">Aucun livre en commun avec ${shared.sister} pour le moment.</div>`}
+        </div>
+      `;
+
+      // Bandeau 5 : Coloriages réalisés en commun avec la soeur
+      const banner5Html = `
+        <div class="stat-banner">
+          <div class="stat-banner-header">
+            <span class="stat-banner-title">✨ Coloriages réalisés en commun avec ${shared.sister}</span>
+            <span class="stat-banner-badge">${shared.totalSharedCompletedPages} coloriage${shared.totalSharedCompletedPages > 1 ? "s" : ""} en commun</span>
+          </div>
+          ${shared.sharedCompletedPagesByBook.length ? `
+            ${shared.sharedCompletedPagesByBook.map(item => `
+              <div class="common-book-card">
+                <div style="font-weight:700; font-size:0.88rem; color:var(--text);">
+                  ${escapeHtml(item.title)} <span style="font-weight:600; color:var(--accent);">(${item.pages.length} en commun)</span>
+                </div>
+                <div class="common-pages-pills">
+                  ${item.pages.map(p => `<span class="common-page-pill">N°${p}</span>`).join("")}
+                </div>
+              </div>
+            `).join("")}
+          ` : `<div class="placeholder-section">Aucun coloriage fini en commun avec ${shared.sister} pour l'instant.</div>`}
+        </div>
+      `;
+
+      // Bloc complémentaire : Coloriages en cours & code couleur
+      const wipListHtml = stats.wipItems.length
+        ? stats.wipItems.map(({ book, pageNum }) => {
+            const code = getPageColorCode(book, pageNum);
+            const codeCount = code && Array.isArray(code.entries) ? code.entries.length : 0;
+            return `
+              <div class="wip-list-card">
+                <div>
+                  <strong>${escapeHtml(book.titre)}</strong> — Coloriage <strong>n°${pageNum}</strong>
+                  <div style="font-size:0.78rem; color:var(--muted);">
+                    ${codeCount > 0 ? `Code couleur : ${codeCount} couleur${codeCount > 1 ? "s" : ""}` : "Aucun code couleur renseigné"}
+                  </div>
+                </div>
+                <button type="button" class="btn-small-action" onclick="openColorCodeEditorModal('${book.id}', ${pageNum}, 'stats')">
+                  🎨 ${codeCount > 0 ? "Voir / Modifier code couleur" : "Ajouter code couleur"}
+                </button>
+              </div>
+            `;
+          }).join("")
+        : `<div class="placeholder-section" style="padding:18px;">Aucun coloriage en cours pour ${owner} actuellement.</div>`;
+
+      const wipBannerHtml = `
+        <div class="stat-banner">
+          <div class="stat-banner-header">
+            <span class="stat-banner-title">✎ Coloriages en cours & codes couleurs</span>
+            <span class="stat-banner-badge" style="background:var(--warn-soft); color:var(--warn);">${stats.wipCount} en cours</span>
+          </div>
+          ${wipListHtml}
+        </div>
+      `;
+
+      return `
+        <div class="stats-banners-stack">
+          ${banner1Html}
+          ${banner2Html}
+          ${banner3Html}
+          ${banner4Html}
+          ${banner5Html}
+          ${wipBannerHtml}
+        </div>
+      `;
     }
 
     // RENDU PRINCIPAL
@@ -4200,21 +4688,21 @@
             <div class="books-grid">
               <div class="book-info-box" style="text-align:center; padding:20px;">
                 <div class="book-meta">Livres de Mathilde</div>
-                <strong style="font-size:1.8rem; color:var(--primary);">${statsM.books.length}</strong>
+                <strong style="font-size:1.8rem; color:var(--primary);">${statsM.totalBooks}</strong>
                 <div class="progress-text" style="margin-top:6px;">${statsM.doneCount} coloriages finis</div>
-                <div class="progress-wip-text" style="margin-top:2px;">${statsM.wipCount} en cours</div>
+                <div class="progress-wip-text" style="margin-top:2px;">${statsM.wipCount} en cours • ${statsM.remainingCount} restants</div>
               </div>
               <div class="book-info-box" style="text-align:center; padding:20px;">
                 <div class="book-meta">Livres de Julie</div>
-                <strong style="font-size:1.8rem; color:var(--accent);">${statsJ.books.length}</strong>
+                <strong style="font-size:1.8rem; color:var(--accent);">${statsJ.totalBooks}</strong>
                 <div class="progress-text" style="margin-top:6px; color:var(--accent);">${statsJ.doneCount} coloriages finis</div>
-                <div class="progress-wip-text" style="margin-top:2px;">${statsJ.wipCount} en cours</div>
+                <div class="progress-wip-text" style="margin-top:2px;">${statsJ.wipCount} en cours • ${statsJ.remainingCount} restants</div>
               </div>
               <div class="book-info-box" style="text-align:center; padding:20px;">
                 <div class="book-meta">Catalogue commun</div>
                 <strong style="font-size:1.8rem; color:var(--text);">${appState.catalog.length} livres</strong>
                 <div class="progress-text" style="margin-top:6px;">${statsM.doneCount + statsJ.doneCount} coloriages finis</div>
-                <div class="progress-wip-text" style="margin-top:2px;">${statsM.wipCount + statsJ.wipCount} en cours</div>
+                <div class="progress-wip-text" style="margin-top:2px;">${statsM.wipCount + statsJ.wipCount} en cours au total</div>
               </div>
             </div>
           </div>
@@ -4285,51 +4773,7 @@
 
         contentHtml = `${gridHtml}${addBtnHtml}`;
       } else if (activeLibCategory === "stats") {
-        const pStats = getPersonStats(owner);
-
-        const wipListHtml = pStats.wipItems.length
-          ? pStats.wipItems.map(({ book, pageNum }) => {
-              const code = getPageColorCode(book, pageNum);
-              const codeCount = code && Array.isArray(code.entries) ? code.entries.length : 0;
-              return `
-                <div class="wip-list-card">
-                  <div>
-                    <strong>${escapeHtml(book.titre)}</strong> — Coloriage <strong>n°${pageNum}</strong>
-                    <div style="font-size:0.78rem; color:var(--muted);">
-                      ${codeCount > 0 ? `Code couleur : ${codeCount} couleur${codeCount > 1 ? "s" : ""}` : "Aucun code couleur renseigné"}
-                    </div>
-                  </div>
-                  <button type="button" class="btn-small-action" onclick="openColorCodeEditorModal('${book.id}', ${pageNum}, 'stats')">
-                    🎨 ${codeCount > 0 ? "Voir / Modifier code couleur" : "Ajouter code couleur"}
-                  </button>
-                </div>
-              `;
-            }).join("")
-          : `<div class="placeholder-section" style="margin-top:10px; padding:20px;">
-               Aucun coloriage en cours pour ${owner} actuellement.
-             </div>`;
-
-        contentHtml = `
-          <div class="books-grid">
-            <div class="book-info-box" style="text-align:center; padding:18px;">
-              <div class="book-meta">Livres possédés</div>
-              <strong style="font-size:1.7rem; color:var(--primary);">${pStats.books.length}</strong>
-            </div>
-            <div class="book-info-box" style="text-align:center; padding:18px;">
-              <div class="book-meta">Coloriages finis</div>
-              <strong style="font-size:1.7rem; color:var(--accent);">${pStats.doneCount}</strong>
-            </div>
-            <div class="book-info-box" style="text-align:center; padding:18px;">
-              <div class="book-meta">Coloriages en cours</div>
-              <strong style="font-size:1.7rem; color:var(--warn);">${pStats.wipCount}</strong>
-            </div>
-          </div>
-
-          <h3 style="font-size:1rem; color:var(--primary); margin-top:10px;">
-            Détail des coloriages en cours de ${owner} (${pStats.wipCount})
-          </h3>
-          ${wipListHtml}
-        `;
+        contentHtml = renderPersonalStatsView(owner);
       } else {
         contentHtml = `
           <div class="placeholder-section">
