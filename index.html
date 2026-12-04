@@ -1000,12 +1000,18 @@
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 6px;
+      display: flex;
     }
 
     .progress-bar-fill {
       height: 100%;
       background: var(--accent);
-      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-bar-wip {
+      height: 100%;
+      background: var(--warn);
       transition: width 0.25s ease;
     }
 
@@ -1013,7 +1019,13 @@
       font-size: 0.78rem;
       font-weight: 600;
       color: var(--accent);
-      line-height: 26px;
+      line-height: 1.35;
+    }
+
+    .progress-wip-text {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--warn);
     }
 
     .btn-open-tracker {
@@ -1086,7 +1098,7 @@
       border-radius: var(--radius);
       padding: 24px;
       width: 100%;
-      max-width: 580px;
+      max-width: 620px;
       max-height: 90vh;
       overflow-y: auto;
       box-shadow: 0 12px 32px rgba(56, 45, 41, 0.18);
@@ -1196,7 +1208,43 @@
       background: var(--primary-soft);
     }
 
-    /* RONDS COLORIAGES */
+    .tier-choice-btn.done-btn {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tier-choice-btn.wip-btn {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .tier-choice-btn.danger-btn {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* RONDS COLORIAGES (3 ÉTATS : NON FAIT, EN COURS, FINI) */
+    .tracker-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
     .circles-grid {
       display: grid;
       grid-template-columns: repeat(10, 1fr);
@@ -1214,7 +1262,7 @@
       border: 1.5px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 600;
       display: flex;
       align-items: center;
@@ -1222,6 +1270,13 @@
       cursor: pointer;
       user-select: none;
       transition: 0.15s;
+    }
+
+    .colo-circle.wip {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: #fff;
+      transform: scale(1.03);
     }
 
     .colo-circle.done {
@@ -1232,6 +1287,77 @@
     }
 
     .colo-circle.readonly { cursor: default; }
+
+    /* CODE COULEUR TABLEAU */
+    .color-code-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .color-code-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+
+    .color-code-table th,
+    .color-code-table td {
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: left;
+      background: var(--surface);
+    }
+
+    .color-code-table th {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .color-code-table input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
+    .wip-list-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-small-action {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-small-action:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
 
     footer {
       margin-top: 26px;
@@ -1836,9 +1962,9 @@
     // Recherche, filtres et tri du Catalogue
     let catalogTitleQuery = "";
     let catalogAuthorFilter = "all";
-    let catalogReleaseFilter = "all"; // all | released | upcoming
-    let catalogPagesFilter = "all";   // all | short | medium | long
-    let catalogSortBy = "added_desc"; // added_desc | added_asc | release_asc | release_desc | pages_asc | pages_desc
+    let catalogReleaseFilter = "all";
+    let catalogPagesFilter = "all";
+    let catalogSortBy = "added_desc";
 
     let pickerCatFilter = "all";
     let pickerSubFilter = "all";
@@ -1867,6 +1993,19 @@
       return trimmed;
     }
 
+    function normalizeUserBook(b) {
+      const completedPages = Array.isArray(b.completedPages) ? b.completedPages : [];
+      const wipPages = Array.isArray(b.wipPages) ? b.wipPages : [];
+      const colorCodes = (b.colorCodes && typeof b.colorCodes === "object") ? b.colorCodes : {};
+      return {
+        ...b,
+        cover: sanitizeDriveUrl(b.cover),
+        completedPages,
+        wipPages,
+        colorCodes
+      };
+    }
+
     function sanitizeStateImages(stateObj) {
       if (!stateObj || typeof stateObj !== "object") return;
       if (Array.isArray(stateObj.catalog)) {
@@ -1877,10 +2016,7 @@
         }));
       }
       if (Array.isArray(stateObj.livres)) {
-        stateObj.livres = stateObj.livres.map(b => ({
-          ...b,
-          cover: sanitizeDriveUrl(b.cover)
-        }));
+        stateObj.livres = stateObj.livres.map(normalizeUserBook);
       }
       if (Array.isArray(stateObj.customTierLists)) {
         stateObj.customTierLists = stateObj.customTierLists.map(tl => ({
@@ -2352,7 +2488,7 @@
       const localData = readLocalBackup();
       if (localData) {
         if (Array.isArray(localData.catalog)) appState.catalog = localData.catalog;
-        if (Array.isArray(localData.livres)) appState.livres = localData.livres;
+        if (Array.isArray(localData.livres)) appState.livres = localData.livres.map(normalizeUserBook);
         if (Array.isArray(localData.logs)) {
           appState.logs = localData.logs.filter(l => l.type === "coloriage" || l.type === "acquisition");
         }
@@ -2381,7 +2517,7 @@
             await saveState(false);
           } else {
             if (Array.isArray(remoteData.catalog)) appState.catalog = remoteData.catalog;
-            if (Array.isArray(remoteData.livres)) appState.livres = remoteData.livres;
+            if (Array.isArray(remoteData.livres)) appState.livres = remoteData.livres.map(normalizeUserBook);
             if (Array.isArray(remoteData.logs)) {
               appState.logs = remoteData.logs.filter(l => l.type === "coloriage" || l.type === "acquisition");
             }
@@ -2580,6 +2716,12 @@
       await applyUploadedCover(file);
     }
 
+    function clampBookPages(val, fallback = 50) {
+      let n = parseInt(val, 10);
+      if (isNaN(n)) n = fallback;
+      return Math.min(300, Math.max(1, n));
+    }
+
     // MODALE : AJOUTER UN LIVRE DANS "CATALOGUE"
     function openAddCatalogModal() {
       draftCoverUrl = "";
@@ -2608,8 +2750,8 @@
             </div>
 
             <div class="form-group">
-              <label for="new-book-pages">Nombre de coloriages (entre 36 et 100)</label>
-              <input type="number" id="new-book-pages" min="36" max="100" value="50" />
+              <label for="new-book-pages">Nombre de coloriages (entre 1 et 300)</label>
+              <input type="number" id="new-book-pages" min="1" max="300" value="50" />
             </div>
 
             <div class="form-group">
@@ -2646,9 +2788,7 @@
 
       const titre = document.getElementById("new-book-title").value.trim();
       const illustrateur = document.getElementById("new-book-illustrator").value.trim() || "Inconnu";
-      let nbPages = parseInt(document.getElementById("new-book-pages").value, 10);
-      if (isNaN(nbPages)) nbPages = 50;
-      nbPages = Math.min(100, Math.max(36, nbPages));
+      const nbPages = clampBookPages(document.getElementById("new-book-pages").value, 50);
 
       let dateParution = document.getElementById("new-book-release").value;
       if (!dateParution) dateParution = getTodayIsoLocal();
@@ -2688,6 +2828,7 @@
         ? book.dateParution
         : "2028-03-31";
       const normalizedBookSub = normalizeSubcategory(book.subcategory);
+      const currentPages = Number(book.nbPages) || 50;
 
       const modalRoot = document.getElementById("modal-root");
       modalRoot.innerHTML = `
@@ -2723,8 +2864,8 @@
             </div>
 
             <div class="form-group">
-              <label for="edit-book-pages">Nombre de coloriages (entre 36 et 100)</label>
-              <input type="number" id="edit-book-pages" min="36" max="100" value="${Number(book.nbPages) || 50}" />
+              <label for="edit-book-pages">Nombre de coloriages (entre 1 et 300)</label>
+              <input type="number" id="edit-book-pages" min="1" max="300" value="${currentPages}" />
             </div>
 
             <div class="form-group">
@@ -2784,14 +2925,12 @@
       const idx = appState.catalog.findIndex(b => b.id === catalogId);
       if (idx === -1) return;
 
+      const existingBook = appState.catalog[idx];
       const titre = document.getElementById("edit-book-title").value.trim();
       const illustrateur = document.getElementById("edit-book-illustrator").value.trim() || "Inconnu";
       const category = document.getElementById("edit-book-cat").value;
       const subcategory = normalizeSubcategory(document.getElementById("edit-book-sub").value);
-
-      let nbPages = parseInt(document.getElementById("edit-book-pages").value, 10);
-      if (isNaN(nbPages)) nbPages = 50;
-      nbPages = Math.min(100, Math.max(36, nbPages));
+      const nbPages = clampBookPages(document.getElementById("edit-book-pages").value, existingBook.nbPages || 50);
 
       let dateParution = document.getElementById("edit-book-release").value;
       if (!dateParution) dateParution = getTodayIsoLocal();
@@ -2805,7 +2944,7 @@
       const cleanCover = sanitizeDriveUrl(draftCoverUrl);
 
       appState.catalog[idx] = {
-        ...appState.catalog[idx],
+        ...existingBook,
         category,
         subcategory,
         titre,
@@ -2818,6 +2957,7 @@
       appState.livres = appState.livres.map(userBook => {
         if (userBook.catalogId !== catalogId) return userBook;
         const validPages = (userBook.completedPages || []).filter(p => p >= 1 && p <= nbPages);
+        const validWip = (userBook.wipPages || []).filter(p => p >= 1 && p <= nbPages);
         return {
           ...userBook,
           titre,
@@ -2825,7 +2965,8 @@
           dateParution,
           nbPages,
           cover: cleanCover,
-          completedPages: validPages
+          completedPages: validPages,
+          wipPages: validWip
         };
       });
 
@@ -3013,7 +3154,7 @@
       const dateInput = document.getElementById("acq-date");
       const dateAjout = (dateInput && dateInput.value) ? dateInput.value : "2026-11-28";
 
-      const userBook = {
+      const userBook = normalizeUserBook({
         id: "userbook_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         owner: currentUser,
         catalogId: found.id,
@@ -3023,8 +3164,10 @@
         nbPages: found.nbPages,
         cover: sanitizeDriveUrl(found.cover),
         dateAjout,
-        completedPages: []
-      };
+        completedPages: [],
+        wipPages: [],
+        colorCodes: {}
+      });
 
       appState.livres.push(userBook);
       addRecentActivity(currentUser, "acquisition", found.titre);
@@ -3050,22 +3193,46 @@
       await saveState(false);
     }
 
-    // TRACKER DES RONDS DE COLORIAGES (1 À N)
+    // TRACKER DES PASTILLES (3 ÉTATS : NON FAIT / EN COURS / FINI) + CODE COULEUR
+    function getPageStatus(book, pageNum) {
+      const doneSet = new Set(Array.isArray(book.completedPages) ? book.completedPages : []);
+      if (doneSet.has(pageNum)) return "done";
+      const wipSet = new Set(Array.isArray(book.wipPages) ? book.wipPages : []);
+      if (wipSet.has(pageNum)) return "wip";
+      return "none";
+    }
+
+    function getPageColorCode(book, pageNum) {
+      if (!book.colorCodes || typeof book.colorCodes !== "object") return null;
+      const entry = book.colorCodes[String(pageNum)] || book.colorCodes[pageNum];
+      if (!entry || !Array.isArray(entry.entries)) return null;
+      return entry;
+    }
+
     function openBookTracker(bookId) {
       const book = appState.livres.find(b => b.id === bookId);
       if (!book) return;
+      normalizeUserBook(book);
 
       const canEdit = (currentUser === book.owner);
-      const total = Math.min(100, Math.max(36, Number(book.nbPages) || 50));
-      const doneSet = new Set(book.completedPages || []);
-      const pct = Math.round((doneSet.size / total) * 100);
+      const total = Math.max(1, Number(book.nbPages) || 50);
+      const doneCount = book.completedPages.length;
+      const wipCount = book.wipPages.length;
+      const pct = Math.round((doneCount / total) * 100);
 
       let circlesHtml = "";
       for (let i = 1; i <= total; i++) {
-        const isDone = doneSet.has(i);
+        const status = getPageStatus(book, i);
+        const hasCode = Boolean(getPageColorCode(book, i));
+        const titleTxt = status === "done"
+          ? `Coloriage n°${i} — Fini`
+          : status === "wip"
+            ? `Coloriage n°${i} — En cours${hasCode ? " (code couleur enregistré)" : ""}`
+            : `Coloriage n°${i} — Non commencé`;
         circlesHtml += `
-          <div class="colo-circle ${isDone ? 'done' : ''} ${!canEdit ? 'readonly' : ''}"
-               onclick="${canEdit ? `togglePage('${book.id}', ${i})` : ''}">
+          <div class="colo-circle ${status === "done" ? "done" : status === "wip" ? "wip" : ""} ${!canEdit ? "readonly" : ""}"
+               title="${escapeAttr(titleTxt)}"
+               onclick="${canEdit ? `onClickPageCircle('${book.id}', ${i})` : `openReadOnlyPageInfo('${book.id}', ${i})`}">
             ${i}
           </div>
         `;
@@ -3076,12 +3243,19 @@
         <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
           <div class="modal-box">
             <div class="modal-header">
-              <h3>${escapeHtml(book.titre)} — ${doneSet.size}/${total} (${pct}%)</h3>
+              <h3>${escapeHtml(book.titre)} — ${doneCount}/${total} (${pct}%) • ${wipCount} en cours</h3>
               <button class="close-modal" onclick="closeModal()">&times;</button>
             </div>
             <p style="font-size:0.84rem; color:var(--muted);">
-              ${canEdit ? "Clique sur les numéros des coloriages finis :" : "Consultation seule (bibliothèque de " + book.owner + ")."}
+              ${canEdit
+                ? "Clique sur une pastille pour choisir « Coloriage fini » ou « Coloriage en cours », ou gérer un en-cours / code couleur :"
+                : "Consultation seule (bibliothèque de " + book.owner + ")."}
             </p>
+            <div class="tracker-legend">
+              <span><i class="legend-dot" style="background:var(--bg); border:1px solid var(--border);"></i>Non commencé</span>
+              <span><i class="legend-dot" style="background:var(--warn);"></i>En cours (${wipCount})</span>
+              <span><i class="legend-dot" style="background:var(--accent);"></i>Fini (${doneCount})</span>
+            </div>
             <div class="circles-grid">
               ${circlesHtml}
             </div>
@@ -3093,23 +3267,386 @@
       `;
     }
 
-    async function togglePage(bookId, pageNum) {
+    function openReadOnlyPageInfo(bookId, pageNum) {
+      const book = appState.livres.find(b => b.id === bookId);
+      if (!book) return;
+      const status = getPageStatus(book, pageNum);
+      const code = getPageColorCode(book, pageNum);
+      const statusLabel = status === "done" ? "Coloriage fini" : status === "wip" ? "Coloriage en cours" : "Non commencé";
+
+      const modalRoot = document.getElementById("modal-root");
+      modalRoot.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3>Coloriage n°${pageNum} — ${escapeHtml(book.titre)}</h3>
+              <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <p style="font-size:0.88rem; margin-bottom:10px;">Statut : <strong>${statusLabel}</strong></p>
+            ${code && code.entries && code.entries.length ? `
+              <table class="color-code-table">
+                <thead>
+                  <tr>
+                    <th>N° / Chiffre / Symbole</th>
+                    <th>Feutre choisi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${code.entries.map(row => `
+                    <tr>
+                      <td><strong>${escapeHtml(row.symbol || "")}</strong></td>
+                      <td>${escapeHtml(row.marker || "—")}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            ` : `<p style="font-size:0.84rem; color:var(--muted);">Aucun code couleur enregistré pour ce coloriage.</p>`}
+            <button class="fab-add-book" style="width:100%; justify-content:center; margin-top:14px;" onclick="openBookTracker('${book.id}')">
+              Retour aux pastilles
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function onClickPageCircle(bookId, pageNum) {
       const book = appState.livres.find(b => b.id === bookId);
       if (!book || currentUser !== book.owner) return;
+      normalizeUserBook(book);
 
-      if (!Array.isArray(book.completedPages)) book.completedPages = [];
-      const idx = book.completedPages.indexOf(pageNum);
+      const status = getPageStatus(book, pageNum);
+      const code = getPageColorCode(book, pageNum);
+      const hasCode = Boolean(code && Array.isArray(code.entries) && code.entries.length > 0);
+      const modalRoot = document.getElementById("modal-root");
 
-      if (idx === -1) {
+      if (status === "none") {
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+            <div class="modal-box">
+              <div class="modal-header">
+                <h3>Coloriage n°${pageNum} — ${escapeHtml(book.titre)}</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+              </div>
+              <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
+                Quel statut souhaites-tu donner au coloriage <strong>n°${pageNum}</strong> ?
+              </p>
+              <button class="tier-choice-btn done-btn" onclick="markPageDone('${book.id}', ${pageNum})">
+                ✓ Coloriage fini
+              </button>
+              <button class="tier-choice-btn wip-btn" onclick="openWipSetupModal('${book.id}', ${pageNum}, false)">
+                ✎ Coloriage en cours
+              </button>
+              <button class="tier-choice-btn" style="color:var(--muted);" onclick="openBookTracker('${book.id}')">
+                ← Retour au livre
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (status === "wip") {
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+            <div class="modal-box">
+              <div class="modal-header">
+                <h3>Coloriage n°${pageNum} (En cours) — ${escapeHtml(book.titre)}</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+              </div>
+              <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
+                Ce coloriage est actuellement <strong>en cours</strong>${hasCode ? ` (${code.entries.length} couleur${code.entries.length > 1 ? "s" : ""} dans le code couleur)` : ""}.
+              </p>
+              <button class="tier-choice-btn done-btn" onclick="markPageDone('${book.id}', ${pageNum})">
+                ✓ Passer en « Coloriage fini »
+              </button>
+              <button class="tier-choice-btn wip-btn" onclick="openColorCodeEditorModal('${book.id}', ${pageNum}, 'tracker')">
+                🎨 ${hasCode ? "Voir / Modifier le code couleur" : "Ajouter un code couleur"}
+              </button>
+              <button class="tier-choice-btn danger-btn" onclick="abandonWipPage('${book.id}', ${pageNum})">
+                ✕ Supprimer l'en cours (remettre non colorié)
+              </button>
+              <button class="tier-choice-btn" style="color:var(--muted);" onclick="openBookTracker('${book.id}')">
+                ← Retour au livre
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        // status === "done"
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+            <div class="modal-box">
+              <div class="modal-header">
+                <h3>Coloriage n°${pageNum} (Fini) — ${escapeHtml(book.titre)}</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+              </div>
+              <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
+                Ce coloriage est marqué comme <strong>fini</strong>. Que souhaites-tu faire ?
+              </p>
+              <button class="tier-choice-btn wip-btn" onclick="openWipSetupModal('${book.id}', ${pageNum}, true)">
+                ✎ Repasser en « Coloriage en cours »
+              </button>
+              <button class="tier-choice-btn" onclick="openColorCodeEditorModal('${book.id}', ${pageNum}, 'tracker')">
+                🎨 ${hasCode ? "Voir / Modifier le code couleur" : "Ajouter / Consulter un code couleur"}
+              </button>
+              <button class="tier-choice-btn danger-btn" onclick="unmarkPageDone('${book.id}', ${pageNum})">
+                ✕ Décocher (remettre non colorié)
+              </button>
+              <button class="tier-choice-btn" style="color:var(--muted);" onclick="openBookTracker('${book.id}')">
+                ← Retour au livre
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    async function markPageDone(bookId, pageNum) {
+      const book = appState.livres.find(b => b.id === bookId);
+      if (!book || currentUser !== book.owner) return;
+      normalizeUserBook(book);
+
+      book.wipPages = book.wipPages.filter(p => p !== pageNum);
+      if (!book.completedPages.includes(pageNum)) {
         book.completedPages.push(pageNum);
         addRecentActivity(currentUser, "coloriage", book.titre, pageNum);
-      } else {
-        book.completedPages.splice(idx, 1);
       }
 
       openBookTracker(bookId);
       render();
       await saveState(false);
+    }
+
+    async function unmarkPageDone(bookId, pageNum) {
+      const book = appState.livres.find(b => b.id === bookId);
+      if (!book || currentUser !== book.owner) return;
+      normalizeUserBook(book);
+
+      book.completedPages = book.completedPages.filter(p => p !== pageNum);
+      book.wipPages = book.wipPages.filter(p => p !== pageNum);
+
+      openBookTracker(bookId);
+      render();
+      await saveState(false);
+    }
+
+    function openWipSetupModal(bookId, pageNum, fromDone = false) {
+      const book = appState.livres.find(b => b.id === bookId);
+      if (!book) return;
+      const existing = getPageColorCode(book, pageNum);
+      const modalRoot = document.getElementById("modal-root");
+
+      modalRoot.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3>Coloriage n°${pageNum} en cours — ${escapeHtml(book.titre)}</h3>
+              <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
+              Le coloriage <strong>n°${pageNum}</strong> va passer en <strong>« Coloriage en cours »</strong>${fromDone ? " (et sera retiré des coloriages finis)" : ""}.
+              ${existing && existing.entries && existing.entries.length ? `<br>Un code couleur (${existing.entries.length} couleur${existing.entries.length > 1 ? "s" : ""}) est déjà enregistré.` : ""}
+            </p>
+            <button class="tier-choice-btn wip-btn" onclick="confirmWipStatus('${book.id}', ${pageNum}, false)">
+              ✎ Enregistrer en « Coloriage en cours »
+            </button>
+            <button class="tier-choice-btn" style="background:var(--primary-soft); border-color:var(--primary); color:var(--primary);" onclick="confirmWipStatus('${book.id}', ${pageNum}, true)">
+              🎨 Enregistrer en cours et ${existing && existing.entries && existing.entries.length ? "modifier le" : "ajouter un"} code couleur
+            </button>
+            <button class="tier-choice-btn" style="color:var(--muted);" onclick="onClickPageCircle('${book.id}', ${pageNum})">
+              ← Retour
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function confirmWipStatus(bookId, pageNum, openCodeAfter) {
+      const book = appState.livres.find(b => b.id === bookId);
+      if (!book || currentUser !== book.owner) return;
+      normalizeUserBook(book);
+
+      book.completedPages = book.completedPages.filter(p => p !== pageNum);
+      if (!book.wipPages.includes(pageNum)) {
+        book.wipPages.push(pageNum);
+      }
+
+      render();
+      await saveState(false);
+
+      if (openCodeAfter) {
+        openColorCodeEditorModal(bookId, pageNum, "tracker");
+      } else {
+        openBookTracker(bookId);
+      }
+    }
+
+    async function abandonWipPage(bookId, pageNum) {
+      const book = appState.livres.find(b => b.id === bookId);
+      if (!book || currentUser !== book.owner) return;
+      normalizeUserBook(book);
+
+      const ok = confirm(`Supprimer l'en-cours du coloriage n°${pageNum} ? Il redeviendra un coloriage non colorié.`);
+      if (!ok) return;
+
+      book.wipPages = book.wipPages.filter(p => p !== pageNum);
+      book.completedPages = book.completedPages.filter(p => p !== pageNum);
+      if (book.colorCodes && typeof book.colorCodes === "object") {
+        delete book.colorCodes[String(pageNum)];
+        delete book.colorCodes[pageNum];
+      }
+
+      openBookTracker(bookId);
+      render();
+      await saveState(false);
+    }
+
+    // ÉDITION & MODIFICATION DU CODE COULEUR
+    function openColorCodeEditorModal(bookId, pageNum, returnContext = "tracker") {
+      const book = appState.livres.find(b => b.id === bookId);
+      if (!book) return;
+      normalizeUserBook(book);
+
+      const canEdit = (currentUser === book.owner);
+      const existing = getPageColorCode(book, pageNum);
+      const initialRows = (existing && Array.isArray(existing.entries) && existing.entries.length > 0)
+        ? existing.entries
+        : [{ symbol: "1", marker: "" }];
+
+      const modalRoot = document.getElementById("modal-root");
+      modalRoot.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3>Code couleur — Coloriage n°${pageNum} (${escapeHtml(book.titre)})</h3>
+              <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+
+            <div class="form-group">
+              <label for="color-count-input">Combien de couleurs y a-t-il sur le coloriage ?</label>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input type="number"
+                       id="color-count-input"
+                       min="1"
+                       max="150"
+                       value="${initialRows.length}"
+                       ${canEdit ? "" : "readonly"}
+                       style="max-width:130px;" />
+                ${canEdit ? `<button type="button" class="btn-small-action" onclick="rebuildColorCodeRows()">Générer le tableau</button>` : ""}
+              </div>
+              <p style="font-size:0.76rem; color:var(--muted); margin-top:4px;">
+                Tu peux remplir un n°, un chiffre, une lettre ou un symbole dans la 1re colonne, et le feutre choisi en face.
+              </p>
+            </div>
+
+            <div class="color-code-box">
+              <table class="color-code-table">
+                <thead>
+                  <tr>
+                    <th style="width:36%;">N°, chiffre ou symbole</th>
+                    <th>Feutre choisi</th>
+                  </tr>
+                </thead>
+                <tbody id="color-code-tbody">
+                  ${renderColorCodeRowsHtml(initialRows, canEdit)}
+                </tbody>
+              </table>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+              ${canEdit ? `
+                <button class="fab-add-book" style="flex:1; justify-content:center;" onclick="saveColorCodeEntries('${book.id}', ${pageNum}, '${returnContext}')">
+                  Enregistrer le code couleur
+                </button>
+              ` : ""}
+              <button class="tier-choice-btn" style="margin:0; width:auto;" onclick="${returnContext === "stats" ? `render()` : `openBookTracker('${book.id}')`}">
+                ← Retour
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderColorCodeRowsHtml(rows, canEdit) {
+      return rows.map((row, idx) => `
+        <tr>
+          <td>
+            <input type="text"
+                   class="cc-symbol-input"
+                   value="${escapeAttr(row.symbol !== undefined ? row.symbol : String(idx + 1))}"
+                   placeholder="${idx + 1}"
+                   ${canEdit ? "" : "readonly"} />
+          </td>
+          <td>
+            <input type="text"
+                   class="cc-marker-input"
+                   value="${escapeAttr(row.marker || "")}"
+                   placeholder="Ex : Twinmarker YR12, Posca blanc..."
+                   ${canEdit ? "" : "readonly"} />
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function rebuildColorCodeRows() {
+      const countInput = document.getElementById("color-count-input");
+      const tbody = document.getElementById("color-code-tbody");
+      if (!countInput || !tbody) return;
+
+      let count = parseInt(countInput.value, 10);
+      if (isNaN(count)) count = 1;
+      count = Math.min(150, Math.max(1, count));
+      countInput.value = count;
+
+      const symInputs = Array.from(tbody.querySelectorAll(".cc-symbol-input"));
+      const markerInputs = Array.from(tbody.querySelectorAll(".cc-marker-input"));
+      const currentRows = symInputs.map((el, idx) => ({
+        symbol: el.value,
+        marker: markerInputs[idx] ? markerInputs[idx].value : ""
+      }));
+
+      const nextRows = [];
+      for (let i = 0; i < count; i++) {
+        if (currentRows[i]) {
+          nextRows.push(currentRows[i]);
+        } else {
+          nextRows.push({ symbol: String(i + 1), marker: "" });
+        }
+      }
+
+      tbody.innerHTML = renderColorCodeRowsHtml(nextRows, true);
+    }
+
+    async function saveColorCodeEntries(bookId, pageNum, returnContext = "tracker") {
+      const book = appState.livres.find(b => b.id === bookId);
+      if (!book || currentUser !== book.owner) return;
+      normalizeUserBook(book);
+
+      const tbody = document.getElementById("color-code-tbody");
+      if (!tbody) return;
+
+      const symInputs = Array.from(tbody.querySelectorAll(".cc-symbol-input"));
+      const markerInputs = Array.from(tbody.querySelectorAll(".cc-marker-input"));
+
+      const entries = symInputs.map((el, idx) => ({
+        symbol: el.value.trim() || String(idx + 1),
+        marker: markerInputs[idx] ? markerInputs[idx].value.trim() : ""
+      }));
+
+      if (!book.colorCodes || typeof book.colorCodes !== "object") {
+        book.colorCodes = {};
+      }
+      book.colorCodes[String(pageNum)] = {
+        entries,
+        updatedAt: Date.now()
+      };
+
+      render();
+      await saveState(false);
+
+      if (returnContext === "stats") {
+        closeModal();
+      } else {
+        openBookTracker(bookId);
+      }
     }
 
     function closeModal() {
@@ -3206,6 +3743,18 @@
           </div>
         </div>
       `;
+    }
+
+    function getPersonStats(owner) {
+      const books = appState.livres.filter(b => b.owner === owner).map(normalizeUserBook);
+      const doneCount = books.reduce((acc, b) => acc + b.completedPages.length, 0);
+      const wipItems = [];
+      books.forEach(b => {
+        (b.wipPages || []).forEach(pageNum => {
+          wipItems.push({ book: b, pageNum });
+        });
+      });
+      return { books, doneCount, wipCount: wipItems.length, wipItems };
     }
 
     // RENDU PRINCIPAL
@@ -3639,10 +4188,8 @@
 
       // 4. STATISTIQUES CUMULÉES
       if (currentView === "stats-cumulees") {
-        const livresM = appState.livres.filter(b => b.owner === "Mathilde");
-        const livresJ = appState.livres.filter(b => b.owner === "Julie");
-        const colosM = livresM.reduce((acc, b) => acc + (b.completedPages ? b.completedPages.length : 0), 0);
-        const colosJ = livresJ.reduce((acc, b) => acc + (b.completedPages ? b.completedPages.length : 0), 0);
+        const statsM = getPersonStats("Mathilde");
+        const statsJ = getPersonStats("Julie");
 
         app.innerHTML = `
           <div class="main-area">
@@ -3653,18 +4200,21 @@
             <div class="books-grid">
               <div class="book-info-box" style="text-align:center; padding:20px;">
                 <div class="book-meta">Livres de Mathilde</div>
-                <strong style="font-size:1.8rem; color:var(--primary);">${livresM.length}</strong>
-                <div class="progress-text" style="margin-top:6px;">${colosM} coloriages finis</div>
+                <strong style="font-size:1.8rem; color:var(--primary);">${statsM.books.length}</strong>
+                <div class="progress-text" style="margin-top:6px;">${statsM.doneCount} coloriages finis</div>
+                <div class="progress-wip-text" style="margin-top:2px;">${statsM.wipCount} en cours</div>
               </div>
               <div class="book-info-box" style="text-align:center; padding:20px;">
                 <div class="book-meta">Livres de Julie</div>
-                <strong style="font-size:1.8rem; color:var(--accent);">${livresJ.length}</strong>
-                <div class="progress-text" style="margin-top:6px; color:var(--accent);">${colosJ} coloriages finis</div>
+                <strong style="font-size:1.8rem; color:var(--accent);">${statsJ.books.length}</strong>
+                <div class="progress-text" style="margin-top:6px; color:var(--accent);">${statsJ.doneCount} coloriages finis</div>
+                <div class="progress-wip-text" style="margin-top:2px;">${statsJ.wipCount} en cours</div>
               </div>
               <div class="book-info-box" style="text-align:center; padding:20px;">
                 <div class="book-meta">Catalogue commun</div>
                 <strong style="font-size:1.8rem; color:var(--text);">${appState.catalog.length} livres</strong>
-                <div class="progress-text" style="margin-top:6px;">${colosM + colosJ} coloriages au total</div>
+                <div class="progress-text" style="margin-top:6px;">${statsM.doneCount + statsJ.doneCount} coloriages finis</div>
+                <div class="progress-wip-text" style="margin-top:2px;">${statsM.wipCount + statsJ.wipCount} en cours</div>
               </div>
             </div>
           </div>
@@ -3686,15 +4236,17 @@
       let contentHtml = "";
 
       if (activeLibCategory === "livres") {
-        const userBooks = appState.livres.filter(b => b.owner === owner);
+        const userBooks = appState.livres.filter(b => b.owner === owner).map(normalizeUserBook);
 
         const gridHtml = userBooks.length === 0
           ? `<div class="placeholder-section">Aucun livre dans « Mes livres » pour ${owner} pour le moment.</div>`
           : `<div class="books-grid">
               ${userBooks.map(book => {
-                const total = book.nbPages || 50;
-                const done = book.completedPages ? book.completedPages.length : 0;
+                const total = Math.max(1, Number(book.nbPages) || 50);
+                const done = book.completedPages.length;
+                const wip = book.wipPages.length;
                 const pct = Math.round((done / total) * 100);
+                const wipPct = Math.round((wip / total) * 100);
                 const cUrl = sanitizeDriveUrl(book.cover);
 
                 return `
@@ -3711,10 +4263,12 @@
                       <div class="book-info-bottom">
                         <div class="progress-bar-bg">
                           <div class="progress-bar-fill" style="width:${pct}%"></div>
+                          <div class="progress-bar-wip" style="width:${wipPct}%"></div>
                         </div>
-                        <div class="progress-text">${done}/${total} (${pct}%)</div>
+                        <div class="progress-text">${done}/${total} finis (${pct}%)</div>
+                        ${wip > 0 ? `<div class="progress-wip-text">${wip} en cours</div>` : ""}
                       </div>
-                      <button class="btn-open-tracker" title="Cocher les coloriages finis" onclick="openBookTracker('${book.id}')">+</button>
+                      <button class="btn-open-tracker" title="Cocher les coloriages finis ou en cours" onclick="openBookTracker('${book.id}')">+</button>
                     </div>
                   </div>
                 `;
@@ -3730,6 +4284,52 @@
         ` : "";
 
         contentHtml = `${gridHtml}${addBtnHtml}`;
+      } else if (activeLibCategory === "stats") {
+        const pStats = getPersonStats(owner);
+
+        const wipListHtml = pStats.wipItems.length
+          ? pStats.wipItems.map(({ book, pageNum }) => {
+              const code = getPageColorCode(book, pageNum);
+              const codeCount = code && Array.isArray(code.entries) ? code.entries.length : 0;
+              return `
+                <div class="wip-list-card">
+                  <div>
+                    <strong>${escapeHtml(book.titre)}</strong> — Coloriage <strong>n°${pageNum}</strong>
+                    <div style="font-size:0.78rem; color:var(--muted);">
+                      ${codeCount > 0 ? `Code couleur : ${codeCount} couleur${codeCount > 1 ? "s" : ""}` : "Aucun code couleur renseigné"}
+                    </div>
+                  </div>
+                  <button type="button" class="btn-small-action" onclick="openColorCodeEditorModal('${book.id}', ${pageNum}, 'stats')">
+                    🎨 ${codeCount > 0 ? "Voir / Modifier code couleur" : "Ajouter code couleur"}
+                  </button>
+                </div>
+              `;
+            }).join("")
+          : `<div class="placeholder-section" style="margin-top:10px; padding:20px;">
+               Aucun coloriage en cours pour ${owner} actuellement.
+             </div>`;
+
+        contentHtml = `
+          <div class="books-grid">
+            <div class="book-info-box" style="text-align:center; padding:18px;">
+              <div class="book-meta">Livres possédés</div>
+              <strong style="font-size:1.7rem; color:var(--primary);">${pStats.books.length}</strong>
+            </div>
+            <div class="book-info-box" style="text-align:center; padding:18px;">
+              <div class="book-meta">Coloriages finis</div>
+              <strong style="font-size:1.7rem; color:var(--accent);">${pStats.doneCount}</strong>
+            </div>
+            <div class="book-info-box" style="text-align:center; padding:18px;">
+              <div class="book-meta">Coloriages en cours</div>
+              <strong style="font-size:1.7rem; color:var(--warn);">${pStats.wipCount}</strong>
+            </div>
+          </div>
+
+          <h3 style="font-size:1rem; color:var(--primary); margin-top:10px;">
+            Détail des coloriages en cours de ${owner} (${pStats.wipCount})
+          </h3>
+          ${wipListHtml}
+        `;
       } else {
         contentHtml = `
           <div class="placeholder-section">
