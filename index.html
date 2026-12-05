@@ -498,6 +498,31 @@
       display: block;
       width: 100%;
       height: auto;
+      user-select: none;
+    }
+
+    .musee-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .musee-zone.left {
+      left: 0;
+      border-right: 1px dashed rgba(255, 253, 249, 0.35);
+    }
+
+    .musee-zone.right {
+      right: 0;
+    }
+
+    .musee-zone:hover {
+      background: rgba(255, 253, 249, 0.12);
     }
 
     /* BARRE RECHERCHE, FILTRES & TRI CATALOGUE */
@@ -1951,6 +1976,16 @@
 
     function openMuseePlaceholder() {
       currentView = "musee";
+      render();
+    }
+
+    function openExpoTemporaire() {
+      currentView = "musee-temporaire";
+      render();
+    }
+
+    function openExpoPermanente() {
+      currentView = "musee-permanente";
       render();
     }
 
@@ -4325,6 +4360,52 @@
                    src="${museeBgUrl}"
                    alt="Décor du Musée des coloriages"
                    onerror="this.onerror=null; this.src='https://drive.google.com/thumbnail?id=1Q8ejKBmP-aFkMgVr7QHQ71Z9vE5aYFNq&sz=w1600';" />
+              <button type="button"
+                      class="musee-zone left"
+                      aria-label="Zone gauche du musée"
+                      onclick="openExpoTemporaire()"></button>
+              <button type="button"
+                      class="musee-zone right"
+                      aria-label="Zone droite du musée"
+                      onclick="openExpoPermanente()"></button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 1B-1. PAGE EXPOSITION TEMPORAIRE (ZONE GAUCHE)
+      if (currentView === "musee-temporaire") {
+        app.innerHTML = `
+          <div class="main-area">
+            <div class="area-header">
+              <h2>Musée — Exposition temporaire</h2>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-small-action" onclick="openMuseePlaceholder()">← Retour au Musée</button>
+                <button class="side-btn back-btn" style="width:auto; margin:0;" onclick="goHome()">← Retour au menu principal</button>
+              </div>
+            </div>
+            <div class="placeholder-section">
+              Page <strong>« Exposition temporaire »</strong> — prête pour la prochaine étape !
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 1B-2. PAGE EXPOSITION PERMANENTE (ZONE DROITE)
+      if (currentView === "musee-permanente") {
+        app.innerHTML = `
+          <div class="main-area">
+            <div class="area-header">
+              <h2>Musée — Exposition permanente</h2>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-small-action" onclick="openMuseePlaceholder()">← Retour au Musée</button>
+                <button class="side-btn back-btn" style="width:auto; margin:0;" onclick="goHome()">← Retour au menu principal</button>
+              </div>
+            </div>
+            <div class="placeholder-section">
+              Page <strong>« Exposition permanente »</strong> — prête pour la prochaine étape !
             </div>
           </div>
         `;
