@@ -458,6 +458,8 @@
       padding: 24px;
       box-shadow: var(--shadow);
       min-height: 460px;
+      display: flex;
+      flex-direction: column;
     }
 
     .area-header {
@@ -554,6 +556,135 @@
 
     .musee-zone:hover {
       background: rgba(255, 253, 249, 0.14);
+    }
+
+    /* ONGLETS DE SALLES — EXPOSITION PERMANENTE */
+    .rooms-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      align-items: center;
+    }
+
+    .room-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 2px 6px rgba(56, 45, 41, 0.05);
+    }
+
+    .room-tab-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .room-tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .room-tab-theme {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .room-tab-btn.active .room-tab-theme {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+      margin-bottom: 10px;
+    }
+
+    .room-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 3px 12px rgba(56, 45, 41, 0.07);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .room-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      background: var(--primary-soft);
+    }
+
+    .room-photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .room-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .room-detail-hero {
+      width: 100%;
+      max-height: 420px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .room-detail-hero img {
+      width: 100%;
+      max-height: 420px;
+      object-fit: contain;
+      display: block;
+      background: var(--bg);
+    }
+
+    .add-room-bottom-right {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: auto;
+      padding-top: 20px;
     }
 
     /* GALERIE EXPOSITION TEMPORAIRE (GRANDES CASES) */
@@ -1586,9 +1717,13 @@
     }
 
     .mini-dropzone img {
-      max-height: 150px;
+      max-height: 170px;
+      max-width: 100%;
       border-radius: 8px;
       margin-top: 8px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
     }
 
     .preview-card {
@@ -1859,6 +1994,17 @@
       "Dessin & Tolra"
     ];
 
+    const ROOM_THEMES = ["Disney", "Licence", "Autre"];
+
+    function normalizeRoomTheme(theme) {
+      if (!theme || typeof theme !== "string") return "Disney";
+      const t = theme.trim().toLowerCase();
+      if (t === "disney") return "Disney";
+      if (t === "licence" || t === "licences") return "Licence";
+      if (t === "autre") return "Autre";
+      return ROOM_THEMES.includes(theme.trim()) ? theme.trim() : "Autre";
+    }
+
     function normalizeSubcategory(sub) {
       if (!sub || typeof sub !== "string") return "Hachette - Disney";
       const s = sub.trim();
@@ -1948,6 +2094,7 @@
     let activeChallengeCategory = "tiers-list";
     let activeTierListId = "mystere-disney";
     let museeScope = "commun"; // "commun" | "Mathilde" | "Julie"
+    let activePermanentRoomId = null;
 
     // État de l'onglet "Coloriage aléatoire"
     let randomRangeMax = 50;
@@ -1976,6 +2123,7 @@
     let hasUnsavedChanges = false;
     let draftCoverUrl = "";
     let draftColoringPhotoUrl = "";
+    let draftRoomPhotoUrl = "";
 
     let appState = {
       catalog: [],
@@ -1983,6 +2131,7 @@
       logs: [],
       tierLists: {},
       customTierLists: [],
+      permanentRooms: [],
       updatedAt: 0
     };
 
@@ -1991,6 +2140,19 @@
       const trimmed = url.trim();
       if (trimmed.startsWith("data:")) return "";
       return trimmed;
+    }
+
+    function normalizePermanentRoom(room) {
+      if (!room || typeof room !== "object") return null;
+      return {
+        id: String(room.id || ("room_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6))),
+        scope: (room.scope === "Mathilde" || room.scope === "Julie" || room.scope === "commun") ? room.scope : "commun",
+        theme: normalizeRoomTheme(room.theme),
+        name: String(room.name || "Salle sans nom").trim(),
+        photoUrl: sanitizeDriveUrl(room.photoUrl),
+        createdBy: room.createdBy || currentUser,
+        createdAt: Number(room.createdAt) || Date.now()
+      };
     }
 
     function normalizeCompletedColorings(rawList, completedPages) {
@@ -2118,6 +2280,13 @@
             : [...SUBCATEGORIES]
         }));
       }
+      if (Array.isArray(stateObj.permanentRooms)) {
+        stateObj.permanentRooms = stateObj.permanentRooms
+          .map(normalizePermanentRoom)
+          .filter(Boolean);
+      } else {
+        stateObj.permanentRooms = [];
+      }
       if (!stateObj.tierLists || typeof stateObj.tierLists !== "object") {
         stateObj.tierLists = {};
       }
@@ -2216,6 +2385,10 @@
       museeScope = (scope === "Mathilde" || scope === "Julie" || scope === "commun")
         ? scope
         : "commun";
+      activePermanentRoomId = null;
+      if (currentView === "musee-salle") {
+        currentView = "musee-permanente";
+      }
       render();
     }
 
@@ -2223,6 +2396,155 @@
       if (scope === "Mathilde") return "Le musée de Mathilde";
       if (scope === "Julie") return "Le musée de Julie";
       return "Le musée commun";
+    }
+
+    function getPermanentRoomsForScope(scope = museeScope) {
+      const rooms = Array.isArray(appState.permanentRooms) ? appState.permanentRooms : [];
+      return rooms.filter(r => r.scope === scope);
+    }
+
+    function openPermanentRoomPage(roomId) {
+      const room = (appState.permanentRooms || []).find(r => r.id === roomId);
+      if (!room) return;
+      museeScope = room.scope || museeScope;
+      activePermanentRoomId = room.id;
+      currentView = "musee-salle";
+      render();
+    }
+
+    function openAddPermanentRoomModal() {
+      draftRoomPhotoUrl = "";
+      const summary = getMuseeDataSummary(museeScope);
+      const modalRoot = document.getElementById("modal-root");
+      modalRoot.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3>Ajouter une salle — ${escapeHtml(summary.label)}</h3>
+              <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+
+            <div class="form-group">
+              <label for="room-theme-select">Thème de la salle</label>
+              <select id="room-theme-select">
+                <option value="Disney">Disney</option>
+                <option value="Licence">Licence</option>
+                <option value="Autre">Autre</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="room-name-input">Nom de la salle (ex. : nom du film Disney, nom de la licence...)</label>
+              <input type="text" id="room-name-input" placeholder="Ex : Raiponce, Le Roi Lion, Harry Potter, Stitch..." />
+            </div>
+
+            <div class="form-group">
+              <label>Photo de la salle (envoyée directement sur Google Drive)</label>
+              <div class="mini-dropzone"
+                   onclick="document.getElementById('room-photo-file').click()"
+                   ondragover="event.preventDefault(); this.classList.add('dragover')"
+                   ondragleave="this.classList.remove('dragover')"
+                   ondrop="handleRoomPhotoDrop(event)">
+                <div>Glisse la photo de la salle ici ou clique pour choisir une image</div>
+                <div id="room-photo-preview-box">
+                  <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Aucune photo sélectionnée</div>
+                </div>
+              </div>
+              <input type="file" id="room-photo-file" accept="image/*" style="display:none;" onchange="handleRoomPhotoChange(event)" />
+            </div>
+
+            <button class="fab-add-book" style="width:100%; justify-content:center; margin-top:10px;" onclick="confirmAddPermanentRoom()">
+              ✓ Créer la salle et ajouter l'onglet
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function applyUploadedRoomPhoto(file) {
+      if (!file) return;
+      try {
+        const driveUrl = await uploadPhotoToDrive(file, "salle");
+        draftRoomPhotoUrl = driveUrl;
+        const preview = document.getElementById("room-photo-preview-box");
+        if (preview) {
+          preview.innerHTML = `<img src="${driveUrl}" alt="Aperçu de la salle" /><div style="font-size:0.78rem; color:var(--accent); margin-top:6px; font-weight:600;">Photo enregistrée sur Google Drive</div>`;
+        }
+      } catch (e) {
+        draftRoomPhotoUrl = "";
+        const preview = document.getElementById("room-photo-preview-box");
+        if (preview) {
+          preview.innerHTML = `<div style="font-size:0.78rem; color:var(--danger); margin-top:6px;">Échec de l'envoi sur Google Drive. Réessaie.</div>`;
+        }
+        alert("La photo de la salle n'a pas pu être envoyée sur Google Drive.");
+      }
+    }
+
+    async function handleRoomPhotoDrop(event) {
+      event.preventDefault();
+      event.currentTarget.classList.remove("dragover");
+      const file = event.dataTransfer.files[0];
+      await applyUploadedRoomPhoto(file);
+    }
+
+    async function handleRoomPhotoChange(event) {
+      const file = event.target.files[0];
+      await applyUploadedRoomPhoto(file);
+    }
+
+    async function confirmAddPermanentRoom() {
+      if (isUploadingImage) {
+        alert("Attends la fin de l'envoi de la photo sur Google Drive.");
+        return;
+      }
+
+      const themeSelect = document.getElementById("room-theme-select");
+      const nameInput = document.getElementById("room-name-input");
+
+      const theme = normalizeRoomTheme(themeSelect ? themeSelect.value : "Disney");
+      const name = nameInput ? nameInput.value.trim() : "";
+
+      if (!name) {
+        alert("Merci d'indiquer le nom de la salle.");
+        return;
+      }
+
+      const cleanPhoto = sanitizeDriveUrl(draftRoomPhotoUrl);
+
+      const newRoom = normalizePermanentRoom({
+        id: "room_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        scope: museeScope,
+        theme,
+        name,
+        photoUrl: cleanPhoto,
+        createdBy: currentUser,
+        createdAt: Date.now()
+      });
+
+      if (!Array.isArray(appState.permanentRooms)) {
+        appState.permanentRooms = [];
+      }
+      appState.permanentRooms.push(newRoom);
+
+      draftRoomPhotoUrl = "";
+      closeModal();
+      render();
+      await saveState(false);
+    }
+
+    async function deletePermanentRoom(roomId) {
+      const room = (appState.permanentRooms || []).find(r => r.id === roomId);
+      if (!room) return;
+      const ok = confirm(`Supprimer la salle « ${room.name} » (${room.theme}) ?`);
+      if (!ok) return;
+
+      appState.permanentRooms = (appState.permanentRooms || []).filter(r => r.id !== roomId);
+      if (activePermanentRoomId === roomId) {
+        activePermanentRoomId = null;
+        currentView = "musee-permanente";
+      }
+      render();
+      await saveState(false);
     }
 
     function getMuseeDataSummary(scope = museeScope) {
@@ -2258,12 +2580,16 @@
         });
       });
 
+      const rooms = getPermanentRoomsForScope(scope);
+
       return {
         scope,
         label: getMuseeScopeLabel(scope),
         booksCount: books.length,
         worksCount: works.length,
-        works
+        works,
+        roomsCount: rooms.length,
+        rooms
       };
     }
 
@@ -2356,7 +2682,7 @@
             `).join("")}
           </div>
           <div class="musee-scope-summary">
-            <strong>${escapeHtml(summary.label)}</strong> • ${summary.worksCount} photo${summary.worksCount > 1 ? "s" : ""} exposée${summary.worksCount > 1 ? "s" : ""}
+            <strong>${escapeHtml(summary.label)}</strong> • ${summary.roomsCount} salle${summary.roomsCount > 1 ? "s" : ""} • ${summary.worksCount} photo${summary.worksCount > 1 ? "s" : ""}
           </div>
         </div>
       `;
@@ -2364,16 +2690,19 @@
 
     function openMuseePlaceholder() {
       currentView = "musee";
+      activePermanentRoomId = null;
       render();
     }
 
     function openExpoPermanente() {
       currentView = "musee-permanente";
+      activePermanentRoomId = null;
       render();
     }
 
     function openExpoTemporaire() {
       currentView = "musee-temporaire";
+      activePermanentRoomId = null;
       render();
     }
 
@@ -3053,6 +3382,9 @@
         if (Array.isArray(localData.customTierLists)) {
           appState.customTierLists = localData.customTierLists;
         }
+        if (Array.isArray(localData.permanentRooms)) {
+          appState.permanentRooms = localData.permanentRooms.map(normalizePermanentRoom).filter(Boolean);
+        }
         appState.updatedAt = localData.updatedAt || 0;
         sanitizeStateImages(appState);
       }
@@ -3066,7 +3398,7 @@
           const remoteTime = Number(remoteData.updatedAt) || 0;
           const localTime = Number(appState.updatedAt) || 0;
 
-          if (localTime > remoteTime && (appState.catalog.length > 0 || appState.livres.length > 0)) {
+          if (localTime > remoteTime && (appState.catalog.length > 0 || appState.livres.length > 0 || appState.permanentRooms.length > 0)) {
             updateSaveStatus("Sauvegarde locale récupérée", "pending");
             hasUnsavedChanges = true;
             await saveState(false);
@@ -3081,6 +3413,9 @@
             }
             if (Array.isArray(remoteData.customTierLists)) {
               appState.customTierLists = remoteData.customTierLists;
+            }
+            if (Array.isArray(remoteData.permanentRooms)) {
+              appState.permanentRooms = remoteData.permanentRooms.map(normalizePermanentRoom).filter(Boolean);
             }
             appState.updatedAt = remoteTime;
             saveLocalBackup();
@@ -3107,6 +3442,7 @@
         logs: appState.logs,
         tierLists: appState.tierLists,
         customTierLists: appState.customTierLists,
+        permanentRooms: appState.permanentRooms,
         updatedAt: appState.updatedAt
       });
 
@@ -3175,7 +3511,7 @@
       reader.onload = function(event) {
         const img = new Image();
         img.onload = function() {
-          const maxW = 1000;
+          const maxW = 1100;
           const maxH = 1400;
           let w = img.width;
           let h = img.height;
@@ -3188,7 +3524,7 @@
           canvas.height = h;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL("image/jpeg", 0.82));
+          callback(canvas.toDataURL("image/jpeg", 0.84));
         };
         img.src = event.target.result;
       };
@@ -3200,7 +3536,10 @@
         compressImageForUpload(file, async (dataUrl) => {
           isUploadingImage = true;
           updateSaveStatus("Envoi sur Drive...", "pending");
-          const preview = document.getElementById("cover-preview-box") || document.getElementById("colo-photo-preview-box");
+          const preview =
+            document.getElementById("room-photo-preview-box") ||
+            document.getElementById("cover-preview-box") ||
+            document.getElementById("colo-photo-preview-box");
           if (preview) {
             preview.innerHTML = `<div style="font-size:0.8rem; color:var(--warn); margin-top:6px;">Envoi de la photo vers Google Drive en cours...</div>`;
           }
@@ -4430,6 +4769,7 @@
     function closeModal() {
       draftCoverUrl = "";
       draftColoringPhotoUrl = "";
+      draftRoomPhotoUrl = "";
       document.getElementById("modal-root").innerHTML = "";
     }
 
@@ -4914,9 +5254,9 @@
               <div class="box-card clickable-panel" onclick="openMuseePlaceholder()">
                 <h3>
                   <span>Musée</span>
-                  <span class="panel-hint">À venir →</span>
+                  <span class="panel-hint">Expositions →</span>
                 </h3>
-                <div class="release-meta">Galerie d'exposition des coloriages finis (à développer prochainement).</div>
+                <div class="release-meta">Exposition permanente & Exposition temporaire.</div>
               </div>
 
               <div class="box-card clickable-panel" onclick="openChallenge('tiers-list')">
@@ -4988,9 +5328,48 @@
         return;
       }
 
-      // 1B-1. PAGE EXPOSITION PERMANENTE (ZONE GAUCHE)
+      // 1B-1. PAGE EXPOSITION PERMANENTE (ZONE GAUCHE) + ONGLETS DE SALLES + AJOUTER UNE SALLE EN BAS À DROITE
       if (currentView === "musee-permanente") {
         const summary = getMuseeDataSummary(museeScope);
+        const rooms = summary.rooms || [];
+
+        const tabsBarHtml = rooms.length
+          ? `<div class="rooms-tabs-bar" role="tablist" aria-label="Salles de l'exposition permanente">
+              ${rooms.map(room => `
+                <button type="button"
+                        class="room-tab-btn"
+                        onclick="openPermanentRoomPage('${room.id}')">
+                  <span>🏛️ ${escapeHtml(room.name)}</span>
+                  <span class="room-tab-theme">${escapeHtml(room.theme)}</span>
+                </button>
+              `).join("")}
+            </div>`
+          : "";
+
+        const roomsGridHtml = rooms.length
+          ? `<div class="rooms-grid">
+              ${rooms.map(room => {
+                const pUrl = sanitizeDriveUrl(room.photoUrl);
+                return `
+                  <div class="room-card" onclick="openPermanentRoomPage('${room.id}')">
+                    <div class="room-photo-frame">
+                      ${pUrl
+                        ? `<img src="${pUrl}" alt="${escapeAttr(room.name)}" loading="lazy" />`
+                        : `<div style="color:var(--muted); font-size:0.86rem; text-align:center; padding:14px;">🏛️<br>Aucune photo de salle</div>`}
+                    </div>
+                    <div>
+                      <div class="expo-title">${escapeHtml(room.name)}</div>
+                      <div class="expo-sub">Thème : <strong>${escapeHtml(room.theme)}</strong> • Cliquer pour ouvrir la salle</div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>`
+          : `<div class="placeholder-section">
+              Aucune salle créée dans <strong>${escapeHtml(summary.label)}</strong> pour l'instant.<br>
+              Clique sur <strong>« + Ajouter une salle »</strong> en bas à droite pour créer ta première salle.
+             </div>`;
+
         app.innerHTML = `
           <div class="main-area">
             <div class="area-header">
@@ -5001,8 +5380,95 @@
               </div>
             </div>
             ${renderMuseeScopeSelector()}
-            <div class="placeholder-section">
-              Page <strong>« Exposition permanente »</strong> (${escapeHtml(summary.label)}) — prête pour la prochaine étape !
+            ${tabsBarHtml}
+            ${roomsGridHtml}
+            <div class="add-room-bottom-right">
+              <button type="button" class="fab-add-book" onclick="openAddPermanentRoomModal()">
+                <span style="font-size:1.2rem;">+</span> Ajouter une salle
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 1B-1b. PAGE D'UNE SALLE D'EXPOSITION PERMANENTE
+      if (currentView === "musee-salle") {
+        const rooms = getPermanentRoomsForScope(museeScope);
+        const currentRoom = rooms.find(r => r.id === activePermanentRoomId)
+          || (appState.permanentRooms || []).find(r => r.id === activePermanentRoomId)
+          || rooms[0];
+
+        if (!currentRoom) {
+          currentView = "musee-permanente";
+          render();
+          return;
+        }
+
+        museeScope = currentRoom.scope || museeScope;
+        const summary = getMuseeDataSummary(museeScope);
+        const scopeRooms = summary.rooms || [];
+        const pUrl = sanitizeDriveUrl(currentRoom.photoUrl);
+
+        const tabsBarHtml = `
+          <div class="rooms-tabs-bar" role="tablist" aria-label="Salles de l'exposition permanente">
+            ${scopeRooms.map(r => `
+              <button type="button"
+                      class="room-tab-btn ${r.id === currentRoom.id ? 'active' : ''}"
+                      onclick="openPermanentRoomPage('${r.id}')">
+                <span>🏛️ ${escapeHtml(r.name)}</span>
+                <span class="room-tab-theme">${escapeHtml(r.theme)}</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+
+        app.innerHTML = `
+          <div class="main-area">
+            <div class="area-header">
+              <h2>Salle : ${escapeHtml(currentRoom.name)}</h2>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-small-action" onclick="openExpoPermanente()">← Exposition permanente</button>
+                <button class="btn-small-action" onclick="openMuseePlaceholder()">← Retour au Musée</button>
+                <button class="side-btn back-btn" style="width:auto; margin:0;" onclick="goHome()">← Retour au menu principal</button>
+              </div>
+            </div>
+
+            ${renderMuseeScopeSelector()}
+            ${tabsBarHtml}
+
+            <div class="expo-detail-grid">
+              <div class="expo-detail-tile">
+                <div class="expo-detail-label">Nom de la salle</div>
+                <div class="expo-detail-val" style="color:var(--primary);">${escapeHtml(currentRoom.name)}</div>
+              </div>
+              <div class="expo-detail-tile">
+                <div class="expo-detail-label">Thème</div>
+                <div class="expo-detail-val" style="color:var(--accent);">${escapeHtml(currentRoom.theme)}</div>
+              </div>
+              <div class="expo-detail-tile">
+                <div class="expo-detail-label">Espace</div>
+                <div class="expo-detail-val">${escapeHtml(summary.label)}</div>
+              </div>
+            </div>
+
+            ${pUrl ? `
+              <div class="room-detail-hero">
+                <img src="${pUrl}" alt="${escapeAttr(currentRoom.name)}" loading="lazy" />
+              </div>
+            ` : `
+              <div class="placeholder-section" style="margin-bottom:18px;">
+                Aucune photo enregistrée pour cette salle.
+              </div>
+            `}
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:auto; padding-top:12px;">
+              <button type="button" class="btn-small-action" style="border-color:var(--danger); color:var(--danger);" onclick="deletePermanentRoom('${currentRoom.id}')">
+                Supprimer cette salle
+              </button>
+              <button type="button" class="fab-add-book" onclick="openAddPermanentRoomModal()">
+                <span style="font-size:1.2rem;">+</span> Ajouter une salle
+              </button>
             </div>
           </div>
         `;
