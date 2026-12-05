@@ -578,15 +578,13 @@
     .expo-artwork {
       width: 100%;
       aspect-ratio: 3 / 4;
-      background: var(--primary-soft);
-      border: 1px solid var(--border);
+      background: var(--surface);
+      border: 1px dashed var(--border);
       border-radius: 10px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--muted);
-      font-size: 0.82rem;
     }
 
     .expo-artwork img {
@@ -2245,7 +2243,6 @@
             owner: book.owner,
             bookTitle: book.titre,
             pageNum,
-            cover: sanitizeDriveUrl(book.cover),
             photoUrl: sanitizeDriveUrl(meta.photoUrl),
             originDisplay: formatColoringOriginDisplay(book, meta),
             dateDisplay: formatColoringDateDisplay(book, { ...meta, pageNum }),
@@ -2269,7 +2266,7 @@
       normalizeUserBook(book);
 
       const meta = getCompletedColoringMeta(book, pageNum);
-      const photoUrl = sanitizeDriveUrl(meta.photoUrl) || sanitizeDriveUrl(book.cover);
+      const photoUrl = sanitizeDriveUrl(meta.photoUrl);
       const originDisplay = formatColoringOriginDisplay(book, meta);
       const dateDisplay = formatColoringDateDisplay(book, { ...meta, pageNum });
       const code = getPageColorCode(book, pageNum);
@@ -5011,13 +5008,12 @@
         const galleryHtml = summary.works.length
           ? `<div class="expo-grid">
               ${summary.works.map(work => {
-                const imgSrc = work.photoUrl || work.cover;
                 return `
                   <div class="expo-card">
                     <div class="expo-artwork">
-                      ${imgSrc
-                        ? `<img src="${imgSrc}" alt="${escapeAttr(work.bookTitle)} — n°${work.pageNum}" loading="lazy" />`
-                        : `<span>🎨<br>${escapeHtml(work.bookTitle)}<br>n°${work.pageNum}</span>`}
+                      ${work.photoUrl
+                        ? `<img src="${work.photoUrl}" alt="${escapeAttr(work.bookTitle)} — n°${work.pageNum}" loading="lazy" />`
+                        : ``}
                     </div>
                     <div>
                       <div class="expo-title">${escapeHtml(work.bookTitle)}</div>
