@@ -483,6 +483,23 @@
     .mode-edit { background: var(--accent-soft); color: var(--accent); }
     .mode-view { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
 
+    /* ESPACE MUSÉE */
+    .musee-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      box-shadow: var(--shadow);
+    }
+
+    .musee-stage-img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
     /* BARRE RECHERCHE, FILTRES & TRI CATALOGUE */
     .catalog-toolbar {
       background: var(--bg);
@@ -4294,16 +4311,20 @@
         return;
       }
 
-      // 1B. ESPACE MUSÉE (PRÉPARATION)
+      // 1B. ESPACE MUSÉE
       if (currentView === "musee") {
+        const museeBgUrl = "https://lh3.googleusercontent.com/d/1Q8ejKBmP-aFkMgVr7QHQ71Z9vE5aYFNq";
         app.innerHTML = `
           <div class="main-area">
             <div class="area-header">
               <h2>Musée — Galerie de coloriages</h2>
               <button class="side-btn back-btn" style="width:auto; margin:0;" onclick="goHome()">← Retour au menu principal</button>
             </div>
-            <div class="placeholder-section">
-              L'espace <strong>« Musée »</strong> est prévu pour exposer vos coloriages finis. Nous le développerons à la prochaine étape !
+            <div class="musee-stage" id="musee-stage">
+              <img class="musee-stage-img"
+                   src="${museeBgUrl}"
+                   alt="Décor du Musée des coloriages"
+                   onerror="this.onerror=null; this.src='https://drive.google.com/thumbnail?id=1Q8ejKBmP-aFkMgVr7QHQ71Z9vE5aYFNq&sz=w1600';" />
             </div>
           </div>
         `;
