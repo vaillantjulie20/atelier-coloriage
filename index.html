@@ -659,25 +659,65 @@
       display: block;
     }
 
-    .room-detail-hero {
+    /* PAGE DÉDIÉE D'UNE SALLE : IMAGE SEULE, CLIQUABLE POUR AGRANDIR */
+    .room-page-canvas {
       width: 100%;
-      max-height: 420px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--border);
+      flex: 1;
+      min-height: 440px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
       background: var(--bg);
-      margin-bottom: 18px;
+      padding: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: zoom-in;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    .room-detail-hero img {
-      width: 100%;
-      max-height: 420px;
-      object-fit: contain;
+    .room-page-canvas:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+
+    .room-page-canvas img {
+      max-width: 100%;
+      max-height: 68vh;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
       display: block;
-      background: var(--bg);
+      box-shadow: 0 6px 20px rgba(56, 45, 41, 0.12);
+    }
+
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 19, 17, 0.86);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 18px;
+      z-index: 200;
+    }
+
+    .lightbox-img {
+      max-width: 94vw;
+      max-height: 76vh;
+      width: auto;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+      background: var(--surface);
+    }
+
+    .lightbox-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
     }
 
     .add-room-bottom-right {
@@ -2348,6 +2388,7 @@
 
     function goHome() {
       currentView = "home";
+      activePermanentRoomId = null;
       render();
     }
 
@@ -2410,6 +2451,29 @@
       activePermanentRoomId = room.id;
       currentView = "musee-salle";
       render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openRoomLightboxModal(roomId) {
+      const room = (appState.permanentRooms || []).find(r => r.id === roomId);
+      if (!room) return;
+      const pUrl = sanitizeDriveUrl(room.photoUrl);
+      if (!pUrl) return;
+
+      const modalRoot = document.getElementById("modal-root");
+      modalRoot.innerHTML = `
+        <div class="lightbox-backdrop" onclick="if(event.target===this) closeModal()">
+          <img class="lightbox-img" src="${pUrl}" alt="" />
+          <div class="lightbox-actions">
+            <button type="button" class="tier-choice-btn danger-btn" style="margin:0; width:auto;" onclick="deletePermanentRoom('${room.id}')">
+              Supprimer cette salle
+            </button>
+            <button type="button" class="btn-small-action" onclick="closeModal()">
+              Fermer l'image
+            </button>
+          </div>
+        </div>
+      `;
     }
 
     function openAddPermanentRoomModal() {
@@ -2543,6 +2607,7 @@
         activePermanentRoomId = null;
         currentView = "musee-permanente";
       }
+      closeModal();
       render();
       await saveState(false);
     }
@@ -2563,7 +2628,6 @@
         donePages.forEach(pageNum => {
           const meta = byPage.get(pageNum) || {};
           const photoUrl = sanitizeDriveUrl(meta.photoUrl);
-          // Dans le musée, seuls les coloriages finis avec une photo figurent
           if (!photoUrl) return;
 
           const code = getPageColorCode(book, pageNum);
@@ -3397,8 +3461,12 @@
           sanitizeStateImages(remoteData);
           const remoteTime = Number(remoteData.updatedAt) || 0;
           const localTime = Number(appState.updatedAt) || 0;
+          const hasLocalData =
+            appState.catalog.length > 0 ||
+            appState.livres.length > 0 ||
+            appState.permanentRooms.length > 0;
 
-          if (localTime > remoteTime && (appState.catalog.length > 0 || appState.livres.length > 0 || appState.permanentRooms.length > 0)) {
+          if (localTime > remoteTime && hasLocalData) {
             updateSaveStatus("Sauvegarde locale récupérée", "pending");
             hasUnsavedChanges = true;
             await saveState(false);
@@ -3417,7 +3485,7 @@
             if (Array.isArray(remoteData.permanentRooms)) {
               appState.permanentRooms = remoteData.permanentRooms.map(normalizePermanentRoom).filter(Boolean);
             }
-            appState.updatedAt = remoteTime;
+            appState.updatedAt = Math.max(remoteTime, localTime);
             saveLocalBackup();
             updateSaveStatus("Synchronisé", "ok");
           }
@@ -5392,7 +5460,7 @@
         return;
       }
 
-      // 1B-1b. PAGE D'UNE SALLE D'EXPOSITION PERMANENTE
+      // 1B-1b. PAGE DÉDIÉE D'UNE SALLE D'EXPOSITION PERMANENTE (IMAGE CLIQUABLE + SUPPRESSION)
       if (currentView === "musee-salle") {
         const rooms = getPermanentRoomsForScope(museeScope);
         const currentRoom = rooms.find(r => r.id === activePermanentRoomId)
@@ -5426,44 +5494,24 @@
         app.innerHTML = `
           <div class="main-area">
             <div class="area-header">
-              <h2>Salle : ${escapeHtml(currentRoom.name)}</h2>
+              <h2>${escapeHtml(currentRoom.name)}</h2>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button class="btn-small-action" onclick="openExpoPermanente()">← Exposition permanente</button>
-                <button class="btn-small-action" onclick="openMuseePlaceholder()">← Retour au Musée</button>
                 <button class="side-btn back-btn" style="width:auto; margin:0;" onclick="goHome()">← Retour au menu principal</button>
               </div>
             </div>
 
-            ${renderMuseeScopeSelector()}
             ${tabsBarHtml}
 
-            <div class="expo-detail-grid">
-              <div class="expo-detail-tile">
-                <div class="expo-detail-label">Nom de la salle</div>
-                <div class="expo-detail-val" style="color:var(--primary);">${escapeHtml(currentRoom.name)}</div>
-              </div>
-              <div class="expo-detail-tile">
-                <div class="expo-detail-label">Thème</div>
-                <div class="expo-detail-val" style="color:var(--accent);">${escapeHtml(currentRoom.theme)}</div>
-              </div>
-              <div class="expo-detail-tile">
-                <div class="expo-detail-label">Espace</div>
-                <div class="expo-detail-val">${escapeHtml(summary.label)}</div>
-              </div>
+            <div class="room-page-canvas"
+                 ${pUrl ? `onclick="openRoomLightboxModal('${currentRoom.id}')"` : ""}>
+              ${pUrl
+                ? `<img src="${pUrl}" alt="" loading="lazy" />`
+                : `<div style="color:var(--muted); font-size:1rem;">🏛️</div>`}
             </div>
 
-            ${pUrl ? `
-              <div class="room-detail-hero">
-                <img src="${pUrl}" alt="${escapeAttr(currentRoom.name)}" loading="lazy" />
-              </div>
-            ` : `
-              <div class="placeholder-section" style="margin-bottom:18px;">
-                Aucune photo enregistrée pour cette salle.
-              </div>
-            `}
-
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:auto; padding-top:12px;">
-              <button type="button" class="btn-small-action" style="border-color:var(--danger); color:var(--danger);" onclick="deletePermanentRoom('${currentRoom.id}')">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px;">
+              <button type="button" class="tier-choice-btn danger-btn" style="margin:0; width:auto;" onclick="deletePermanentRoom('${currentRoom.id}')">
                 Supprimer cette salle
               </button>
               <button type="button" class="fab-add-book" onclick="openAddPermanentRoomModal()">
