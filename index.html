@@ -556,31 +556,35 @@
       background: rgba(255, 253, 249, 0.14);
     }
 
-    /* GALERIE EXPOSITION TEMPORAIRE */
+    /* GALERIE EXPOSITION TEMPORAIRE (GRANDES CASES) */
     .expo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 22px;
       align-items: stretch;
+    }
+
+    @media (max-width: 640px) {
+      .expo-grid { grid-template-columns: 1fr; }
     }
 
     .expo-card {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+      border-radius: 16px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 2px 8px rgba(56, 45, 41, 0.05);
+      gap: 12px;
+      box-shadow: 0 3px 12px rgba(56, 45, 41, 0.07);
     }
 
     .expo-artwork {
       width: 100%;
       aspect-ratio: 3 / 4;
       background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -595,27 +599,27 @@
     }
 
     .expo-title {
-      font-size: 0.92rem;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--text);
       line-height: 1.3;
     }
 
     .expo-sub {
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .expo-info-btn {
       margin-top: auto;
       width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
+      padding: 10px 14px;
+      border-radius: 11px;
       border: 1.5px solid var(--primary);
       background: var(--surface);
       color: var(--primary);
-      font-size: 0.84rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
       transition: 0.15s;
@@ -2226,7 +2230,6 @@
         .filter(b => scope === "commun" ? (b.owner === "Mathilde" || b.owner === "Julie") : b.owner === scope)
         .map(normalizeUserBook);
 
-      let completedCount = 0;
       const works = [];
       books.forEach(book => {
         const total = Math.max(1, Number(book.nbPages) || 50);
@@ -2234,16 +2237,20 @@
         const donePages = Array.from(new Set(book.completedPages || []))
           .filter(p => p >= 1 && p <= total)
           .sort((a, b) => a - b);
-        completedCount += donePages.length;
+
         donePages.forEach(pageNum => {
           const meta = byPage.get(pageNum) || {};
+          const photoUrl = sanitizeDriveUrl(meta.photoUrl);
+          // Dans le musée, seuls les coloriages finis avec une photo figurent
+          if (!photoUrl) return;
+
           const code = getPageColorCode(book, pageNum);
           works.push({
             bookId: book.id,
             owner: book.owner,
             bookTitle: book.titre,
             pageNum,
-            photoUrl: sanitizeDriveUrl(meta.photoUrl),
+            photoUrl,
             originDisplay: formatColoringOriginDisplay(book, meta),
             dateDisplay: formatColoringDateDisplay(book, { ...meta, pageNum }),
             colorCodeEntries: (code && Array.isArray(code.entries)) ? code.entries : []
@@ -2255,7 +2262,7 @@
         scope,
         label: getMuseeScopeLabel(scope),
         booksCount: books.length,
-        completedCount,
+        worksCount: works.length,
         works
       };
     }
@@ -2285,7 +2292,7 @@
               <div style="margin-bottom:14px; text-align:center;">
                 <img src="${photoUrl}"
                      alt="${escapeAttr(book.titre)} — n°${pageNum}"
-                     style="max-height:230px; max-width:100%; border-radius:10px; border:1px solid var(--border);"
+                     style="max-height:240px; max-width:100%; border-radius:10px; border:1px solid var(--border);"
                      loading="lazy" />
               </div>
             ` : ""}
@@ -2349,7 +2356,7 @@
             `).join("")}
           </div>
           <div class="musee-scope-summary">
-            <strong>${escapeHtml(summary.label)}</strong> • ${summary.booksCount} livre${summary.booksCount > 1 ? "s" : ""} • ${summary.completedCount} coloriage${summary.completedCount > 1 ? "s" : ""} fini${summary.completedCount > 1 ? "s" : ""}
+            <strong>${escapeHtml(summary.label)}</strong> • ${summary.worksCount} photo${summary.worksCount > 1 ? "s" : ""} exposée${summary.worksCount > 1 ? "s" : ""}
           </div>
         </div>
       `;
@@ -5007,30 +5014,26 @@
         const summary = getMuseeDataSummary(museeScope);
         const galleryHtml = summary.works.length
           ? `<div class="expo-grid">
-              ${summary.works.map(work => {
-                return `
-                  <div class="expo-card">
-                    <div class="expo-artwork">
-                      ${work.photoUrl
-                        ? `<img src="${work.photoUrl}" alt="${escapeAttr(work.bookTitle)} — n°${work.pageNum}" loading="lazy" />`
-                        : ``}
-                    </div>
-                    <div>
-                      <div class="expo-title">${escapeHtml(work.bookTitle)}</div>
-                      <div class="expo-sub">Coloriage n°${work.pageNum} • ${escapeHtml(work.owner)}</div>
-                    </div>
-                    <button type="button"
-                            class="expo-info-btn"
-                            onclick="openExpoWorkInfoModal('${work.bookId}', ${work.pageNum})">
-                      <span>ℹ️</span>
-                      <span>Informations</span>
-                    </button>
+              ${summary.works.map(work => `
+                <div class="expo-card">
+                  <div class="expo-artwork">
+                    <img src="${work.photoUrl}" alt="${escapeAttr(work.bookTitle)} — n°${work.pageNum}" loading="lazy" />
                   </div>
-                `;
-              }).join("")}
+                  <div>
+                    <div class="expo-title">${escapeHtml(work.bookTitle)}</div>
+                    <div class="expo-sub">Coloriage n°${work.pageNum} • ${escapeHtml(work.owner)}</div>
+                  </div>
+                  <button type="button"
+                          class="expo-info-btn"
+                          onclick="openExpoWorkInfoModal('${work.bookId}', ${work.pageNum})">
+                    <span>ℹ️</span>
+                    <span>Informations</span>
+                  </button>
+                </div>
+              `).join("")}
             </div>`
           : `<div class="placeholder-section">
-              Aucun coloriage réalisé à exposer dans <strong>${escapeHtml(summary.label)}</strong> pour le moment.
+              Aucun coloriage avec photo à exposer dans <strong>${escapeHtml(summary.label)}</strong> pour le moment.
              </div>`;
 
         app.innerHTML = `
