@@ -487,6 +487,7 @@
     .musee-stage {
       position: relative;
       width: 100%;
+      min-height: 380px;
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -498,7 +499,10 @@
       display: block;
       width: 100%;
       height: auto;
+      min-height: 380px;
+      object-fit: cover;
       user-select: none;
+      pointer-events: none;
     }
 
     .musee-zone {
@@ -506,7 +510,9 @@
       top: 0;
       bottom: 0;
       width: 50%;
-      background: transparent;
+      height: 100%;
+      z-index: 5;
+      background: rgba(255, 253, 249, 0.001);
       border: none;
       cursor: pointer;
       transition: background 0.18s ease;
@@ -522,7 +528,7 @@
     }
 
     .musee-zone:hover {
-      background: rgba(255, 253, 249, 0.12);
+      background: rgba(255, 253, 249, 0.14);
     }
 
     /* BARRE RECHERCHE, FILTRES & TRI CATALOGUE */
@@ -1979,13 +1985,13 @@
       render();
     }
 
-    function openExpoTemporaire() {
-      currentView = "musee-temporaire";
+    function openExpoPermanente() {
+      currentView = "musee-permanente";
       render();
     }
 
-    function openExpoPermanente() {
-      currentView = "musee-permanente";
+    function openExpoTemporaire() {
+      currentView = "musee-temporaire";
       render();
     }
 
@@ -4346,7 +4352,7 @@
         return;
       }
 
-      // 1B. ESPACE MUSÉE
+      // 1B. ESPACE MUSÉE (GAUCHE = EXPOSITION PERMANENTE, DROITE = EXPOSITION TEMPORAIRE)
       if (currentView === "musee") {
         const museeBgUrl = "https://lh3.googleusercontent.com/d/1Q8ejKBmP-aFkMgVr7QHQ71Z9vE5aYFNq";
         app.innerHTML = `
@@ -4362,38 +4368,19 @@
                    onerror="this.onerror=null; this.src='https://drive.google.com/thumbnail?id=1Q8ejKBmP-aFkMgVr7QHQ71Z9vE5aYFNq&sz=w1600';" />
               <button type="button"
                       class="musee-zone left"
-                      aria-label="Zone gauche du musée"
-                      onclick="openExpoTemporaire()"></button>
+                      aria-label="Exposition permanente (gauche)"
+                      onclick="openExpoPermanente()"></button>
               <button type="button"
                       class="musee-zone right"
-                      aria-label="Zone droite du musée"
-                      onclick="openExpoPermanente()"></button>
+                      aria-label="Exposition temporaire (droite)"
+                      onclick="openExpoTemporaire()"></button>
             </div>
           </div>
         `;
         return;
       }
 
-      // 1B-1. PAGE EXPOSITION TEMPORAIRE (ZONE GAUCHE)
-      if (currentView === "musee-temporaire") {
-        app.innerHTML = `
-          <div class="main-area">
-            <div class="area-header">
-              <h2>Musée — Exposition temporaire</h2>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn-small-action" onclick="openMuseePlaceholder()">← Retour au Musée</button>
-                <button class="side-btn back-btn" style="width:auto; margin:0;" onclick="goHome()">← Retour au menu principal</button>
-              </div>
-            </div>
-            <div class="placeholder-section">
-              Page <strong>« Exposition temporaire »</strong> — prête pour la prochaine étape !
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      // 1B-2. PAGE EXPOSITION PERMANENTE (ZONE DROITE)
+      // 1B-1. PAGE EXPOSITION PERMANENTE (ZONE GAUCHE)
       if (currentView === "musee-permanente") {
         app.innerHTML = `
           <div class="main-area">
@@ -4406,6 +4393,25 @@
             </div>
             <div class="placeholder-section">
               Page <strong>« Exposition permanente »</strong> — prête pour la prochaine étape !
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 1B-2. PAGE EXPOSITION TEMPORAIRE (ZONE DROITE)
+      if (currentView === "musee-temporaire") {
+        app.innerHTML = `
+          <div class="main-area">
+            <div class="area-header">
+              <h2>Musée — Exposition temporaire</h2>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-small-action" onclick="openMuseePlaceholder()">← Retour au Musée</button>
+                <button class="side-btn back-btn" style="width:auto; margin:0;" onclick="goHome()">← Retour au menu principal</button>
+              </div>
+            </div>
+            <div class="placeholder-section">
+              Page <strong>« Exposition temporaire »</strong> — prête pour la prochaine étape !
             </div>
           </div>
         `;
