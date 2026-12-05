@@ -484,6 +484,31 @@
     .mode-view { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
 
     /* ESPACE MUSÉE */
+    .musee-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .musee-scope-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .musee-scope-summary {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
     .musee-stage {
       position: relative;
       width: 100%;
@@ -1801,6 +1826,12 @@
       { id: "super-nul", label: "Super nul", cssClass: "t-super-nul" }
     ];
 
+    const MUSEE_SCOPES = [
+      { id: "commun", label: "Le musée commun" },
+      { id: "Mathilde", label: "Le musée de Mathilde" },
+      { id: "Julie", label: "Le musée de Julie" }
+    ];
+
     let currentUser = "Mathilde";
     let currentView = "home";
     let activeLibCategory = "livres";
@@ -1809,6 +1840,7 @@
     let activeParutionsTab = "apercu";
     let activeChallengeCategory = "tiers-list";
     let activeTierListId = "mystere-disney";
+    let museeScope = "commun"; // "commun" | "Mathilde" | "Julie"
 
     // État de l'onglet "Coloriage aléatoire"
     let randomRangeMax = 50;
@@ -1978,6 +2010,72 @@
       currentView = "challenge";
       activeChallengeCategory = catId;
       render();
+    }
+
+    function setMuseeScope(scope) {
+      museeScope = (scope === "Mathilde" || scope === "Julie" || scope === "commun")
+        ? scope
+        : "commun";
+      render();
+    }
+
+    function getMuseeScopeLabel(scope = museeScope) {
+      if (scope === "Mathilde") return "Le musée de Mathilde";
+      if (scope === "Julie") return "Le musée de Julie";
+      return "Le musée commun";
+    }
+
+    function getMuseeDataSummary(scope = museeScope) {
+      const books = appState.livres
+        .filter(b => scope === "commun" ? (b.owner === "Mathilde" || b.owner === "Julie") : b.owner === scope)
+        .map(normalizeUserBook);
+
+      let completedCount = 0;
+      const works = [];
+      books.forEach(book => {
+        const total = Math.max(1, Number(book.nbPages) || 50);
+        const donePages = Array.from(new Set(book.completedPages || []))
+          .filter(p => p >= 1 && p <= total)
+          .sort((a, b) => a - b);
+        completedCount += donePages.length;
+        donePages.forEach(pageNum => {
+          works.push({
+            bookId: book.id,
+            owner: book.owner,
+            bookTitle: book.titre,
+            pageNum,
+            cover: sanitizeDriveUrl(book.cover)
+          });
+        });
+      });
+
+      return {
+        scope,
+        label: getMuseeScopeLabel(scope),
+        booksCount: books.length,
+        completedCount,
+        works
+      };
+    }
+
+    function renderMuseeScopeSelector() {
+      const summary = getMuseeDataSummary(museeScope);
+      return `
+        <div class="musee-toolbar">
+          <div class="musee-scope-pills">
+            ${MUSEE_SCOPES.map(s => `
+              <button type="button"
+                      class="subcat-pill ${museeScope === s.id ? 'active' : ''}"
+                      onclick="setMuseeScope('${s.id}')">
+                ${s.label}
+              </button>
+            `).join("")}
+          </div>
+          <div class="musee-scope-summary">
+            <strong>${escapeHtml(summary.label)}</strong> • ${summary.booksCount} livre${summary.booksCount > 1 ? "s" : ""} • ${summary.completedCount} coloriage${summary.completedCount > 1 ? "s" : ""} fini${summary.completedCount > 1 ? "s" : ""}
+          </div>
+        </div>
+      `;
     }
 
     function openMuseePlaceholder() {
@@ -4358,9 +4456,10 @@
         app.innerHTML = `
           <div class="main-area">
             <div class="area-header">
-              <h2>Musée — Galerie de coloriages</h2>
+              <h2>Musée — ${escapeHtml(getMuseeScopeLabel(museeScope))}</h2>
               <button class="side-btn back-btn" style="width:auto; margin:0;" onclick="goHome()">← Retour au menu principal</button>
             </div>
+            ${renderMuseeScopeSelector()}
             <div class="musee-stage" id="musee-stage">
               <img class="musee-stage-img"
                    src="${museeBgUrl}"
@@ -4382,17 +4481,19 @@
 
       // 1B-1. PAGE EXPOSITION PERMANENTE (ZONE GAUCHE)
       if (currentView === "musee-permanente") {
+        const summary = getMuseeDataSummary(museeScope);
         app.innerHTML = `
           <div class="main-area">
             <div class="area-header">
-              <h2>Musée — Exposition permanente</h2>
+              <h2>${escapeHtml(summary.label)} — Exposition permanente</h2>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button class="btn-small-action" onclick="openMuseePlaceholder()">← Retour au Musée</button>
                 <button class="side-btn back-btn" style="width:auto; margin:0;" onclick="goHome()">← Retour au menu principal</button>
               </div>
             </div>
+            ${renderMuseeScopeSelector()}
             <div class="placeholder-section">
-              Page <strong>« Exposition permanente »</strong> — prête pour la prochaine étape !
+              Page <strong>« Exposition permanente »</strong> (${escapeHtml(summary.label)}) — prête pour la prochaine étape !
             </div>
           </div>
         `;
@@ -4401,17 +4502,19 @@
 
       // 1B-2. PAGE EXPOSITION TEMPORAIRE (ZONE DROITE)
       if (currentView === "musee-temporaire") {
+        const summary = getMuseeDataSummary(museeScope);
         app.innerHTML = `
           <div class="main-area">
             <div class="area-header">
-              <h2>Musée — Exposition temporaire</h2>
+              <h2>${escapeHtml(summary.label)} — Exposition temporaire</h2>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button class="btn-small-action" onclick="openMuseePlaceholder()">← Retour au Musée</button>
                 <button class="side-btn back-btn" style="width:auto; margin:0;" onclick="goHome()">← Retour au menu principal</button>
               </div>
             </div>
+            ${renderMuseeScopeSelector()}
             <div class="placeholder-section">
-              Page <strong>« Exposition temporaire »</strong> — prête pour la prochaine étape !
+              Page <strong>« Exposition temporaire »</strong> (${escapeHtml(summary.label)}) — prête pour la prochaine étape !
             </div>
           </div>
         `;
