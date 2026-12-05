@@ -1479,7 +1479,7 @@
     }
 
     .mini-dropzone img {
-      max-height: 140px;
+      max-height: 150px;
       border-radius: 8px;
       margin-top: 8px;
     }
@@ -1868,6 +1868,7 @@
     let isUploadingImage = false;
     let hasUnsavedChanges = false;
     let draftCoverUrl = "";
+    let draftColoringPhotoUrl = "";
 
     let appState = {
       catalog: [],
@@ -1885,17 +1886,83 @@
       return trimmed;
     }
 
+    function normalizeCompletedColorings(rawList, completedPages) {
+      const mapByPage = new Map();
+      if (Array.isArray(rawList)) {
+        rawList.forEach(item => {
+          if (!item || typeof item !== "object") return;
+          const p = parseInt(item.pageNum, 10);
+          if (isNaN(p) || p < 1) return;
+          mapByPage.set(p, {
+            pageNum: p,
+            photoUrl: sanitizeDriveUrl(item.photoUrl),
+            originType: item.originType || "",
+            originName: typeof item.originName === "string" ? item.originName : "",
+            completedAt: item.completedAt || ""
+          });
+        });
+      }
+      if (Array.isArray(completedPages)) {
+        completedPages.forEach(p => {
+          const num = parseInt(p, 10);
+          if (!isNaN(num) && num >= 1 && !mapByPage.has(num)) {
+            mapByPage.set(num, {
+              pageNum: num,
+              photoUrl: "",
+              originType: "",
+              originName: "",
+              completedAt: ""
+            });
+          }
+        });
+      }
+      return Array.from(mapByPage.values()).sort((a, b) => a.pageNum - b.pageNum);
+    }
+
     function normalizeUserBook(b) {
-      const completedPages = Array.isArray(b.completedPages) ? b.completedPages : [];
-      const wipPages = Array.isArray(b.wipPages) ? b.wipPages : [];
+      const completedColorings = normalizeCompletedColorings(b.completedColorings, b.completedPages);
+      const completedPages = completedColorings.map(c => c.pageNum);
+      const wipPages = Array.isArray(b.wipPages)
+        ? b.wipPages.map(p => parseInt(p, 10)).filter(p => !isNaN(p) && p >= 1 && !completedPages.includes(p))
+        : [];
       const colorCodes = (b.colorCodes && typeof b.colorCodes === "object") ? b.colorCodes : {};
       return {
         ...b,
         cover: sanitizeDriveUrl(b.cover),
         completedPages,
+        completedColorings,
         wipPages,
         colorCodes
       };
+    }
+
+    function syncCompletedPagesWithColorings(book) {
+      const norm = normalizeUserBook(book);
+      book.completedColorings = norm.completedColorings;
+      book.completedPages = norm.completedColorings.map(c => c.pageNum);
+      book.wipPages = norm.wipPages.filter(p => !book.completedPages.includes(p));
+    }
+
+    function getCompletedColoringMeta(book, pageNum) {
+      const norm = normalizeUserBook(book);
+      return norm.completedColorings.find(c => c.pageNum === Number(pageNum)) || {
+        pageNum: Number(pageNum),
+        photoUrl: "",
+        originType: "",
+        originName: "",
+        completedAt: ""
+      };
+    }
+
+    function getBookOriginKind(book) {
+      const catItem = book && book.catalogId
+        ? appState.catalog.find(c => c.id === book.catalogId)
+        : null;
+      const rawSub = (catItem && catItem.subcategory) || book.subcategory || "";
+      const normSub = normalizeSubcategory(rawSub);
+      if (normSub === "Hachette - Disney") return "disney";
+      if (normSub === "Hachette - Licence") return "licence";
+      return "autre";
     }
 
     function sanitizeStateImages(stateObj) {
@@ -2034,17 +2101,22 @@
       const works = [];
       books.forEach(book => {
         const total = Math.max(1, Number(book.nbPages) || 50);
+        const byPage = new Map((book.completedColorings || []).map(c => [c.pageNum, c]));
         const donePages = Array.from(new Set(book.completedPages || []))
           .filter(p => p >= 1 && p <= total)
           .sort((a, b) => a - b);
         completedCount += donePages.length;
         donePages.forEach(pageNum => {
+          const meta = byPage.get(pageNum) || {};
           works.push({
             bookId: book.id,
             owner: book.owner,
             bookTitle: book.titre,
             pageNum,
-            cover: sanitizeDriveUrl(book.cover)
+            cover: sanitizeDriveUrl(book.cover),
+            photoUrl: sanitizeDriveUrl(meta.photoUrl),
+            originType: meta.originType || "",
+            originName: meta.originName || ""
           });
         });
       });
@@ -2856,13 +2928,13 @@
       }
     }
 
-    function addRecentActivity(who, type, bookTitle, pageNum = null) {
+    function addRecentActivity(who, type, bookTitle, pageNum = null, extraInfo = "") {
       let detail = bookTitle;
       let categoryLabel = "Acquisition de livre";
 
       if (type === "coloriage") {
         categoryLabel = "Coloriage fini";
-        detail = `${bookTitle} (n°${pageNum})`;
+        detail = `${bookTitle} (n°${pageNum})${extraInfo ? " — " + extraInfo : ""}`;
       } else {
         categoryLabel = "Acquisition de livre";
         detail = `"${bookTitle}"`;
@@ -2916,7 +2988,7 @@
         compressImageForUpload(file, async (dataUrl) => {
           isUploadingImage = true;
           updateSaveStatus("Envoi sur Drive...", "pending");
-          const preview = document.getElementById("cover-preview-box");
+          const preview = document.getElementById("cover-preview-box") || document.getElementById("colo-photo-preview-box");
           if (preview) {
             preview.innerHTML = `<div style="font-size:0.8rem; color:var(--warn); margin-top:6px;">Envoi de la photo vers Google Drive en cours...</div>`;
           }
@@ -2985,6 +3057,36 @@
     async function handleCoverFileChange(event) {
       const file = event.target.files[0];
       await applyUploadedCover(file);
+    }
+
+    async function applyUploadedColoringPhoto(file) {
+      if (!file) return;
+      try {
+        const driveUrl = await uploadPhotoToDrive(file, "colo");
+        draftColoringPhotoUrl = driveUrl;
+        const preview = document.getElementById("colo-photo-preview-box");
+        if (preview) {
+          preview.innerHTML = `<img src="${driveUrl}" alt="Aperçu coloriage fini" /><div style="font-size:0.78rem; color:var(--accent); margin-top:4px;">Photo enregistrée sur Google Drive</div>`;
+        }
+      } catch (e) {
+        const preview = document.getElementById("colo-photo-preview-box");
+        if (preview) {
+          preview.innerHTML = `<div style="font-size:0.78rem; color:var(--danger); margin-top:4px;">Échec de l'envoi sur Google Drive. Réessaie.</div>`;
+        }
+        alert("La photo du coloriage n'a pas pu être envoyée sur Google Drive.");
+      }
+    }
+
+    async function handleColoringPhotoDrop(event) {
+      event.preventDefault();
+      event.currentTarget.classList.remove("dragover");
+      const file = event.dataTransfer.files[0];
+      await applyUploadedColoringPhoto(file);
+    }
+
+    async function handleColoringPhotoChange(event) {
+      const file = event.target.files[0];
+      await applyUploadedColoringPhoto(file);
     }
 
     function clampBookPages(val, fallback = 50) {
@@ -3228,8 +3330,9 @@
       appState.livres = appState.livres.map(userBook => {
         if (userBook.catalogId !== catalogId) return userBook;
         const validPages = (userBook.completedPages || []).filter(p => p >= 1 && p <= nbPages);
+        const validColorings = (userBook.completedColorings || []).filter(c => c.pageNum >= 1 && c.pageNum <= nbPages);
         const validWip = (userBook.wipPages || []).filter(p => p >= 1 && p <= nbPages);
-        return {
+        return normalizeUserBook({
           ...userBook,
           titre,
           illustrateur,
@@ -3237,8 +3340,9 @@
           nbPages,
           cover: cleanCover,
           completedPages: validPages,
+          completedColorings: validColorings,
           wipPages: validWip
-        };
+        });
       });
 
       closeModal();
@@ -3436,6 +3540,7 @@
         cover: sanitizeDriveUrl(found.cover),
         dateAjout,
         completedPages: [],
+        completedColorings: [],
         wipPages: [],
         colorCodes: {}
       });
@@ -3464,7 +3569,7 @@
       await saveState(false);
     }
 
-    // TRACKER DES PASTILLES (3 ÉTATS : NON FAIT / EN COURS / FINI) + CODE COULEUR
+    // TRACKER DES PASTILLES (3 ÉTATS : NON FAIT / EN COURS / FINI) + AJOUT COLORIAGE FINI + CODE COULEUR
     function getPageStatus(book, pageNum) {
       const doneSet = new Set(Array.isArray(book.completedPages) ? book.completedPages : []);
       if (doneSet.has(pageNum)) return "done";
@@ -3494,9 +3599,12 @@
       let circlesHtml = "";
       for (let i = 1; i <= total; i++) {
         const status = getPageStatus(book, i);
+        const meta = getCompletedColoringMeta(book, i);
+        const hasPhoto = Boolean(sanitizeDriveUrl(meta.photoUrl));
         const hasCode = Boolean(getPageColorCode(book, i));
+        const originBadge = meta.originName ? ` • ${meta.originName}` : (meta.originType === "autre" ? " • Autre" : "");
         const titleTxt = status === "done"
-          ? `Coloriage n°${i} — Fini`
+          ? `Coloriage n°${i} — Fini${originBadge}${hasPhoto ? " (photo Drive)" : ""}`
           : status === "wip"
             ? `Coloriage n°${i} — En cours${hasCode ? " (code couleur enregistré)" : ""}`
             : `Coloriage n°${i} — Non commencé`;
@@ -3519,7 +3627,7 @@
             </div>
             <p style="font-size:0.84rem; color:var(--muted);">
               ${canEdit
-                ? "Clique sur une pastille pour choisir « Coloriage fini » ou « Coloriage en cours », ou gérer un en-cours / code couleur :"
+                ? "Clique sur une pastille pour marquer « Coloriage fini » (avec photo Drive & origine) ou « Coloriage en cours », ou gérer un coloriage existant :"
                 : "Consultation seule (bibliothèque de " + book.owner + ")."}
             </p>
             <div class="tracker-legend">
@@ -3542,8 +3650,14 @@
       const book = appState.livres.find(b => b.id === bookId);
       if (!book) return;
       const status = getPageStatus(book, pageNum);
+      const meta = getCompletedColoringMeta(book, pageNum);
+      const photoUrl = sanitizeDriveUrl(meta.photoUrl);
       const code = getPageColorCode(book, pageNum);
       const statusLabel = status === "done" ? "Coloriage fini" : status === "wip" ? "Coloriage en cours" : "Non commencé";
+
+      const originLine = meta.originName
+        ? `Origine : <strong>${escapeHtml(meta.originName)}</strong>`
+        : (meta.originType === "autre" ? `Origine : <strong>Autre</strong>` : "");
 
       const modalRoot = document.getElementById("modal-root");
       modalRoot.innerHTML = `
@@ -3553,7 +3667,13 @@
               <h3>Coloriage n°${pageNum} — ${escapeHtml(book.titre)}</h3>
               <button class="close-modal" onclick="closeModal()">&times;</button>
             </div>
-            <p style="font-size:0.88rem; margin-bottom:10px;">Statut : <strong>${statusLabel}</strong></p>
+            <p style="font-size:0.88rem; margin-bottom:6px;">Statut : <strong>${statusLabel}</strong></p>
+            ${originLine ? `<p style="font-size:0.86rem; color:var(--accent); margin-bottom:10px;">${originLine}</p>` : ""}
+            ${photoUrl ? `
+              <div style="margin-bottom:12px; text-align:center;">
+                <img src="${photoUrl}" alt="Coloriage n°${pageNum}" style="max-height:220px; border-radius:10px; border:1px solid var(--border);" loading="lazy" />
+              </div>
+            ` : ""}
             ${code && code.entries && code.entries.length ? `
               <table class="color-code-table">
                 <thead>
@@ -3586,6 +3706,8 @@
       normalizeUserBook(book);
 
       const status = getPageStatus(book, pageNum);
+      const meta = getCompletedColoringMeta(book, pageNum);
+      const hasPhoto = Boolean(sanitizeDriveUrl(meta.photoUrl));
       const code = getPageColorCode(book, pageNum);
       const hasCode = Boolean(code && Array.isArray(code.entries) && code.entries.length > 0);
       const modalRoot = document.getElementById("modal-root");
@@ -3601,8 +3723,8 @@
               <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
                 Quel statut souhaites-tu donner au coloriage <strong>n°${pageNum}</strong> ?
               </p>
-              <button class="tier-choice-btn done-btn" onclick="markPageDone('${book.id}', ${pageNum})">
-                ✓ Coloriage fini
+              <button class="tier-choice-btn done-btn" onclick="openCompleteColoringModal('${book.id}', ${pageNum})">
+                ✓ Coloriage fini (photo Drive & origine)
               </button>
               <button class="tier-choice-btn wip-btn" onclick="openWipSetupModal('${book.id}', ${pageNum}, false)">
                 ✎ Coloriage en cours
@@ -3624,8 +3746,8 @@
               <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
                 Ce coloriage est actuellement <strong>en cours</strong>${hasCode ? ` (${code.entries.length} couleur${code.entries.length > 1 ? "s" : ""} dans le code couleur)` : ""}.
               </p>
-              <button class="tier-choice-btn done-btn" onclick="markPageDone('${book.id}', ${pageNum})">
-                ✓ Passer en « Coloriage fini »
+              <button class="tier-choice-btn done-btn" onclick="openCompleteColoringModal('${book.id}', ${pageNum})">
+                ✓ Passer en « Coloriage fini » (photo Drive & origine)
               </button>
               <button class="tier-choice-btn wip-btn" onclick="openColorCodeEditorModal('${book.id}', ${pageNum}, 'tracker')">
                 🎨 ${hasCode ? "Voir / Modifier le code couleur" : "Ajouter un code couleur"}
@@ -3640,6 +3762,9 @@
           </div>
         `;
       } else {
+        const originInfo = meta.originName
+          ? ` • Origine : <strong>${escapeHtml(meta.originName)}</strong>`
+          : (meta.originType === "autre" ? ` • Origine : <strong>Autre</strong>` : "");
         modalRoot.innerHTML = `
           <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
             <div class="modal-box">
@@ -3648,8 +3773,11 @@
                 <button class="close-modal" onclick="closeModal()">&times;</button>
               </div>
               <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
-                Ce coloriage est marqué comme <strong>fini</strong>. Que souhaites-tu faire ?
+                Ce coloriage est marqué comme <strong>fini</strong>${originInfo}${hasPhoto ? " • Photo enregistrée" : ""}.
               </p>
+              <button class="tier-choice-btn done-btn" onclick="openCompleteColoringModal('${book.id}', ${pageNum})">
+                🖼️ ${hasPhoto || meta.originName || meta.originType ? "Modifier la photo / l'origine" : "Ajouter une photo ou une origine"}
+              </button>
               <button class="tier-choice-btn wip-btn" onclick="openWipSetupModal('${book.id}', ${pageNum}, true)">
                 ✎ Repasser en « Coloriage en cours »
               </button>
@@ -3668,17 +3796,182 @@
       }
     }
 
-    async function markPageDone(bookId, pageNum) {
+    // MODALE AJOUT / ÉDITION COLORIAGE FINI (PHOTO DRIVE + DISNEY / LICENCE / AUTRE)
+    function openCompleteColoringModal(bookId, pageNum) {
       const book = appState.livres.find(b => b.id === bookId);
       if (!book || currentUser !== book.owner) return;
       normalizeUserBook(book);
 
-      book.wipPages = book.wipPages.filter(p => p !== pageNum);
-      if (!book.completedPages.includes(pageNum)) {
-        book.completedPages.push(pageNum);
-        addRecentActivity(currentUser, "coloriage", book.titre, pageNum);
+      const meta = getCompletedColoringMeta(book, pageNum);
+      draftColoringPhotoUrl = sanitizeDriveUrl(meta.photoUrl);
+
+      const kind = getBookOriginKind(book); // "disney" | "licence" | "autre"
+      const savedType = meta.originType || kind;
+      const savedName = meta.originName || "";
+
+      const isDisneyMode = kind === "disney";
+      const isLicenceMode = kind === "licence";
+      const isAutreBookMode = kind === "autre";
+
+      const defaultSelectVal = isDisneyMode
+        ? (savedType === "autre" ? "autre" : (savedName ? "film" : "film"))
+        : isLicenceMode
+          ? (savedType === "autre" ? "autre" : "licence")
+          : "autre";
+
+      const initialNameInput = defaultSelectVal === "autre" && isAutreBookMode ? savedName : (defaultSelectVal !== "autre" ? savedName : "");
+
+      const modalRoot = document.getElementById("modal-root");
+      modalRoot.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3>Coloriage fini n°${pageNum} — ${escapeHtml(book.titre)}</h3>
+              <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+
+            <div class="form-group">
+              <label>Photo du coloriage fini (glisser-déposer ou charger vers Google Drive)</label>
+              <div class="mini-dropzone"
+                   onclick="document.getElementById('colo-done-file').click()"
+                   ondragover="event.preventDefault(); this.classList.add('dragover')"
+                   ondragleave="this.classList.remove('dragover')"
+                   ondrop="handleColoringPhotoDrop(event)">
+                <div>Glisse la photo de ton coloriage ici ou clique pour choisir une image</div>
+                <div id="colo-photo-preview-box">
+                  ${draftColoringPhotoUrl
+                    ? `<img src="${draftColoringPhotoUrl}" alt="Aperçu coloriage fini" /><div style="font-size:0.78rem; color:var(--accent); margin-top:4px;">Photo enregistrée sur Google Drive</div>`
+                    : `<div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Aucune photo ajoutée (optionnel)</div>`}
+                </div>
+              </div>
+              <input type="file" id="colo-done-file" accept="image/*" style="display:none;" onchange="handleColoringPhotoChange(event)" />
+            </div>
+
+            ${isDisneyMode ? `
+              <div class="form-group">
+                <label for="colo-origin-select">Univers Disney</label>
+                <select id="colo-origin-select" onchange="toggleColoringOriginNameField('disney')">
+                  <option value="film" ${defaultSelectVal === "film" ? "selected" : ""}>Disney (préciser le nom du film)</option>
+                  <option value="autre" ${defaultSelectVal === "autre" ? "selected" : ""}>Autre</option>
+                </select>
+              </div>
+              <div class="form-group" id="colo-origin-name-wrap" style="${defaultSelectVal === "film" ? "" : "display:none;"}">
+                <label for="colo-origin-name">Nom du film Disney</label>
+                <input type="text" id="colo-origin-name" value="${escapeAttr(initialNameInput)}" placeholder="Ex : Raiponce, Le Roi Lion, Encanto..." />
+              </div>
+            ` : isLicenceMode ? `
+              <div class="form-group">
+                <label for="colo-origin-select">Type de licence</label>
+                <select id="colo-origin-select" onchange="toggleColoringOriginNameField('licence')">
+                  <option value="licence" ${defaultSelectVal === "licence" ? "selected" : ""}>Licence (préciser le nom de la licence)</option>
+                  <option value="autre" ${defaultSelectVal === "autre" ? "selected" : ""}>Autre</option>
+                </select>
+              </div>
+              <div class="form-group" id="colo-origin-name-wrap" style="${defaultSelectVal === "licence" ? "" : "display:none;"}">
+                <label for="colo-origin-name">Nom de la licence</label>
+                <input type="text" id="colo-origin-name" value="${escapeAttr(initialNameInput)}" placeholder="Ex : Harry Potter, Stitch, Pokémon..." />
+              </div>
+            ` : `
+              <div class="form-group">
+                <label for="colo-origin-select">Catégorie d'origine</label>
+                <select id="colo-origin-select" onchange="toggleColoringOriginNameField('autre')">
+                  <option value="autre" selected>Autre</option>
+                </select>
+              </div>
+              <div class="form-group" id="colo-origin-name-wrap">
+                <label for="colo-origin-name">Précision (optionnel)</label>
+                <input type="text" id="colo-origin-name" value="${escapeAttr(initialNameInput)}" placeholder="Ex : thème ou illustration (optionnel)" />
+              </div>
+            `}
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
+              <button class="fab-add-book" style="flex:1; justify-content:center;" onclick="confirmCompleteColoring('${book.id}', ${pageNum})">
+                ✓ Valider le coloriage fini
+              </button>
+              <button class="tier-choice-btn" style="margin:0; width:auto;" onclick="openBookTracker('${book.id}')">
+                ← Retour
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleColoringOriginNameField(bookKind) {
+      const sel = document.getElementById("colo-origin-select");
+      const wrap = document.getElementById("colo-origin-name-wrap");
+      if (!sel || !wrap) return;
+      if (bookKind === "autre") {
+        wrap.style.display = "";
+        return;
+      }
+      wrap.style.display = sel.value === "autre" ? "none" : "";
+    }
+
+    async function confirmCompleteColoring(bookId, pageNum) {
+      if (isUploadingImage) {
+        alert("Attends la fin de l'envoi de la photo sur Google Drive.");
+        return;
       }
 
+      const book = appState.livres.find(b => b.id === bookId);
+      if (!book || currentUser !== book.owner) return;
+      normalizeUserBook(book);
+
+      const wasAlreadyDone = book.completedPages.includes(pageNum);
+      const kind = getBookOriginKind(book);
+      const selEl = document.getElementById("colo-origin-select");
+      const nameEl = document.getElementById("colo-origin-name");
+
+      const selectedOption = selEl ? selEl.value : kind;
+      const typedName = nameEl ? nameEl.value.trim() : "";
+
+      let originType = "autre";
+      let originName = "";
+
+      if (kind === "disney") {
+        if (selectedOption === "autre") {
+          originType = "autre";
+          originName = "";
+        } else {
+          originType = "disney";
+          originName = typedName;
+        }
+      } else if (kind === "licence") {
+        if (selectedOption === "autre") {
+          originType = "autre";
+          originName = "";
+        } else {
+          originType = "licence";
+          originName = typedName;
+        }
+      } else {
+        originType = "autre";
+        originName = typedName;
+      }
+
+      const cleanPhoto = sanitizeDriveUrl(draftColoringPhotoUrl);
+      const prevMeta = getCompletedColoringMeta(book, pageNum);
+
+      const filteredColorings = (book.completedColorings || []).filter(c => c.pageNum !== pageNum);
+      filteredColorings.push({
+        pageNum,
+        photoUrl: cleanPhoto,
+        originType,
+        originName,
+        completedAt: prevMeta.completedAt || getTodayIsoLocal()
+      });
+
+      book.completedColorings = filteredColorings.sort((a, b) => a.pageNum - b.pageNum);
+      book.completedPages = book.completedColorings.map(c => c.pageNum);
+      book.wipPages = book.wipPages.filter(p => p !== pageNum);
+
+      if (!wasAlreadyDone) {
+        const extra = originName || (originType === "autre" ? "Autre" : "");
+        addRecentActivity(currentUser, "coloriage", book.titre, pageNum, extra);
+      }
+
+      draftColoringPhotoUrl = "";
       openBookTracker(bookId);
       render();
       await saveState(false);
@@ -3690,6 +3983,7 @@
       normalizeUserBook(book);
 
       book.completedPages = book.completedPages.filter(p => p !== pageNum);
+      book.completedColorings = (book.completedColorings || []).filter(c => c.pageNum !== pageNum);
       book.wipPages = book.wipPages.filter(p => p !== pageNum);
 
       openBookTracker(bookId);
@@ -3734,6 +4028,7 @@
       normalizeUserBook(book);
 
       book.completedPages = book.completedPages.filter(p => p !== pageNum);
+      book.completedColorings = (book.completedColorings || []).filter(c => c.pageNum !== pageNum);
       if (!book.wipPages.includes(pageNum)) {
         book.wipPages.push(pageNum);
       }
@@ -3758,6 +4053,7 @@
 
       book.wipPages = book.wipPages.filter(p => p !== pageNum);
       book.completedPages = book.completedPages.filter(p => p !== pageNum);
+      book.completedColorings = (book.completedColorings || []).filter(c => c.pageNum !== pageNum);
       if (book.colorCodes && typeof book.colorCodes === "object") {
         delete book.colorCodes[String(pageNum)];
         delete book.colorCodes[pageNum];
@@ -3921,6 +4217,7 @@
 
     function closeModal() {
       draftCoverUrl = "";
+      draftColoringPhotoUrl = "";
       document.getElementById("modal-root").innerHTML = "";
     }
 
