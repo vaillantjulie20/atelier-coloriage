@@ -2612,12 +2612,37 @@
       await saveState(false);
     }
 
+    // Normalise le nom d'un univers pour faire correspondre les coloriages aux salles,
+    // sans tenir compte des majuscules, accents ou espaces superflus.
+    function normalizeMuseeUniverseName(value) {
+      return String(value || "")
+        .trim()
+        .toLocaleLowerCase("fr-FR")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    function getWorksForPermanentRoom(room, works) {
+      if (!room) return [];
+      const roomName = normalizeMuseeUniverseName(room.name);
+      const roomTheme = normalizeRoomTheme(room.theme);
+      const expectedType = roomTheme === "Disney" ? "disney"
+        : roomTheme === "Licence" ? "licence" : "autre";
+
+      return (works || []).filter(work =>
+        normalizeMuseeUniverseName(work.originName) === roomName &&
+        work.originType === expectedType
+      );
+    }
+
     function getMuseeDataSummary(scope = museeScope) {
       const books = appState.livres
         .filter(b => scope === "commun" ? (b.owner === "Mathilde" || b.owner === "Julie") : b.owner === scope)
         .map(normalizeUserBook);
 
       const works = [];
+      const allWorks = [];
       books.forEach(book => {
         const total = Math.max(1, Number(book.nbPages) || 50);
         const byPage = new Map((book.completedColorings || []).map(c => [c.pageNum, c]));
@@ -2628,19 +2653,23 @@
         donePages.forEach(pageNum => {
           const meta = byPage.get(pageNum) || {};
           const photoUrl = sanitizeDriveUrl(meta.photoUrl);
-          if (!photoUrl) return;
 
           const code = getPageColorCode(book, pageNum);
-          works.push({
+          const work = {
             bookId: book.id,
             owner: book.owner,
             bookTitle: book.titre,
             pageNum,
             photoUrl,
             originDisplay: formatColoringOriginDisplay(book, meta),
+            originType: meta.originType || getBookOriginKind(book),
+            originName: (meta.originName || "").trim(),
             dateDisplay: formatColoringDateDisplay(book, { ...meta, pageNum }),
             colorCodeEntries: (code && Array.isArray(code.entries)) ? code.entries : []
-          });
+          };
+          allWorks.push(work);
+          // L'exposition temporaire conserve son fonctionnement actuel : photos uniquement.
+          if (photoUrl) works.push(work);
         });
       });
 
@@ -2652,6 +2681,7 @@
         booksCount: books.length,
         worksCount: works.length,
         works,
+        allWorks,
         roomsCount: rooms.length,
         rooms
       };
@@ -4545,6 +4575,17 @@
       const selectedOption = selEl ? selEl.value : kind;
       const typedName = nameEl ? nameEl.value.trim() : "";
 
+      if ((kind === "disney" && selectedOption !== "autre") ||
+          (kind === "licence" && selectedOption !== "autre")) {
+        if (!typedName) {
+          alert(kind === "disney"
+            ? "Merci d'indiquer le nom du film Disney pour rattacher ce coloriage à la bonne salle."
+            : "Merci d'indiquer le nom de la licence pour rattacher ce coloriage à la bonne salle.");
+          if (nameEl) nameEl.focus();
+          return;
+        }
+      }
+
       let originType = "autre";
       let originName = "";
 
@@ -5460,7 +5501,7 @@
         return;
       }
 
-      // 1B-1b. PAGE DÉDIÉE D'UNE SALLE D'EXPOSITION PERMANENTE (IMAGE CLIQUABLE + SUPPRESSION)
+      // 1B-1b. PAGE DÉDIÉE D'UNE SALLE : GALERIE DES COLORIAGES ASSOCIÉS
       if (currentView === "musee-salle") {
         const rooms = getPermanentRoomsForScope(museeScope);
         const currentRoom = rooms.find(r => r.id === activePermanentRoomId)
@@ -5476,7 +5517,33 @@
         museeScope = currentRoom.scope || museeScope;
         const summary = getMuseeDataSummary(museeScope);
         const scopeRooms = summary.rooms || [];
-        const pUrl = sanitizeDriveUrl(currentRoom.photoUrl);
+        const roomWorks = getWorksForPermanentRoom(currentRoom, summary.allWorks);
+        const roomGalleryHtml = roomWorks.length
+          ? `<div class="expo-grid">
+              ${roomWorks.map(work => `
+                <div class="expo-card">
+                  <div class="expo-artwork">
+                    ${work.photoUrl
+                      ? `<img src="${work.photoUrl}" alt="${escapeAttr(work.bookTitle)} — n°${work.pageNum}" loading="lazy" />`
+                      : `<div style="color:var(--muted); font-size:0.9rem; text-align:center; padding:16px;">🖍️<br>Photo non enregistrée</div>`}
+                  </div>
+                  <div>
+                    <div class="expo-title">${escapeHtml(work.bookTitle)}</div>
+                    <div class="expo-sub">Coloriage n°${work.pageNum} • ${escapeHtml(work.owner)}</div>
+                  </div>
+                  <button type="button"
+                          class="expo-info-btn"
+                          onclick="openExpoWorkInfoModal('${work.bookId}', ${work.pageNum})">
+                    <span>ℹ️</span>
+                    <span>Informations</span>
+                  </button>
+                </div>
+              `).join("")}
+            </div>`
+          : `<div class="placeholder-section">
+              Aucun coloriage n'est encore associé à la salle « ${escapeHtml(currentRoom.name)} ».
+              <br>Pour l'ajouter, indique « ${escapeHtml(currentRoom.name)} » comme nom de film Disney ou de licence lors de l'enregistrement du coloriage fini.
+             </div>`;
 
         const tabsBarHtml = `
           <div class="rooms-tabs-bar" role="tablist" aria-label="Salles de l'exposition permanente">
@@ -5503,12 +5570,10 @@
 
             ${tabsBarHtml}
 
-            <div class="room-page-canvas"
-                 ${pUrl ? `onclick="openRoomLightboxModal('${currentRoom.id}')"` : ""}>
-              ${pUrl
-                ? `<img src="${pUrl}" alt="" loading="lazy" />`
-                : `<div style="color:var(--muted); font-size:1rem;">🏛️</div>`}
+            <div class="musee-scope-summary" style="margin:14px 0 18px;">
+              <strong>${roomWorks.length}</strong> coloriage${roomWorks.length > 1 ? "s" : ""} dans cette salle
             </div>
+            ${roomGalleryHtml}
 
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px;">
               <button type="button" class="tier-choice-btn danger-btn" style="margin:0; width:auto;" onclick="deletePermanentRoom('${currentRoom.id}')">
