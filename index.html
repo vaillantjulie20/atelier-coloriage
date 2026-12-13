@@ -556,51 +556,6 @@
       gap: 18px;
     }
 
-    .rooms-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 18px;
-      margin-top: 8px;
-    }
-
-    .room-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .room-card:hover {
-      border-color: var(--primary);
-      transform: translateY(-2px);
-      background: var(--primary-soft);
-    }
-
-    .room-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .room-card-title {
-      font-weight: 700;
-      font-size: 1.02rem;
-      color: var(--text);
-    }
-
-    .room-card-count {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
     .art-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -609,12 +564,6 @@
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      cursor: pointer;
-      transition: transform 0.2s ease;
-    }
-
-    .art-card:hover {
-      transform: translateY(-3px);
     }
 
     .art-img {
@@ -622,6 +571,7 @@
       aspect-ratio: 4 / 5;
       object-fit: cover;
       background: var(--bg);
+      cursor: pointer;
     }
 
     .art-body {
@@ -847,14 +797,11 @@
 
   <section id="view-museum" class="hidden">
     <div class="view-header">
-      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:12px;">
         <button class="btn-back" onclick="goHome()">← Accueil</button>
         <h1 style="font-size:1.35rem;">🏛️ Le Musée</h1>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn-secondary" onclick="openAddRoomModal()">+ Nouvelle salle</button>
-        <button class="btn-small" onclick="openAddMuseumModal()">+ Ajouter une œuvre au musée</button>
-      </div>
+      <button class="btn-small" onclick="openAddMuseumModal()">+ Ajouter une œuvre au musée</button>
     </div>
 
     <div class="museum-tabs">
@@ -862,30 +809,7 @@
       <button id="tab-perm" class="filter-pill" onclick="switchMuseumTab('perm')">Exposition permanente</button>
     </div>
 
-    <div id="museum-temp-section">
-      <div id="museum-grid" class="museum-grid"></div>
-    </div>
-
-    <div id="museum-perm-section" class="hidden">
-      <p class="book-meta" style="margin-bottom:12px;">Clique sur une salle pour voir tous les coloriages liés à cet univers.</p>
-      <div id="museum-rooms-grid" class="rooms-grid"></div>
-      <div id="museum-perm-unassigned-wrap" class="hidden" style="margin-top:22px;">
-        <h3 style="font-size:1rem; color:var(--muted); margin-bottom:12px;">Autres œuvres permanentes</h3>
-        <div id="museum-perm-grid" class="museum-grid"></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="view-museum-room" class="hidden">
-    <div class="view-header">
-      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <button class="btn-back" onclick="openMuseumView()">← Retour au Musée</button>
-        <h1 id="room-view-title" style="font-size:1.35rem;">Salle</h1>
-      </div>
-      <button class="btn-small" onclick="openAddMuseumModal(currentMuseumRoomId)">+ Ajouter un coloriage à la salle</button>
-    </div>
-    <p id="room-view-subtitle" class="book-meta" style="margin-bottom:14px;"></p>
-    <div id="room-art-grid" class="museum-grid"></div>
+    <div id="museum-grid" class="museum-grid"></div>
   </section>
 
   <div id="page-modal" class="modal-backdrop" onclick="if(event.target===this) closePageModal()">
@@ -910,13 +834,9 @@
           🗑️ Supprimer la photo du coloriage fini
         </button>
         <label style="display:flex; align-items:center; gap:8px; font-size:0.88rem; cursor:pointer;">
-          <input type="checkbox" id="send-to-museum-checkbox" onchange="togglePageMuseumRoomSelect()" />
-          Exposer dans le Musée
+          <input type="checkbox" id="send-to-museum-checkbox" />
+          Exposer dans le Musée (Exposition temporaire)
         </label>
-        <div id="page-museum-dest-wrap" class="form-group hidden">
-          <label>Destination dans le Musée</label>
-          <select id="page-museum-dest-select"></select>
-        </div>
       </div>
 
       <button id="btn-save-page-modal" class="btn-small" onclick="savePageModal()">Enregistrer</button>
@@ -947,20 +867,6 @@
     </div>
   </div>
 
-  <div id="room-modal" class="modal-backdrop" onclick="if(event.target===this) closeRoomModal()">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Nouvelle salle d'exposition</h3>
-        <button class="modal-close" onclick="closeRoomModal()">✕</button>
-      </div>
-      <div class="form-group">
-        <label>Nom de la salle / univers</label>
-        <input type="text" id="room-name-input" placeholder="Ex: Raiponce" onkeydown="if(event.key==='Enter') saveRoomModal()" />
-      </div>
-      <button class="btn-small" onclick="saveRoomModal()">Créer la salle</button>
-    </div>
-  </div>
-
   <div id="museum-modal" class="modal-backdrop" onclick="if(event.target===this) closeMuseumModal()">
     <div class="modal">
       <div class="modal-header">
@@ -969,11 +875,14 @@
       </div>
       <div class="form-group">
         <label>Titre / description</label>
-        <input type="text" id="museum-title-input" placeholder="Ex: Lanterne flottante" />
+        <input type="text" id="museum-title-input" placeholder="Ex: Page 14 - Château" />
       </div>
       <div class="form-group">
-        <label>Salle / exposition</label>
-        <select id="museum-room-select"></select>
+        <label>Salle</label>
+        <select id="museum-room-select">
+          <option value="temp">Exposition temporaire</option>
+          <option value="perm">Exposition permanente</option>
+        </select>
       </div>
       <div class="form-group">
         <label>Photo de l'œuvre</label>
@@ -982,18 +891,6 @@
         <img id="museum-photo-preview" class="modal-photo-preview hidden" alt="Aperçu œuvre" />
       </div>
       <button id="btn-save-museum-modal" class="btn-small" onclick="saveMuseumModal()">Exposer</button>
-    </div>
-  </div>
-
-  <div id="art-detail-modal" class="modal-backdrop" onclick="if(event.target===this) closeArtDetailModal()">
-    <div class="modal" style="max-width:540px;">
-      <div class="modal-header">
-        <h3 id="art-detail-title">Détails du coloriage</h3>
-        <button class="modal-close" onclick="closeArtDetailModal()">✕</button>
-      </div>
-      <img id="art-detail-img" class="modal-photo-preview" style="max-height:320px; cursor:pointer;" alt="Aperçu coloriage" />
-      <div id="art-detail-meta" style="display:flex; flex-direction:column; gap:6px; font-size:0.9rem; color:var(--muted);"></div>
-      <div id="art-detail-actions" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;"></div>
     </div>
   </div>
 
@@ -1061,9 +958,7 @@
         },
         museum: {
           temp: [],
-          perm: [],
-          rooms: [],
-          roomArtworks: {}
+          perm: []
         },
         activity: [],
         updatedAt: 0
@@ -1081,7 +976,6 @@
     let editingBookMode = false;
     let tempBookCoverData = null;
     let currentMuseumTab = "temp";
-    let currentMuseumRoomId = null;
     let tempMuseumPhotoData = null;
     let isDirty = false;
     let isSyncing = false;
@@ -1104,9 +998,7 @@
         },
         museum: {
           temp: Array.isArray(raw.museum?.temp) ? raw.museum.temp : [],
-          perm: Array.isArray(raw.museum?.perm) ? raw.museum.perm : [],
-          rooms: Array.isArray(raw.museum?.rooms) ? raw.museum.rooms : [],
-          roomArtworks: raw.museum?.roomArtworks && typeof raw.museum.roomArtworks === "object" ? raw.museum.roomArtworks : {}
+          perm: Array.isArray(raw.museum?.perm) ? raw.museum.perm : []
         },
         activity: Array.isArray(raw.activity) ? raw.activity : [],
         updatedAt: Number(raw.updatedAt) || 0
@@ -1313,7 +1205,7 @@
     }
 
     function hideAllViews() {
-      ["view-home", "view-books", "view-book-detail", "view-museum", "view-museum-room"].forEach((id) => {
+      ["view-home", "view-books", "view-book-detail", "view-museum"].forEach((id) => {
         document.getElementById(id).classList.add("hidden");
       });
     }
@@ -1337,13 +1229,6 @@
       hideAllViews();
       document.getElementById("view-museum").classList.remove("hidden");
       renderMuseum();
-    }
-
-    function openMuseumRoom(roomId) {
-      currentMuseumRoomId = roomId;
-      hideAllViews();
-      document.getElementById("view-museum-room").classList.remove("hidden");
-      renderMuseumRoom();
     }
 
     function renderHome() {
@@ -1588,63 +1473,20 @@
       }
     }
 
-    function ensureMuseumShape() {
-      if (!appState.museum) appState.museum = {};
-      if (!Array.isArray(appState.museum.temp)) appState.museum.temp = [];
-      if (!Array.isArray(appState.museum.perm)) appState.museum.perm = [];
-      if (!Array.isArray(appState.museum.rooms)) appState.museum.rooms = [];
-      if (!appState.museum.roomArtworks || typeof appState.museum.roomArtworks !== "object") {
-        appState.museum.roomArtworks = {};
-      }
-    }
-
-    function findPageMuseumPlacement(bookId, pageNum) {
-      ensureMuseumShape();
-      const inTemp = appState.museum.temp.find((a) => a.bookId === bookId && Number(a.pageNum) === Number(pageNum));
-      if (inTemp) return { location: "temp", art: inTemp };
-
-      const inPerm = appState.museum.perm.find((a) => a.bookId === bookId && Number(a.pageNum) === Number(pageNum));
-      if (inPerm) return { location: "perm", art: inPerm };
-
-      for (const room of appState.museum.rooms) {
-        const list = appState.museum.roomArtworks[room.id] || [];
-        const found = list.find((a) => a.bookId === bookId && Number(a.pageNum) === Number(pageNum));
-        if (found) return { location: `room:${room.id}`, art: found };
-      }
-      return null;
+    function isPageInMuseum(bookId, pageNum) {
+      const inTemp = (appState.museum?.temp || []).some((a) => a.bookId === bookId && Number(a.pageNum) === Number(pageNum));
+      const inPerm = (appState.museum?.perm || []).some((a) => a.bookId === bookId && Number(a.pageNum) === Number(pageNum));
+      return inTemp || inPerm;
     }
 
     function removePageFromMuseum(bookId, pageNum) {
-      ensureMuseumShape();
-      appState.museum.temp = appState.museum.temp.filter(
+      if (!appState.museum) appState.museum = { temp: [], perm: [] };
+      appState.museum.temp = (appState.museum.temp || []).filter(
         (a) => !(a.bookId === bookId && Number(a.pageNum) === Number(pageNum))
       );
-      appState.museum.perm = appState.museum.perm.filter(
+      appState.museum.perm = (appState.museum.perm || []).filter(
         (a) => !(a.bookId === bookId && Number(a.pageNum) === Number(pageNum))
       );
-      Object.keys(appState.museum.roomArtworks).forEach((roomId) => {
-        appState.museum.roomArtworks[roomId] = (appState.museum.roomArtworks[roomId] || []).filter(
-          (a) => !(a.bookId === bookId && Number(a.pageNum) === Number(pageNum))
-        );
-      });
-    }
-
-    function populatePageMuseumDestinations(selectedValue = "temp") {
-      ensureMuseumShape();
-      const sel = document.getElementById("page-museum-dest-select");
-      sel.innerHTML = `<option value="temp">Exposition temporaire</option>`;
-      appState.museum.rooms.forEach((room) => {
-        const opt = document.createElement("option");
-        opt.value = `room:${room.id}`;
-        opt.textContent = `Salle : ${room.name}`;
-        sel.appendChild(opt);
-      });
-      sel.value = [...sel.options].some((o) => o.value === selectedValue) ? selectedValue : "temp";
-    }
-
-    function togglePageMuseumRoomSelect() {
-      const checked = document.getElementById("send-to-museum-checkbox").checked;
-      document.getElementById("page-museum-dest-wrap").classList.toggle("hidden", !checked);
     }
 
     function openPageModal(pageNum) {
@@ -1658,12 +1500,7 @@
       document.getElementById("modal-page-title").textContent = `${book.title} — Page ${pageNum}`;
       document.getElementById("done-photo-input").value = "";
       document.getElementById("done-upload-status").classList.add("hidden");
-
-      const placement = findPageMuseumPlacement(book.id, pageNum);
-      const cb = document.getElementById("send-to-museum-checkbox");
-      cb.checked = Boolean(placement);
-      populatePageMuseumDestinations(placement ? placement.location : "temp");
-      togglePageMuseumRoomSelect();
+      document.getElementById("send-to-museum-checkbox").checked = isPageInMuseum(book.id, pageNum);
 
       updatePageModalUI();
       document.getElementById("page-modal").classList.add("open");
@@ -1694,7 +1531,7 @@
       if (modalSelectedStatus === "done") {
         doneSection.classList.remove("hidden");
         const hasExistingOrNewPhoto = Boolean(modalTempPhoto);
-        const alreadyInMuseum = book && modalPageNum ? Boolean(findPageMuseumPlacement(book.id, modalPageNum)) : false;
+        const alreadyInMuseum = book && modalPageNum ? isPageInMuseum(book.id, modalPageNum) : false;
 
         if (modalTempPhoto) {
           preview.src = modalTempPhoto;
@@ -1751,7 +1588,6 @@
       modalDeletePhotoRequested = true;
       document.getElementById("done-photo-input").value = "";
       document.getElementById("send-to-museum-checkbox").checked = false;
-      togglePageMuseumRoomSelect();
       updatePageModalUI();
     }
 
@@ -1759,9 +1595,9 @@
       const book = getCurrentBook();
       if (!book || modalPageNum === null) return;
 
-      ensureMuseumShape();
       if (!book.pages) book.pages = {};
       if (!book.finishedPhotos) book.finishedPhotos = {};
+      if (!appState.museum) appState.museum = { temp: [], perm: [] };
 
       const previousPhotoUrl = book.finishedPhotos[modalPageNum] || null;
       book.pages[modalPageNum] = modalSelectedStatus;
@@ -1780,29 +1616,30 @@
             book.finishedPhotos[modalPageNum] = modalTempPhoto;
           }
           const sendToMuseum = document.getElementById("send-to-museum-checkbox").checked;
-          removePageFromMuseum(book.id, modalPageNum);
           if (sendToMuseum) {
-            const destVal = document.getElementById("page-museum-dest-select").value || "temp";
             const photoToUse = book.finishedPhotos[modalPageNum] || DEFAULT_COVER;
-            const artObj = {
-              id: `art-${Date.now()}`,
-              bookId: book.id,
-              bookTitle: book.title,
-              pageNum: modalPageNum,
-              title: `${book.title} — Page ${modalPageNum}`,
-              author: appState.currentUser,
-              addedAt: new Date().toLocaleDateString("fr-FR"),
-              photo: photoToUse
-            };
-            if (destVal.startsWith("room:")) {
-              const roomId = destVal.slice(5);
-              if (!Array.isArray(appState.museum.roomArtworks[roomId])) {
-                appState.museum.roomArtworks[roomId] = [];
-              }
-              appState.museum.roomArtworks[roomId].unshift(artObj);
+            const existingTemp = appState.museum.temp.find(
+              (item) => item.bookId === book.id && Number(item.pageNum) === Number(modalPageNum)
+            );
+            const existingPerm = appState.museum.perm.find(
+              (item) => item.bookId === book.id && Number(item.pageNum) === Number(modalPageNum)
+            );
+            if (existingTemp) {
+              existingTemp.photo = photoToUse;
+            } else if (existingPerm) {
+              existingPerm.photo = photoToUse;
             } else {
-              appState.museum.temp.unshift(artObj);
+              appState.museum.temp.unshift({
+                id: `art-${Date.now()}`,
+                bookId: book.id,
+                pageNum: modalPageNum,
+                title: `${book.title} — Page ${modalPageNum}`,
+                author: appState.currentUser,
+                photo: photoToUse
+              });
             }
+          } else {
+            removePageFromMuseum(book.id, modalPageNum);
           }
         }
       } else {
@@ -1915,15 +1752,10 @@
       const ok = confirm(`Supprimer définitivement le livre « ${book.title} » ?`);
       if (!ok) return;
 
-      ensureMuseumShape();
-      appState.museum.temp = appState.museum.temp.filter((a) => a.bookId !== book.id);
-      appState.museum.perm = appState.museum.perm.filter((a) => a.bookId !== book.id);
-      Object.keys(appState.museum.roomArtworks).forEach((roomId) => {
-        appState.museum.roomArtworks[roomId] = (appState.museum.roomArtworks[roomId] || []).filter(
-          (a) => a.bookId !== book.id
-        );
-      });
-
+      if (appState.museum) {
+        appState.museum.temp = (appState.museum.temp || []).filter((a) => a.bookId !== book.id);
+        appState.museum.perm = (appState.museum.perm || []).filter((a) => a.bookId !== book.id);
+      }
       appState.books[currentCategory] = (appState.books[currentCategory] || []).filter((b) => b.id !== book.id);
 
       addActivity(`Livre supprimé : "${book.title}"`);
@@ -1931,200 +1763,55 @@
       openBooksView(currentCategory);
     }
 
-    function openAddRoomModal() {
-      document.getElementById("room-name-input").value = "";
-      document.getElementById("room-modal").classList.add("open");
-    }
-
-    function closeRoomModal() {
-      document.getElementById("room-modal").classList.remove("open");
-    }
-
-    function saveRoomModal() {
-      ensureMuseumShape();
-      const name = document.getElementById("room-name-input").value.trim();
-      if (!name) {
-        alert("Merci d'indiquer un nom de salle.");
-        return;
-      }
-      const id = `room-${Date.now()}`;
-      appState.museum.rooms.push({ id, name });
-      if (!Array.isArray(appState.museum.roomArtworks[id])) {
-        appState.museum.roomArtworks[id] = [];
-      }
-      addActivity(`Nouvelle salle : "${name}"`);
-      closeRoomModal();
-      markDirty();
-      switchMuseumTab("perm");
-    }
-
-    function deleteRoom(roomId, ev) {
-      if (ev) ev.stopPropagation();
-      ensureMuseumShape();
-      const room = appState.museum.rooms.find((r) => r.id === roomId);
-      if (!room) return;
-      const ok = confirm(`Supprimer la salle « ${room.name} » ?`);
-      if (!ok) return;
-
-      appState.museum.rooms = appState.museum.rooms.filter((r) => r.id !== roomId);
-      delete appState.museum.roomArtworks[roomId];
-      addActivity(`Salle supprimée : "${room.name}"`);
-      markDirty();
-      renderMuseum();
-    }
-
     function switchMuseumTab(tab) {
       currentMuseumTab = tab;
       document.getElementById("tab-temp").classList.toggle("active", tab === "temp");
       document.getElementById("tab-perm").classList.toggle("active", tab === "perm");
-      document.getElementById("museum-temp-section").classList.toggle("hidden", tab !== "temp");
-      document.getElementById("museum-perm-section").classList.toggle("hidden", tab !== "perm");
       renderMuseum();
     }
 
-    function getRoomArtworks(roomId) {
-      ensureMuseumShape();
-      return Array.isArray(appState.museum.roomArtworks[roomId]) ? appState.museum.roomArtworks[roomId] : [];
-    }
-
     function renderMuseum() {
-      ensureMuseumShape();
-
-      if (currentMuseumTab === "temp") {
-        const grid = document.getElementById("museum-grid");
-        grid.innerHTML = "";
-        const items = appState.museum.temp || [];
-        if (!items.length) {
-          grid.innerHTML = `<p class="book-meta">Aucune œuvre exposée dans l'exposition temporaire pour le moment.</p>`;
-          return;
-        }
-        items.forEach((art, idx) => {
-          const card = document.createElement("div");
-          card.className = "art-card";
-          card.onclick = () => openArtDetailModal("temp", idx, art);
-          card.innerHTML = `
-            <img class="art-img" src="${art.photo || DEFAULT_COVER}" alt="${escapeHtml(art.title)}" />
-            <div class="art-body">
-              <div class="art-title">${escapeHtml(art.title)}</div>
-              <div class="art-sub">Exposé par ${escapeHtml(art.author || "Mathilde & Julie")}</div>
-            </div>
-          `;
-          grid.appendChild(card);
-        });
-      } else {
-        const roomsGrid = document.getElementById("museum-rooms-grid");
-        roomsGrid.innerHTML = "";
-        const rooms = appState.museum.rooms || [];
-
-        if (!rooms.length) {
-          roomsGrid.innerHTML = `<p class="book-meta">Aucune salle créée pour le moment. Clique sur « + Nouvelle salle » (ex: Raiponce).</p>`;
-        } else {
-          rooms.forEach((room) => {
-            const count = getRoomArtworks(room.id).length;
-            const card = document.createElement("div");
-            card.className = "room-card";
-            card.onclick = () => openMuseumRoom(room.id);
-            card.innerHTML = `
-              <div class="room-card-top">
-                <span style="font-size:1.3rem;">🚪</span>
-                <button class="todo-del" title="Supprimer la salle" onclick="deleteRoom('${room.id}', event)">✕</button>
-              </div>
-              <div>
-                <div class="room-card-title">${escapeHtml(room.name)}</div>
-                <div class="room-card-count">${count} coloriage${count > 1 ? "s" : ""} →</div>
-              </div>
-            `;
-            roomsGrid.appendChild(card);
-          });
-        }
-
-        const permItems = appState.museum.perm || [];
-        const permWrap = document.getElementById("museum-perm-unassigned-wrap");
-        const permGrid = document.getElementById("museum-perm-grid");
-        permGrid.innerHTML = "";
-        if (permItems.length) {
-          permWrap.classList.remove("hidden");
-          permItems.forEach((art, idx) => {
-            const card = document.createElement("div");
-            card.className = "art-card";
-            card.onclick = () => openArtDetailModal("perm", idx, art);
-            card.innerHTML = `
-              <img class="art-img" src="${art.photo || DEFAULT_COVER}" alt="${escapeHtml(art.title)}" />
-              <div class="art-body">
-                <div class="art-title">${escapeHtml(art.title)}</div>
-                <div class="art-sub">Exposé par ${escapeHtml(art.author || "Mathilde & Julie")}</div>
-              </div>
-            `;
-            permGrid.appendChild(card);
-          });
-        } else {
-          permWrap.classList.add("hidden");
-        }
-      }
-    }
-
-    function renderMuseumRoom() {
-      ensureMuseumShape();
-      const room = (appState.museum.rooms || []).find((r) => r.id === currentMuseumRoomId);
-      const titleEl = document.getElementById("room-view-title");
-      const subEl = document.getElementById("room-view-subtitle");
-      const grid = document.getElementById("room-art-grid");
-
-      titleEl.textContent = room ? `🚪 ${room.name}` : "🚪 Salle du musée";
-      const items = getRoomArtworks(currentMuseumRoomId);
-      subEl.textContent = `${items.length} coloriage${items.length > 1 ? "s" : ""} dans cette salle. Clique sur un coloriage pour voir ses informations.`;
-
+      if (!appState.museum) appState.museum = { temp: [], perm: [] };
+      const grid = document.getElementById("museum-grid");
       grid.innerHTML = "";
+      const items = appState.museum[currentMuseumTab] || [];
+
       if (!items.length) {
-        grid.innerHTML = `<p class="book-meta">Aucun coloriage exposé dans cette salle pour le moment.</p>`;
+        grid.innerHTML = `<p class="book-meta">Aucune œuvre exposée dans cette salle pour le moment.</p>`;
         return;
       }
 
-      items.forEach((art, idx) => {
+      items.forEach((art) => {
         const card = document.createElement("div");
         card.className = "art-card";
-        card.onclick = () => openArtDetailModal("room", idx, art, currentMuseumRoomId);
+
+        const moveBtnLabel =
+          currentMuseumTab === "temp"
+            ? "🏛️ Passer en permanente"
+            : "⏳ Remettre en temporaire";
+
         card.innerHTML = `
-          <img class="art-img" src="${art.photo || DEFAULT_COVER}" alt="${escapeHtml(art.title)}" />
+          <img class="art-img" src="${art.photo || DEFAULT_COVER}" alt="${escapeHtml(art.title)}" onclick="openLightbox('${escapeAttr(art.title)}', '${escapeAttr(art.photo || DEFAULT_COVER)}')" />
           <div class="art-body">
             <div class="art-title">${escapeHtml(art.title)}</div>
-            <div class="art-sub">${art.bookTitle ? escapeHtml(art.bookTitle) + (art.pageNum ? " · Page " + art.pageNum : "") : "Exposé par " + escapeHtml(art.author || "Mathilde & Julie")}</div>
+            <div class="art-sub">Exposé par ${escapeHtml(art.author || "Mathilde & Julie")}</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+              <button class="btn-secondary" style="font-size:0.78rem; padding:5px 9px;" onclick="toggleMuseumRoom('${art.id}')">${moveBtnLabel}</button>
+              <button class="btn-danger-soft" style="font-size:0.78rem; padding:5px 9px;" onclick="deleteMuseumArt('${art.id}')">Retirer</button>
+            </div>
           </div>
         `;
         grid.appendChild(card);
       });
     }
 
-    function openAddMuseumModal(presetRoomId = null) {
-      ensureMuseumShape();
+    function openAddMuseumModal() {
       tempMuseumPhotoData = null;
       document.getElementById("museum-title-input").value = "";
+      document.getElementById("museum-room-select").value = currentMuseumTab;
       document.getElementById("museum-photo-file").value = "";
       document.getElementById("museum-upload-status").classList.add("hidden");
-      const prev = document.getElementById("museum-photo-preview");
-      prev.src = "";
-      prev.classList.add("hidden");
-
-      const sel = document.getElementById("museum-room-select");
-      sel.innerHTML = `
-        <option value="temp">Exposition temporaire</option>
-        <option value="perm">Exposition permanente (générale)</option>
-      `;
-      appState.museum.rooms.forEach((room) => {
-        const opt = document.createElement("option");
-        opt.value = `room:${room.id}`;
-        opt.textContent = `Salle : ${room.name}`;
-        sel.appendChild(opt);
-      });
-
-      if (presetRoomId) {
-        sel.value = `room:${presetRoomId}`;
-      } else if (currentMuseumTab === "perm") {
-        sel.value = "perm";
-      } else {
-        sel.value = "temp";
-      }
-
+      document.getElementById("museum-photo-preview").classList.add("hidden");
       document.getElementById("museum-modal").classList.add("open");
     }
 
@@ -2156,144 +1843,50 @@
     }
 
     function saveMuseumModal() {
-      ensureMuseumShape();
+      if (!appState.museum) appState.museum = { temp: [], perm: [] };
       const title = document.getElementById("museum-title-input").value.trim() || "Œuvre sans titre";
-      const dest = document.getElementById("museum-room-select").value;
+      const room = document.getElementById("museum-room-select").value;
       const photo = tempMuseumPhotoData || DEFAULT_COVER;
 
-      const artObj = {
+      appState.museum[room].unshift({
         id: `art-${Date.now()}`,
         title,
         author: appState.currentUser,
-        addedAt: new Date().toLocaleDateString("fr-FR"),
         photo
-      };
+      });
 
       addActivity(`Ajout au musée : "${title}"`);
       closeMuseumModal();
-
-      if (dest.startsWith("room:")) {
-        const roomId = dest.slice(5);
-        if (!Array.isArray(appState.museum.roomArtworks[roomId])) {
-          appState.museum.roomArtworks[roomId] = [];
-        }
-        appState.museum.roomArtworks[roomId].unshift(artObj);
-        markDirty();
-        if (!document.getElementById("view-museum-room").classList.contains("hidden") && currentMuseumRoomId === roomId) {
-          renderMuseumRoom();
-        } else {
-          openMuseumRoom(roomId);
-        }
-      } else if (dest === "perm") {
-        appState.museum.perm.unshift(artObj);
-        markDirty();
-        switchMuseumTab("perm");
-      } else {
-        appState.museum.temp.unshift(artObj);
-        markDirty();
-        switchMuseumTab("temp");
-      }
+      markDirty();
+      currentMuseumTab = room;
+      switchMuseumTab(room);
     }
 
-    function openArtDetailModal(source, index, explicitArt = null, roomId = null) {
-      ensureMuseumShape();
-      let art = explicitArt;
-      if (!art) {
-        if (source === "temp") art = appState.museum.temp[index];
-        else if (source === "perm") art = appState.museum.perm[index];
-        else if (source === "room") art = (appState.museum.roomArtworks[roomId || currentMuseumRoomId] || [])[index];
-      }
-      if (!art) return;
-
-      document.getElementById("art-detail-title").textContent = art.title || "Coloriage";
-      const img = document.getElementById("art-detail-img");
-      img.src = art.photo || DEFAULT_COVER;
-      img.onclick = () => openLightbox(art.title || "Coloriage", art.photo || DEFAULT_COVER);
-
-      const lines = [];
-      if (art.bookTitle) lines.push(`<div><strong>Livre :</strong> ${escapeHtml(art.bookTitle)}</div>`);
-      if (art.pageNum) lines.push(`<div><strong>Page :</strong> ${escapeHtml(String(art.pageNum))}</div>`);
-      if (art.author) lines.push(`<div><strong>Ajouté par :</strong> ${escapeHtml(art.author)}</div>`);
-      if (art.addedAt) lines.push(`<div><strong>Date :</strong> ${escapeHtml(art.addedAt)}</div>`);
-      if (source === "temp") lines.push(`<div><strong>Section :</strong> Exposition temporaire</div>`);
-      else if (source === "perm") lines.push(`<div><strong>Section :</strong> Exposition permanente</div>`);
-      else if (source === "room") {
-        const targetRoomId = roomId || currentMuseumRoomId;
-        const r = appState.museum.rooms.find((rm) => rm.id === targetRoomId);
-        lines.push(`<div><strong>Salle :</strong> ${escapeHtml(r ? r.name : "Exposition permanente")}</div>`);
-      }
-      document.getElementById("art-detail-meta").innerHTML = lines.join("");
-
-      const actions = document.getElementById("art-detail-actions");
-      actions.innerHTML = "";
-
-      if (source === "temp") {
-        const btnToPerm = document.createElement("button");
-        btnToPerm.className = "btn-secondary";
-        btnToPerm.textContent = "🏛️ Passer en permanente";
-        btnToPerm.onclick = () => {
-          const idx = appState.museum.temp.findIndex((a) => a.id === art.id);
-          if (idx !== -1) {
-            const [moved] = appState.museum.temp.splice(idx, 1);
-            appState.museum.perm.unshift(moved);
-            addActivity(`Déplacé en permanente : "${moved.title}"`);
-            markDirty();
-            closeArtDetailModal();
-            renderMuseum();
-          }
-        };
-        actions.appendChild(btnToPerm);
-      } else if (source === "perm") {
-        const btnToTemp = document.createElement("button");
-        btnToTemp.className = "btn-secondary";
-        btnToTemp.textContent = "⏳ Remettre en temporaire";
-        btnToTemp.onclick = () => {
-          const idx = appState.museum.perm.findIndex((a) => a.id === art.id);
-          if (idx !== -1) {
-            const [moved] = appState.museum.perm.splice(idx, 1);
-            appState.museum.temp.unshift(moved);
-            addActivity(`Remis en temporaire : "${moved.title}"`);
-            markDirty();
-            closeArtDetailModal();
-            renderMuseum();
-          }
-        };
-        actions.appendChild(btnToTemp);
-      }
-
-      const btnRemove = document.createElement("button");
-      btnRemove.className = "btn-danger-soft";
-      btnRemove.textContent = "Retirer du musée";
-      btnRemove.onclick = () => {
-        if (source === "room") {
-          const targetRoomId = roomId || currentMuseumRoomId;
-          const list = appState.museum.roomArtworks[targetRoomId] || [];
-          const removed = list.find((a) => a.id === art.id);
-          appState.museum.roomArtworks[targetRoomId] = list.filter((a) => a.id !== art.id);
-          if (removed && !removed.bookId && removed.photo) deleteDriveImageIfNeeded(removed.photo);
-          addActivity(`Retiré de la salle : "${art.title}"`);
-          markDirty();
-          closeArtDetailModal();
-          renderMuseumRoom();
-        } else {
-          const arr = source === "temp" ? appState.museum.temp : appState.museum.perm;
-          const removed = arr.find((a) => a.id === art.id);
-          if (source === "temp") appState.museum.temp = arr.filter((a) => a.id !== art.id);
-          else appState.museum.perm = arr.filter((a) => a.id !== art.id);
-          if (removed && !removed.bookId && removed.photo) deleteDriveImageIfNeeded(removed.photo);
-          addActivity(`Retiré du musée : "${art.title}"`);
-          markDirty();
-          closeArtDetailModal();
-          renderMuseum();
-        }
-      };
-      actions.appendChild(btnRemove);
-
-      document.getElementById("art-detail-modal").classList.add("open");
+    function toggleMuseumRoom(artId) {
+      if (!appState.museum) appState.museum = { temp: [], perm: [] };
+      const fromTab = currentMuseumTab;
+      const toTab = fromTab === "temp" ? "perm" : "temp";
+      const idx = appState.museum[fromTab].findIndex((a) => a.id === artId);
+      if (idx === -1) return;
+      const [moved] = appState.museum[fromTab].splice(idx, 1);
+      appState.museum[toTab].unshift(moved);
+      addActivity(`Déplacé au musée : "${moved.title}"`);
+      markDirty();
+      renderMuseum();
     }
 
-    function closeArtDetailModal() {
-      document.getElementById("art-detail-modal").classList.remove("open");
+    function deleteMuseumArt(artId) {
+      if (!appState.museum) appState.museum = { temp: [], perm: [] };
+      const idx = appState.museum[currentMuseumTab].findIndex((a) => a.id === artId);
+      if (idx === -1) return;
+      const removed = appState.museum[currentMuseumTab][idx];
+      if (!removed.bookId && removed.photo) {
+        deleteDriveImageIfNeeded(removed.photo);
+      }
+      appState.museum[currentMuseumTab].splice(idx, 1);
+      addActivity(`Retiré du musée : "${removed.title}"`);
+      markDirty();
+      renderMuseum();
     }
 
     function openLightbox(title, src) {
@@ -2311,6 +1904,13 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
         .replace(/"/g, "&quot;");
     }
 
