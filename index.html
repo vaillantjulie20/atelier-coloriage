@@ -1990,6 +1990,39 @@
       color: var(--muted);
       font-size: 0.88rem;
     }
+  
+
+    /* PILE À COLORIER (PAC) */
+    .pac-wrap { display:flex; flex-direction:column; gap:16px; }
+    .pac-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between; }
+    .pac-tabs { display:flex; flex-wrap:wrap; gap:8px; }
+    .pac-tab { border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:999px; padding:8px 13px; cursor:pointer; font:inherit; font-size:.84rem; }
+    .pac-tab.active { background:var(--primary-soft); color:var(--primary); border-color:var(--primary); font-weight:700; }
+    .pac-month { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:.86rem; }
+    .pac-month input { border:1px solid var(--border); border-radius:10px; padding:8px 10px; background:var(--card); color:var(--text); font:inherit; }
+    .pac-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(115px,1fr)); gap:10px; }
+    .pac-stat { background:var(--surface, var(--card)); border:1px solid var(--border); border-radius:13px; padding:12px; }
+    .pac-stat strong { display:block; font-size:1.35rem; color:var(--primary); }
+    .pac-stat span { font-size:.78rem; color:var(--muted); }
+    .pac-add-panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:15px; }
+    .pac-add-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; align-items:end; }
+    .pac-add-grid label { display:block; font-size:.8rem; font-weight:700; margin-bottom:5px; }
+    .pac-add-grid select,.pac-add-grid input { width:100%; min-width:0; border:1px solid var(--border); border-radius:9px; padding:9px; background:var(--bg); color:var(--text); font:inherit; }
+    .pac-list { display:flex; flex-direction:column; gap:9px; }
+    .pac-item { display:flex; gap:12px; align-items:center; background:var(--card); border:1px solid var(--border); border-radius:13px; padding:12px; }
+    .pac-item-main { flex:1; min-width:0; }
+    .pac-item-title { font-weight:750; overflow-wrap:anywhere; }
+    .pac-item-meta { color:var(--muted); font-size:.78rem; margin-top:4px; }
+    .pac-item-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:5px; }
+    .pac-action { border:1px solid var(--border); background:var(--bg); color:var(--text); border-radius:8px; padding:6px 8px; cursor:pointer; font:inherit; font-size:.75rem; }
+    .pac-action.danger { color:var(--danger, #b94a48); }
+    .pac-status { border-radius:999px; padding:5px 9px; font-size:.72rem; font-weight:700; white-space:nowrap; }
+    .pac-status.todo { background:var(--primary-soft); color:var(--primary); }
+    .pac-status.progress { background:var(--warn-soft); color:var(--warn); }
+    .pac-status.done { background:var(--success-soft, #e5f4ea); color:var(--success, #28784a); }
+    .pac-owner-heading { margin:5px 0 8px; font-size:1rem; }
+    @media(max-width:600px) { .pac-item { align-items:flex-start; flex-wrap:wrap; } .pac-item-actions { width:100%; justify-content:flex-start; } }
+
   </style>
 </head>
 <body>
@@ -2135,6 +2168,8 @@
     let activeTierListId = "mystere-disney";
     let museeScope = "commun"; // "commun" | "Mathilde" | "Julie"
     let activePermanentRoomId = null;
+    let pacMonth = new Date().toISOString().slice(0, 7);
+    let pacOverview = false;
 
     // État de l'onglet "Coloriage aléatoire"
     let randomRangeMax = 50;
@@ -2172,6 +2207,7 @@
       tierLists: {},
       customTierLists: [],
       permanentRooms: [],
+      pacs: [],
       updatedAt: 0
     };
 
@@ -3490,6 +3526,7 @@
         if (Array.isArray(localData.permanentRooms)) {
           appState.permanentRooms = localData.permanentRooms.map(normalizePermanentRoom).filter(Boolean);
         }
+        if (Array.isArray(localData.pacs)) appState.pacs = localData.pacs;
         appState.updatedAt = localData.updatedAt || 0;
         sanitizeStateImages(appState);
       }
@@ -3505,7 +3542,8 @@
           const hasLocalData =
             appState.catalog.length > 0 ||
             appState.livres.length > 0 ||
-            appState.permanentRooms.length > 0;
+            appState.permanentRooms.length > 0 ||
+            appState.pacs.length > 0;
 
           if (localTime > remoteTime && hasLocalData) {
             updateSaveStatus("Sauvegarde locale récupérée", "pending");
@@ -3526,6 +3564,7 @@
             if (Array.isArray(remoteData.permanentRooms)) {
               appState.permanentRooms = remoteData.permanentRooms.map(normalizePermanentRoom).filter(Boolean);
             }
+            if (Array.isArray(remoteData.pacs)) appState.pacs = remoteData.pacs;
             appState.updatedAt = Math.max(remoteTime, localTime);
             saveLocalBackup();
             updateSaveStatus("Synchronisé", "ok");
@@ -3552,6 +3591,7 @@
         tierLists: appState.tierLists,
         customTierLists: appState.customTierLists,
         permanentRooms: appState.permanentRooms,
+        pacs: appState.pacs,
         updatedAt: appState.updatedAt
       });
 
@@ -5283,6 +5323,197 @@
       `;
     }
 
+    // PILE À COLORIER (PAC) — listes personnelles mensuelles et vue commune
+    function getPacItems(owner, month = pacMonth) {
+      return (Array.isArray(appState.pacs) ? appState.pacs : [])
+        .filter(item => item.owner === owner && item.month === month)
+        .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0) || (a.createdAt || 0) - (b.createdAt || 0));
+    }
+
+    function getPacBook(item) {
+      return appState.livres.find(book => book.id === item.bookId) || null;
+    }
+
+    function getPacUniverse(book, pageNum) {
+      if (!book) return "Univers non précisé";
+      const meta = getCompletedColoringMeta(book, pageNum);
+      if (meta.originName) return meta.originName;
+      const cat = appState.catalog.find(c => c.id === book.catalogId);
+      const sub = normalizeSubcategory((cat && cat.subcategory) || book.subcategory || "");
+      if (sub === "Hachette - Disney") return "Disney";
+      if (sub === "Hachette - Licence") return "Licence";
+      if (sub === "Dessin & Tolra") return "Dessin & Tolra";
+      return "Autre";
+    }
+
+    function formatPacMonth(month) {
+      if (!/^\d{4}-\d{2}$/.test(month || "")) return month || "";
+      const [y, m] = month.split("-").map(Number);
+      return new Date(y, m - 1, 1).toLocaleDateString("fr-FR", { month:"long", year:"numeric" });
+    }
+
+    function setPacMonth(value) {
+      if (!/^\d{4}-\d{2}$/.test(value || "")) return;
+      pacMonth = value;
+      render();
+    }
+
+    function setPacOverview(value) {
+      pacOverview = Boolean(value);
+      render();
+    }
+
+    async function addPacColoring(owner) {
+      if (currentUser !== owner) {
+        alert("Tu peux modifier uniquement ta propre PAC.");
+        return;
+      }
+      const bookSelect = document.getElementById("pac-book-select");
+      const pageInput = document.getElementById("pac-page-input");
+      const bookId = bookSelect ? bookSelect.value : "";
+      const pageNum = pageInput ? parseInt(pageInput.value, 10) : NaN;
+      const book = appState.livres.find(b => b.id === bookId && b.owner === owner);
+      if (!book) { alert("Sélectionne un livre de ta bibliothèque."); return; }
+      const total = Math.max(1, Number(book.nbPages) || 50);
+      if (!Number.isInteger(pageNum) || pageNum < 1 || pageNum > total) {
+        alert(`Indique un numéro de coloriage compris entre 1 et ${total}.`);
+        if (pageInput) pageInput.focus();
+        return;
+      }
+      const exists = (appState.pacs || []).some(item => item.owner === owner && item.month === pacMonth && item.bookId === bookId && Number(item.pageNum) === pageNum);
+      if (exists) { alert("Ce coloriage est déjà présent dans la PAC de ce mois."); return; }
+      if (!Array.isArray(appState.pacs)) appState.pacs = [];
+      const currentItems = getPacItems(owner, pacMonth);
+      appState.pacs.push({
+        id: "pac_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        owner, month: pacMonth, bookId, pageNum,
+        status: "todo", order: currentItems.length,
+        createdAt: Date.now()
+      });
+      render();
+      await saveState(false);
+    }
+
+    async function setPacStatus(itemId, status) {
+      const allowed = ["todo", "progress", "done"];
+      const item = (appState.pacs || []).find(x => x.id === itemId);
+      if (!item || currentUser !== item.owner || !allowed.includes(status)) return;
+      item.status = status;
+      render();
+      await saveState(false);
+    }
+
+    async function movePacItem(itemId, direction) {
+      const item = (appState.pacs || []).find(x => x.id === itemId);
+      if (!item || currentUser !== item.owner) return;
+      const items = getPacItems(item.owner, item.month);
+      const index = items.findIndex(x => x.id === itemId);
+      const target = index + direction;
+      if (target < 0 || target >= items.length) return;
+      const firstOrder = Number(items[index].order) || index;
+      items[index].order = Number(items[target].order) || target;
+      items[target].order = firstOrder;
+      render();
+      await saveState(false);
+    }
+
+    async function reportPacItemNextMonth(itemId) {
+      const item = (appState.pacs || []).find(x => x.id === itemId);
+      if (!item || currentUser !== item.owner || item.status === "done") return;
+      const [year, month] = item.month.split("-").map(Number);
+      const nextDate = new Date(year, month, 1);
+      const nextMonth = `${nextDate.getFullYear()}-${String(nextDate.getMonth()+1).padStart(2,"0")}`;
+      const duplicate = appState.pacs.some(x => x.owner === item.owner && x.month === nextMonth && x.bookId === item.bookId && Number(x.pageNum) === Number(item.pageNum));
+      if (duplicate) { alert("Ce coloriage est déjà inscrit dans la PAC du mois suivant."); return; }
+      appState.pacs.push({ ...item, id:"pac_" + Date.now() + "_" + Math.random().toString(36).slice(2,7), month:nextMonth, status:"todo", order:getPacItems(item.owner,nextMonth).length, createdAt:Date.now(), reportedFrom:item.id });
+      render();
+      await saveState(false);
+    }
+
+    async function deletePacItem(itemId) {
+      const item = (appState.pacs || []).find(x => x.id === itemId);
+      if (!item || currentUser !== item.owner) return;
+      if (!confirm("Retirer ce coloriage de la PAC ?")) return;
+      appState.pacs = appState.pacs.filter(x => x.id !== itemId);
+      render();
+      await saveState(false);
+    }
+
+    function renderPacItem(item, readOnly = false, index = 0, total = 0) {
+      const book = getPacBook(item);
+      const title = book ? book.titre : "Livre supprimé de la bibliothèque";
+      const statusLabel = item.status === "done" ? "Terminé" : item.status === "progress" ? "En cours" : "À faire";
+      const statusClass = item.status === "done" ? "done" : item.status === "progress" ? "progress" : "todo";
+      const universe = getPacUniverse(book, item.pageNum);
+      const actions = readOnly ? "" : `
+        <div class="pac-item-actions">
+          <button class="pac-action" onclick="movePacItem('${item.id}',-1)" title="Monter" ${index===0?'disabled':''}>↑</button>
+          <button class="pac-action" onclick="movePacItem('${item.id}',1)" title="Descendre" ${index===total-1?'disabled':''}>↓</button>
+          <button class="pac-action" onclick="setPacStatus('${item.id}','todo')">À faire</button>
+          <button class="pac-action" onclick="setPacStatus('${item.id}','progress')">En cours</button>
+          <button class="pac-action" onclick="setPacStatus('${item.id}','done')">Terminé</button>
+          ${item.status !== "done" ? `<button class="pac-action" onclick="reportPacItemNextMonth('${item.id}')" title="Ajouter manuellement au mois suivant">↗ Mois suivant</button>` : ""}
+          <button class="pac-action danger" onclick="deletePacItem('${item.id}')">Retirer</button>
+        </div>`;
+      return `
+        <div class="pac-item">
+          <div class="pac-item-main">
+            <div class="pac-item-title">${escapeHtml(title)} — coloriage n°${Number(item.pageNum)}</div>
+            <div class="pac-item-meta">${escapeHtml(universe)} · ${escapeHtml(item.owner)} · ${escapeHtml(title)}</div>
+          </div>
+          <span class="pac-status ${statusClass}">${statusLabel}</span>
+          ${actions}
+        </div>`;
+    }
+
+    function renderPAC(owner) {
+      const ownItems = getPacItems(owner, pacMonth);
+      const done = ownItems.filter(x => x.status === "done").length;
+      const progress = ownItems.filter(x => x.status === "progress").length;
+      const todo = ownItems.length - done - progress;
+      const books = appState.livres.filter(b => b.owner === owner);
+      const canEdit = currentUser === owner;
+      const bookOptions = books.map(b => `<option value="${escapeAttr(b.id)}">${escapeHtml(b.titre)}</option>`).join("");
+      const addPanel = canEdit ? `
+        <div class="pac-add-panel">
+          <h3 style="margin:0 0 10px;">Ajouter un coloriage à la PAC</h3>
+          ${books.length ? `
+            <div class="pac-add-grid">
+              <div><label for="pac-book-select">Livre</label><select id="pac-book-select">${bookOptions}</select></div>
+              <div><label for="pac-page-input">Numéro du coloriage</label><input id="pac-page-input" type="number" min="1" max="500" placeholder="Ex. 12" /></div>
+              <div><button class="fab-add-book" style="width:100%;justify-content:center;" onclick="addPacColoring('${owner}')">+ Ajouter à la PAC</button></div>
+            </div>
+            <p style="font-size:.77rem;color:var(--muted);margin:9px 0 0;">Choisis un livre de « Mes livres », puis le numéro de la page. Aucune image de coloriage n'est affichée dans la PAC.</p>
+          ` : `<p style="color:var(--muted);margin:0;">Ajoute d'abord un livre dans « Mes livres » pour pouvoir composer ta PAC.</p>`}
+        </div>` : `<p style="font-size:.82rem;color:var(--muted);">Consultation en lecture seule.</p>`;
+      const list = ownItems.length ? `<div class="pac-list">${ownItems.map((item,i)=>renderPacItem(item,!canEdit,i,ownItems.length)).join("")}</div>` : `<div class="placeholder-section">Aucun coloriage prévu pour ${escapeHtml(owner)} en ${escapeHtml(formatPacMonth(pacMonth))}.</div>`;
+      return `
+        <div class="pac-wrap">
+          <div class="pac-toolbar">
+            <div class="pac-tabs">
+              <button class="pac-tab ${!pacOverview?'active':''}" onclick="setPacOverview(false)">PAC de ${escapeHtml(owner)}</button>
+              <button class="pac-tab ${pacOverview?'active':''}" onclick="setPacOverview(true)">Vue commune</button>
+            </div>
+            <label class="pac-month">Mois <input type="month" value="${escapeAttr(pacMonth)}" onchange="setPacMonth(this.value)" /></label>
+          </div>
+          ${!pacOverview ? `
+            <div class="pac-stats">
+              <div class="pac-stat"><strong>${ownItems.length}</strong><span>Coloriages prévus</span></div>
+              <div class="pac-stat"><strong>${done}</strong><span>Terminés</span></div>
+              <div class="pac-stat"><strong>${progress}</strong><span>En cours</span></div>
+              <div class="pac-stat"><strong>${todo}</strong><span>À faire</span></div>
+            </div>
+            ${addPanel}${list}
+          ` : `
+            <p style="color:var(--muted);font-size:.84rem;margin:0;">Vue commune en lecture seule : les deux listes personnelles sont affichées séparément. Les images des coloriages ne sont jamais affichées.</p>
+            ${["Mathilde","Julie"].map(person => {
+              const items = getPacItems(person,pacMonth);
+              return `<section><h3 class="pac-owner-heading">PAC de ${person} <span style="color:var(--muted);font-weight:400;font-size:.8rem;">(${items.length} coloriage${items.length>1?'s':''})</span></h3>${items.length ? `<div class="pac-list">${items.map((it,i)=>renderPacItem(it,true,i,items.length)).join("")}</div>` : `<div class="placeholder-section">Aucun coloriage prévu.</div>`}</section>`;
+            }).join("")}
+          `}
+        </div>`;
+    }
+
     // RENDU PRINCIPAL
     function render() {
       const app = document.getElementById("app");
@@ -6023,6 +6254,8 @@
         ` : "";
 
         contentHtml = `${gridHtml}${addBtnHtml}`;
+      } else if (activeLibCategory === "pac") {
+        contentHtml = renderPAC(owner);
       } else if (activeLibCategory === "stats") {
         contentHtml = renderPersonalStatsView(owner);
       } else {
