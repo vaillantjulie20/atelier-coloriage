@@ -2186,7 +2186,9 @@
       if (!room || typeof room !== "object") return null;
       return {
         id: String(room.id || ("room_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6))),
-        scope: (room.scope === "Mathilde" || room.scope === "Julie" || room.scope === "commun") ? room.scope : "commun",
+        // Les salles de l'exposition permanente sont communes aux trois musées.
+        // L'ancienne propriété scope est conservée pour compatibilité avec les données existantes.
+        scope: "commun",
         theme: normalizeRoomTheme(room.theme),
         name: String(room.name || "Salle sans nom").trim(),
         photoUrl: sanitizeDriveUrl(room.photoUrl),
@@ -2440,14 +2442,13 @@
     }
 
     function getPermanentRoomsForScope(scope = museeScope) {
-      const rooms = Array.isArray(appState.permanentRooms) ? appState.permanentRooms : [];
-      return rooms.filter(r => r.scope === scope);
+      // La liste des salles est identique dans le musée commun et les deux musées personnels.
+      return Array.isArray(appState.permanentRooms) ? appState.permanentRooms : [];
     }
 
     function openPermanentRoomPage(roomId) {
       const room = (appState.permanentRooms || []).find(r => r.id === roomId);
       if (!room) return;
-      museeScope = room.scope || museeScope;
       activePermanentRoomId = room.id;
       currentView = "musee-salle";
       render();
@@ -2477,8 +2478,13 @@
     }
 
     function openAddPermanentRoomModal() {
+      // Les salles ne peuvent être créées que depuis le musée commun.
+      if (museeScope !== "commun") {
+        alert("La création des salles se fait uniquement depuis le musée commun.");
+        return;
+      }
       draftRoomPhotoUrl = "";
-      const summary = getMuseeDataSummary(museeScope);
+      const summary = getMuseeDataSummary("commun");
       const modalRoot = document.getElementById("modal-root");
       modalRoot.innerHTML = `
         <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
@@ -2557,6 +2563,11 @@
     }
 
     async function confirmAddPermanentRoom() {
+      // Sécurité supplémentaire : une salle ne peut être ajoutée que depuis le musée commun.
+      if (museeScope !== "commun") {
+        alert("La création des salles se fait uniquement depuis le musée commun.");
+        return;
+      }
       if (isUploadingImage) {
         alert("Attends la fin de l'envoi de la photo sur Google Drive.");
         return;
@@ -2577,7 +2588,7 @@
 
       const newRoom = normalizePermanentRoom({
         id: "room_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        scope: museeScope,
+        scope: "commun",
         theme,
         name,
         photoUrl: cleanPhoto,
@@ -5476,7 +5487,9 @@
             </div>`
           : `<div class="placeholder-section">
               Aucune salle créée dans <strong>${escapeHtml(summary.label)}</strong> pour l'instant.<br>
-              Clique sur <strong>« + Ajouter une salle »</strong> en bas à droite pour créer ta première salle.
+              ${museeScope === "commun"
+                ? 'Clique sur <strong>« + Ajouter une salle »</strong> en bas à droite pour créer ta première salle.'
+                : 'Les salles sont communes aux trois musées. Pour en créer une nouvelle, passe par le musée commun.'}
              </div>`;
 
         app.innerHTML = `
@@ -5491,11 +5504,13 @@
             ${renderMuseeScopeSelector()}
             ${tabsBarHtml}
             ${roomsGridHtml}
-            <div class="add-room-bottom-right">
-              <button type="button" class="fab-add-book" onclick="openAddPermanentRoomModal()">
-                <span style="font-size:1.2rem;">+</span> Ajouter une salle
-              </button>
-            </div>
+            ${museeScope === "commun" ? `
+              <div class="add-room-bottom-right">
+                <button type="button" class="fab-add-book" onclick="openAddPermanentRoomModal()">
+                  <span style="font-size:1.2rem;">+</span> Ajouter une salle
+                </button>
+              </div>
+            ` : ""}
           </div>
         `;
         return;
@@ -5514,7 +5529,6 @@
           return;
         }
 
-        museeScope = currentRoom.scope || museeScope;
         const summary = getMuseeDataSummary(museeScope);
         const scopeRooms = summary.rooms || [];
         const roomWorks = getWorksForPermanentRoom(currentRoom, summary.allWorks);
@@ -5579,9 +5593,11 @@
               <button type="button" class="tier-choice-btn danger-btn" style="margin:0; width:auto;" onclick="deletePermanentRoom('${currentRoom.id}')">
                 Supprimer cette salle
               </button>
-              <button type="button" class="fab-add-book" onclick="openAddPermanentRoomModal()">
-                <span style="font-size:1.2rem;">+</span> Ajouter une salle
-              </button>
+              ${museeScope === "commun" ? `
+                <button type="button" class="fab-add-book" onclick="openAddPermanentRoomModal()">
+                  <span style="font-size:1.2rem;">+</span> Ajouter une salle
+                </button>
+              ` : ""}
             </div>
           </div>
         `;
