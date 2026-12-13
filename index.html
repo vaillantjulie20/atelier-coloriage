@@ -4456,7 +4456,54 @@
       }
     }
 
-    // MODALE AJOUT / ÉDITION COLORIAGE FINI (PHOTO DRIVE + DISNEY / LICENCE / AUTRE)
+    // MODALE AJOUT / ÉDITION COLORIAGE FINI (PHOTO + UNIVERS / SALLE)
+    function getPermanentRoomNamesForTheme(theme) {
+      const normalizedTheme = normalizeRoomTheme(theme);
+      const names = (appState.permanentRooms || [])
+        .filter(room => normalizeRoomTheme(room.theme) === normalizedTheme)
+        .map(room => String(room.name || "").trim())
+        .filter(Boolean);
+      return Array.from(new Map(names.map(name => [normalizeMuseeUniverseName(name), name])).values())
+        .sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
+    }
+
+    function getColoringOriginRoomOptions(theme) {
+      const names = getPermanentRoomNamesForTheme(theme);
+      return names.map(name => `<option value="${escapeAttr(name)}"></option>`).join("");
+    }
+
+    function updateColoringOriginFields() {
+      const categorySelect = document.getElementById("colo-origin-category");
+      const nameInput = document.getElementById("colo-origin-name");
+      const nameLabel = document.getElementById("colo-origin-name-label");
+      const nameHelp = document.getElementById("colo-origin-name-help");
+      const datalist = document.getElementById("colo-origin-room-options");
+      if (!categorySelect || !nameInput || !nameLabel || !nameHelp || !datalist) return;
+
+      const category = categorySelect.value;
+      if (category === "disney" || category === "licence") {
+        const theme = category === "disney" ? "Disney" : "Licence";
+        const names = getPermanentRoomNamesForTheme(theme);
+        nameInput.setAttribute("list", "colo-origin-room-options");
+        nameInput.required = true;
+        nameLabel.textContent = category === "disney" ? "Film Disney / salle correspondante" : "Licence / salle correspondante";
+        nameInput.placeholder = names.length
+          ? "Tape pour rechercher puis sélectionne une salle..."
+          : "Aucune salle disponible : crée d'abord une salle dans le musée commun";
+        nameHelp.textContent = names.length
+          ? "Commence à taper pour filtrer les salles existantes, puis sélectionne le bon nom."
+          : "La liste se remplira automatiquement dès qu'une salle de cette catégorie sera créée.";
+        datalist.innerHTML = getColoringOriginRoomOptions(theme);
+      } else {
+        nameInput.removeAttribute("list");
+        nameInput.required = false;
+        nameLabel.textContent = "Précision (facultative)";
+        nameInput.placeholder = "Saisis librement le nom ou le thème...";
+        nameHelp.textContent = "Pour la catégorie Autre, tu peux saisir le nom de ton choix.";
+        datalist.innerHTML = "";
+      }
+    }
+
     function openCompleteColoringModal(bookId, pageNum) {
       const book = appState.livres.find(b => b.id === bookId);
       if (!book || currentUser !== book.owner) return;
@@ -4465,21 +4512,9 @@
       const meta = getCompletedColoringMeta(book, pageNum);
       draftColoringPhotoUrl = sanitizeDriveUrl(meta.photoUrl);
 
-      const kind = getBookOriginKind(book); // "disney" | "licence" | "autre"
-      const savedType = meta.originType || kind;
+      const legacyKind = getBookOriginKind(book);
+      const savedType = ["disney", "licence", "autre"].includes(meta.originType) ? meta.originType : legacyKind;
       const savedName = meta.originName || "";
-
-      const isDisneyMode = kind === "disney";
-      const isLicenceMode = kind === "licence";
-      const isAutreBookMode = kind === "autre";
-
-      const defaultSelectVal = isDisneyMode
-        ? (savedType === "autre" ? "autre" : "film")
-        : isLicenceMode
-          ? (savedType === "autre" ? "autre" : "licence")
-          : "autre";
-
-      const initialNameInput = defaultSelectVal === "autre" && isAutreBookMode ? savedName : (defaultSelectVal !== "autre" ? savedName : "");
 
       const modalRoot = document.getElementById("modal-root");
       modalRoot.innerHTML = `
@@ -4507,42 +4542,21 @@
               <input type="file" id="colo-done-file" accept="image/*" style="display:none;" onchange="handleColoringPhotoChange(event)" />
             </div>
 
-            ${isDisneyMode ? `
-              <div class="form-group">
-                <label for="colo-origin-select">Univers Disney</label>
-                <select id="colo-origin-select" onchange="toggleColoringOriginNameField('disney')">
-                  <option value="film" ${defaultSelectVal === "film" ? "selected" : ""}>Disney (préciser le nom du film)</option>
-                  <option value="autre" ${defaultSelectVal === "autre" ? "selected" : ""}>Autre</option>
-                </select>
-              </div>
-              <div class="form-group" id="colo-origin-name-wrap" style="${defaultSelectVal === "film" ? "" : "display:none;"}">
-                <label for="colo-origin-name">Nom du film Disney</label>
-                <input type="text" id="colo-origin-name" value="${escapeAttr(initialNameInput)}" placeholder="Ex : Raiponce, Le Roi Lion, Encanto..." />
-              </div>
-            ` : isLicenceMode ? `
-              <div class="form-group">
-                <label for="colo-origin-select">Type de licence</label>
-                <select id="colo-origin-select" onchange="toggleColoringOriginNameField('licence')">
-                  <option value="licence" ${defaultSelectVal === "licence" ? "selected" : ""}>Licence (préciser le nom de la licence)</option>
-                  <option value="autre" ${defaultSelectVal === "autre" ? "selected" : ""}>Autre</option>
-                </select>
-              </div>
-              <div class="form-group" id="colo-origin-name-wrap" style="${defaultSelectVal === "licence" ? "" : "display:none;"}">
-                <label for="colo-origin-name">Nom de la licence</label>
-                <input type="text" id="colo-origin-name" value="${escapeAttr(initialNameInput)}" placeholder="Ex : Harry Potter, Stitch, Pokémon..." />
-              </div>
-            ` : `
-              <div class="form-group">
-                <label for="colo-origin-select">Catégorie d'origine</label>
-                <select id="colo-origin-select" onchange="toggleColoringOriginNameField('autre')">
-                  <option value="autre" selected>Autre</option>
-                </select>
-              </div>
-              <div class="form-group" id="colo-origin-name-wrap">
-                <label for="colo-origin-name">Précision (optionnel)</label>
-                <input type="text" id="colo-origin-name" value="${escapeAttr(initialNameInput)}" placeholder="Ex : thème ou illustration (optionnel)" />
-              </div>
-            `}
+            <div class="form-group">
+              <label for="colo-origin-category">Catégorie d'origine</label>
+              <select id="colo-origin-category" onchange="updateColoringOriginFields()">
+                <option value="disney" ${savedType === "disney" ? "selected" : ""}>Disney</option>
+                <option value="licence" ${savedType === "licence" ? "selected" : ""}>Licence</option>
+                <option value="autre" ${savedType === "autre" ? "selected" : ""}>Autre</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="colo-origin-name-wrap">
+              <label id="colo-origin-name-label" for="colo-origin-name">Nom de l'univers</label>
+              <input type="text" id="colo-origin-name" value="${escapeAttr(savedName)}" placeholder="" autocomplete="off" />
+              <datalist id="colo-origin-room-options"></datalist>
+              <div id="colo-origin-name-help" style="font-size:0.78rem; color:var(--muted); margin-top:5px;"></div>
+            </div>
 
             <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
               <button class="fab-add-book" style="flex:1; justify-content:center;" onclick="confirmCompleteColoring('${book.id}', ${pageNum})">
@@ -4555,17 +4569,7 @@
           </div>
         </div>
       `;
-    }
-
-    function toggleColoringOriginNameField(bookKind) {
-      const sel = document.getElementById("colo-origin-select");
-      const wrap = document.getElementById("colo-origin-name-wrap");
-      if (!sel || !wrap) return;
-      if (bookKind === "autre") {
-        wrap.style.display = "";
-        return;
-      }
-      wrap.style.display = sel.value === "autre" ? "none" : "";
+      updateColoringOriginFields();
     }
 
     async function confirmCompleteColoring(bookId, pageNum) {
@@ -4579,46 +4583,37 @@
       normalizeUserBook(book);
 
       const wasAlreadyDone = book.completedPages.includes(pageNum);
-      const kind = getBookOriginKind(book);
-      const selEl = document.getElementById("colo-origin-select");
-      const nameEl = document.getElementById("colo-origin-name");
+      const categorySelect = document.getElementById("colo-origin-category");
+      const nameInput = document.getElementById("colo-origin-name");
+      const originType = categorySelect ? categorySelect.value : getBookOriginKind(book);
+      let originName = nameInput ? nameInput.value.trim() : "";
 
-      const selectedOption = selEl ? selEl.value : kind;
-      const typedName = nameEl ? nameEl.value.trim() : "";
-
-      if ((kind === "disney" && selectedOption !== "autre") ||
-          (kind === "licence" && selectedOption !== "autre")) {
-        if (!typedName) {
-          alert(kind === "disney"
-            ? "Merci d'indiquer le nom du film Disney pour rattacher ce coloriage à la bonne salle."
-            : "Merci d'indiquer le nom de la licence pour rattacher ce coloriage à la bonne salle.");
-          if (nameEl) nameEl.focus();
-          return;
-        }
+      if (!["disney", "licence", "autre"].includes(originType)) {
+        alert("Merci de sélectionner une catégorie d'origine.");
+        return;
       }
 
-      let originType = "autre";
-      let originName = "";
+      if (originType === "disney" || originType === "licence") {
+        if (!originName) {
+          alert(originType === "disney"
+            ? "Merci de sélectionner un film Disney dans la liste des salles disponibles."
+            : "Merci de sélectionner une licence dans la liste des salles disponibles.");
+          if (nameInput) nameInput.focus();
+          return;
+        }
 
-      if (kind === "disney") {
-        if (selectedOption === "autre") {
-          originType = "autre";
-          originName = "";
-        } else {
-          originType = "disney";
-          originName = typedName;
+        const theme = originType === "disney" ? "Disney" : "Licence";
+        const matchingRoom = (appState.permanentRooms || []).find(room =>
+          normalizeRoomTheme(room.theme) === theme &&
+          normalizeMuseeUniverseName(room.name) === normalizeMuseeUniverseName(originName)
+        );
+        if (!matchingRoom) {
+          alert(`« ${originName} » ne correspond à aucune salle ${theme} existante. Choisis un nom proposé dans la liste ou crée d'abord la salle dans le musée commun.`);
+          if (nameInput) nameInput.focus();
+          return;
         }
-      } else if (kind === "licence") {
-        if (selectedOption === "autre") {
-          originType = "autre";
-          originName = "";
-        } else {
-          originType = "licence";
-          originName = typedName;
-        }
-      } else {
-        originType = "autre";
-        originName = typedName;
+        // On enregistre le nom canonique de la salle pour garantir le rattachement à la bonne porte.
+        originName = matchingRoom.name;
       }
 
       const cleanPhoto = sanitizeDriveUrl(draftColoringPhotoUrl);
