@@ -2023,6 +2023,68 @@
     .pac-owner-heading { margin:5px 0 8px; font-size:1rem; }
     @media(max-width:600px) { .pac-item { align-items:flex-start; flex-wrap:wrap; } .pac-item-actions { width:100%; justify-content:flex-start; } }
 
+
+    /* Présentation améliorée de la PAC : navigation mensuelle et cartes */
+    .pac-wrap { gap:18px; }
+    .pac-toolbar-card {
+      padding:16px 18px; border:1px solid var(--border); border-radius:18px;
+      background:linear-gradient(135deg, var(--surface), var(--card));
+      box-shadow:0 8px 24px rgba(40,45,65,.06);
+    }
+    .pac-tabs { padding:4px; border-radius:999px; background:var(--bg); border:1px solid var(--border); }
+    .pac-tab { border:0; padding:9px 16px; transition:background .18s ease, transform .18s ease, box-shadow .18s ease; }
+    .pac-tab:hover { transform:translateY(-1px); }
+    .pac-tab.active { background:var(--card); box-shadow:0 2px 8px rgba(40,45,65,.09); }
+    .pac-month-navigation { display:flex; align-items:center; justify-content:center; gap:10px; min-width:0; }
+    .pac-month-arrow {
+      width:38px; height:38px; flex:0 0 38px; border:1px solid var(--border);
+      border-radius:12px; background:var(--card); color:var(--primary);
+      font-size:1.65rem; line-height:1; cursor:pointer; transition:all .18s ease;
+    }
+    .pac-month-arrow:hover { background:var(--primary-soft); border-color:var(--primary); transform:translateY(-1px); }
+    .pac-month-current { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:175px; text-align:center; }
+    .pac-month-caption { color:var(--muted); font-size:.62rem; font-weight:800; letter-spacing:.13em; }
+    .pac-month-current > strong { color:var(--text); font-size:1.12rem; text-transform:capitalize; }
+    .pac-month-picker { display:flex; align-items:center; gap:5px; color:var(--muted); font-size:.68rem; cursor:pointer; }
+    .pac-month-picker input { width:20px; height:19px; padding:0; border:0; background:transparent; color:var(--muted); cursor:pointer; }
+    .pac-current-month { border:1px solid var(--border); border-radius:999px; padding:7px 11px; background:var(--card); color:var(--muted); font:inherit; font-size:.73rem; font-weight:700; cursor:pointer; }
+    .pac-current-month:hover { color:var(--primary); border-color:var(--primary); }
+    .pac-stats { gap:12px; }
+    .pac-stat { position:relative; overflow:hidden; border-radius:16px; padding:15px 16px; box-shadow:0 4px 14px rgba(40,45,65,.045); }
+    .pac-stat:after { content:""; position:absolute; width:54px; height:54px; right:-17px; top:-17px; border-radius:50%; background:var(--primary-soft); opacity:.75; }
+    .pac-stat strong,.pac-stat span { position:relative; z-index:1; }
+    .pac-stat strong { font-size:1.55rem; }
+    .pac-add-panel { border-radius:17px; padding:18px; box-shadow:0 5px 18px rgba(40,45,65,.045); }
+    .pac-add-grid select,.pac-add-grid input { border-radius:11px; transition:border-color .15s ease, box-shadow .15s ease; }
+    .pac-add-grid select:focus,.pac-add-grid input:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-soft); }
+    .pac-list { gap:11px; }
+    .pac-item { position:relative; padding:14px 15px; border-radius:15px; box-shadow:0 3px 12px rgba(40,45,65,.035); transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+    .pac-item:hover { transform:translateY(-1px); border-color:var(--primary); box-shadow:0 7px 18px rgba(40,45,65,.075); }
+    .pac-item-title { line-height:1.4; }
+    .pac-item-meta { line-height:1.5; }
+    .pac-item-actions { gap:6px; }
+    .pac-action { border-radius:999px; padding:7px 10px; transition:all .15s ease; }
+    .pac-action:hover:not(:disabled) { border-color:var(--primary); background:var(--primary-soft); color:var(--primary); }
+    .pac-action:disabled { opacity:.35; cursor:not-allowed; }
+    .pac-action.danger:hover:not(:disabled) { border-color:var(--danger, #b94a48); background:rgba(185,74,72,.08); color:var(--danger, #b94a48); }
+    .pac-status { padding:6px 11px; }
+    .pac-owner-heading { display:flex; align-items:center; gap:8px; margin:15px 0 10px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    @media(max-width:700px) {
+      .pac-toolbar-card { align-items:stretch; }
+      .pac-month-navigation { flex-wrap:wrap; }
+      .pac-month-current { min-width:140px; }
+      .pac-current-month { margin-left:2px; }
+    }
+    @media(max-width:480px) {
+      .pac-toolbar-card { padding:13px; }
+      .pac-tabs { width:100%; }
+      .pac-tab { flex:1; padding:9px 8px; }
+      .pac-month-navigation { gap:6px; }
+      .pac-month-current { min-width:125px; }
+      .pac-month-current > strong { font-size:1rem; }
+      .pac-item { gap:8px; }
+    }
+
   </style>
 </head>
 <body>
@@ -5358,6 +5420,20 @@
       render();
     }
 
+    // Navigation rapide entre les PAC mensuelles
+    function shiftPacMonth(offset) {
+      const match = /^(\d{4})-(\d{2})$/.exec(pacMonth || "");
+      const base = match ? new Date(Number(match[1]), Number(match[2]) - 1, 1) : new Date();
+      base.setMonth(base.getMonth() + Number(offset || 0));
+      pacMonth = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, "0")}`;
+      render();
+    }
+
+    function goToCurrentPacMonth() {
+      pacMonth = new Date().toISOString().slice(0, 7);
+      render();
+    }
+
     function setPacOverview(value) {
       pacOverview = Boolean(value);
       render();
@@ -5489,12 +5565,24 @@
       const list = ownItems.length ? `<div class="pac-list">${ownItems.map((item,i)=>renderPacItem(item,!canEdit,i,ownItems.length)).join("")}</div>` : `<div class="placeholder-section">Aucun coloriage prévu pour ${escapeHtml(owner)} en ${escapeHtml(formatPacMonth(pacMonth))}.</div>`;
       return `
         <div class="pac-wrap">
-          <div class="pac-toolbar">
+          <div class="pac-toolbar pac-toolbar-card">
             <div class="pac-tabs">
               <button class="pac-tab ${!pacOverview?'active':''}" onclick="setPacOverview(false)">PAC de ${escapeHtml(owner)}</button>
               <button class="pac-tab ${pacOverview?'active':''}" onclick="setPacOverview(true)">Vue commune</button>
             </div>
-            <label class="pac-month">Mois <input type="month" value="${escapeAttr(pacMonth)}" onchange="setPacMonth(this.value)" /></label>
+            <div class="pac-month-navigation" aria-label="Navigation entre les PAC mensuelles">
+              <button type="button" class="pac-month-arrow" onclick="shiftPacMonth(-1)" title="Mois précédent" aria-label="Mois précédent">‹</button>
+              <div class="pac-month-current">
+                <span class="pac-month-caption">PILE À COLORIER DU MOIS</span>
+                <strong>${escapeHtml(formatPacMonth(pacMonth))}</strong>
+                <label class="pac-month-picker" title="Choisir directement un mois">
+                  <span>Changer de mois</span>
+                  <input type="month" value="${escapeAttr(pacMonth)}" onchange="setPacMonth(this.value)" />
+                </label>
+              </div>
+              <button type="button" class="pac-month-arrow" onclick="shiftPacMonth(1)" title="Mois suivant" aria-label="Mois suivant">›</button>
+              <button type="button" class="pac-current-month" onclick="goToCurrentPacMonth()">Aujourd'hui</button>
+            </div>
           </div>
           ${!pacOverview ? `
             <div class="pac-stats">
