@@ -558,62 +558,7 @@
       background: rgba(255, 253, 249, 0.14);
     }
 
-    /* ONGLETS DE SALLES — EXPOSITION PERMANENTE */
-    .rooms-tabs-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 18px;
-      padding: 12px 14px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      align-items: center;
-    }
-
-    .room-tab-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 16px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      box-shadow: 0 2px 6px rgba(56, 45, 41, 0.05);
-    }
-
-    .room-tab-btn:hover {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary);
-      transform: translateY(-1px);
-    }
-
-    .room-tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    .room-tab-theme {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .room-tab-btn.active .room-tab-theme {
-      background: rgba(255, 255, 255, 0.22);
-      color: #fff;
-    }
-
+    /* GRILLE DES SALLES — EXPOSITION PERMANENTE */
     .rooms-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -2551,6 +2496,27 @@
       currentView = "musee-salle";
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Recherche et filtres de l'exposition permanente (sans recharger la page).
+    function filterPermanentRoomCards() {
+      const searchInput = document.getElementById("permanent-room-search");
+      const filterSelect = document.getElementById("permanent-room-filter");
+      const query = String(searchInput ? searchInput.value : "").trim().toLocaleLowerCase("fr-FR");
+      const filter = filterSelect ? filterSelect.value : "all";
+      const cards = Array.from(document.querySelectorAll(".rooms-grid .room-card"));
+      let visibleCount = 0;
+      cards.forEach(card => {
+        const name = String(card.dataset.roomName || "").toLocaleLowerCase("fr-FR");
+        const hasColorings = card.dataset.hasColorings === "true";
+        const matchesSearch = !query || name.includes(query);
+        const matchesFilter = filter === "all" || (filter === "opened" && hasColorings) || (filter === "empty" && !hasColorings);
+        const visible = matchesSearch && matchesFilter;
+        card.style.display = visible ? "" : "none";
+        if (visible) visibleCount++;
+      });
+      const emptyState = document.getElementById("permanent-room-no-results");
+      if (emptyState) emptyState.style.display = cards.length && visibleCount === 0 ? "block" : "none";
     }
 
     function openRoomLightboxModal(roomId) {
@@ -5217,7 +5183,8 @@
       });
       const openedRooms = permanentRooms
         .map(room => ({ ...room, coloringCount: roomColoringCounts.get(room.id) || 0 }))
-        .filter(room => room.coloringCount > 0);
+        .filter(room => room.coloringCount > 0)
+        .sort((a, b) => b.coloringCount - a.coloringCount || String(a.name).localeCompare(String(b.name), "fr"));
       const openedRoomsCount = openedRooms.length;
       const remainingRoomsCount = Math.max(0, permanentRooms.length - openedRoomsCount);
       const roomsProgressPct = permanentRooms.length
@@ -5847,16 +5814,14 @@
         const summary = getMuseeDataSummary(museeScope);
         const rooms = summary.rooms || [];
 
-        const tabsBarHtml = rooms.length
-          ? `<div class="rooms-tabs-bar" role="tablist" aria-label="Salles de l'exposition permanente">
-              ${rooms.map(room => `
-                <button type="button"
-                        class="room-tab-btn"
-                        onclick="openPermanentRoomPage('${room.id}')">
-                  <span>🏛️ ${escapeHtml(room.name)}</span>
-                  <span class="room-tab-theme">${escapeHtml(room.theme)}</span>
-                </button>
-              `).join("")}
+        const roomControlsHtml = rooms.length
+          ? `<div class="permanent-room-controls" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:16px 0;">
+              <input id="permanent-room-search" type="search" placeholder="🔎 Rechercher une salle..." aria-label="Rechercher une salle" oninput="filterPermanentRoomCards()" style="flex:1; min-width:220px; padding:11px 14px; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--text); font:inherit;" />
+              <select id="permanent-room-filter" aria-label="Filtrer les salles" onchange="filterPermanentRoomCards()" style="min-width:190px; padding:11px 14px; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--text); font:inherit;">
+                <option value="all">Toutes les salles</option>
+                <option value="opened">Salles avec coloriages</option>
+                <option value="empty">Salles vides</option>
+              </select>
             </div>`
           : "";
 
@@ -5864,8 +5829,9 @@
           ? `<div class="rooms-grid">
               ${rooms.map(room => {
                 const pUrl = sanitizeDriveUrl(room.photoUrl);
+                const roomColoringCount = getWorksForPermanentRoom(room, summary.allWorks).length;
                 return `
-                  <div class="room-card" onclick="openPermanentRoomPage('${room.id}')">
+                  <div class="room-card" data-room-name="${escapeAttr(room.name)}" data-has-colorings="${roomColoringCount > 0 ? "true" : "false"}" onclick="openPermanentRoomPage('${room.id}')">
                     <div class="room-photo-frame">
                       ${pUrl
                         ? `<img src="${pUrl}" alt="${escapeAttr(room.name)}" loading="lazy" />`
@@ -5896,8 +5862,9 @@
               </div>
             </div>
             ${renderMuseeScopeSelector()}
-            ${tabsBarHtml}
+            ${roomControlsHtml}
             ${roomsGridHtml}
+            <div id="permanent-room-no-results" class="placeholder-section" style="display:none;">Aucune salle ne correspond à ta recherche ou à ce filtre.</div>
             ${museeScope === "commun" ? `
               <div class="add-room-bottom-right">
                 <button type="button" class="fab-add-book" onclick="openAddPermanentRoomModal()">
@@ -5953,19 +5920,6 @@
               <br>Pour l'ajouter, indique « ${escapeHtml(currentRoom.name)} » comme nom de film Disney ou de licence lors de l'enregistrement du coloriage fini.
              </div>`;
 
-        const tabsBarHtml = `
-          <div class="rooms-tabs-bar" role="tablist" aria-label="Salles de l'exposition permanente">
-            ${scopeRooms.map(r => `
-              <button type="button"
-                      class="room-tab-btn ${r.id === currentRoom.id ? 'active' : ''}"
-                      onclick="openPermanentRoomPage('${r.id}')">
-                <span>🏛️ ${escapeHtml(r.name)}</span>
-                <span class="room-tab-theme">${escapeHtml(r.theme)}</span>
-              </button>
-            `).join("")}
-          </div>
-        `;
-
         app.innerHTML = `
           <div class="main-area">
             <div class="area-header">
@@ -5975,8 +5929,6 @@
                 <button class="side-btn back-btn" style="width:auto; margin:0;" onclick="goHome()">← Retour au menu principal</button>
               </div>
             </div>
-
-            ${tabsBarHtml}
 
             <div class="musee-scope-summary" style="margin:14px 0 18px;">
               <strong>${roomWorks.length}</strong> coloriage${roomWorks.length > 1 ? "s" : ""} dans cette salle
@@ -6329,6 +6281,68 @@
         const statsM = getPersonStats("Mathilde");
         const statsJ = getPersonStats("Julie");
 
+        const combinedRooms = Array.isArray(appState.permanentRooms) ? appState.permanentRooms : [];
+        const combinedRoomCounts = new Map(combinedRooms.map(room => [room.id, 0]));
+        ["Mathilde", "Julie"].forEach(owner => {
+          appState.livres.filter(book => book.owner === owner).map(normalizeUserBook).forEach(book => {
+            const total = Math.max(1, Number(book.nbPages) || 50);
+            Array.from(new Set(book.completedPages || [])).filter(pageNum => pageNum >= 1 && pageNum <= total).forEach(pageNum => {
+              const meta = getCompletedColoringMeta(book, pageNum);
+              const originType = meta.originType || getBookOriginKind(book);
+              const originName = (meta.originName || "").trim();
+              const room = combinedRooms.find(candidate => {
+                const theme = normalizeRoomTheme(candidate.theme);
+                const expectedType = theme === "Disney" ? "disney" : theme === "Licence" ? "licence" : "autre";
+                return originType === expectedType && normalizeMuseeUniverseName(originName) === normalizeMuseeUniverseName(candidate.name);
+              });
+              if (room) combinedRoomCounts.set(room.id, (combinedRoomCounts.get(room.id) || 0) + 1);
+            });
+          });
+        });
+        const combinedRoomStats = combinedRooms
+          .map(room => ({ ...room, coloringCount: combinedRoomCounts.get(room.id) || 0 }))
+          .sort((a, b) => b.coloringCount - a.coloringCount || String(a.name).localeCompare(String(b.name), "fr"));
+        const combinedOpenedRooms = combinedRoomStats.filter(room => room.coloringCount > 0);
+        const combinedClosedRooms = combinedRoomStats.filter(room => room.coloringCount === 0);
+        const combinedOpenedCount = combinedOpenedRooms.length;
+        const combinedRemainingCount = combinedClosedRooms.length;
+        const combinedProgressPct = combinedRooms.length ? Math.round((combinedOpenedCount / combinedRooms.length) * 100) : 0;
+
+        const combinedRoomsBannerHtml = `
+          <div class="stat-banner" style="margin-top:20px;">
+            <div class="stat-banner-header">
+              <span class="stat-banner-title">🏛️ Exposition permanente — Nos salles</span>
+              <span class="stat-banner-badge">${combinedProgressPct}% ouvertes</span>
+            </div>
+            <div class="kpi-strip">
+              <div class="kpi-tile"><div class="kpi-lbl">Salles ouvertes</div><div class="kpi-val" style="color:var(--accent);">${combinedOpenedCount}</div></div>
+              <div class="kpi-tile"><div class="kpi-lbl">Salles au total</div><div class="kpi-val" style="color:var(--text);">${combinedRooms.length}</div></div>
+              <div class="kpi-tile"><div class="kpi-lbl">Restantes à ouvrir</div><div class="kpi-val" style="color:var(--primary);">${combinedRemainingCount}</div></div>
+            </div>
+            <div class="progress-bar-bg" style="height:11px; margin-bottom:12px;"><div class="progress-bar-fill" style="width:${combinedProgressPct}%"></div></div>
+            ${combinedOpenedRooms.length ? `
+              <div style="font-weight:700; margin:8px 0; color:var(--text);">Salles ouvertes — classées par nombre de coloriages</div>
+              <div class="tome-progress-list">
+                ${combinedOpenedRooms.map(room => `
+                  <div class="tome-progress-row">
+                    <div class="tome-mini-cover" style="font-size:1.35rem;">🏛️</div>
+                    <div style="min-width:0; flex:1;"><div style="font-weight:700; font-size:0.9rem; color:var(--text);">${escapeHtml(room.name)}</div><div style="font-size:0.75rem; color:var(--muted);">${escapeHtml(normalizeRoomTheme(room.theme))}</div></div>
+                    <div class="tome-pct-col"><div class="tome-pct-big">${room.coloringCount}</div><div style="font-size:0.7rem; color:var(--muted);">coloriage${room.coloringCount > 1 ? "s" : ""}</div></div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `<div class="placeholder-section">Aucune salle n'est encore ouverte par Mathilde ou Julie.</div>`}
+            ${combinedClosedRooms.length ? `
+              <div style="font-weight:700; margin:16px 0 8px; color:var(--text);">Salles non ouvertes (${combinedClosedRooms.length})</div>
+              <div class="tome-progress-list">
+                ${combinedClosedRooms.map(room => `
+                  <div class="tome-progress-row"><div class="tome-mini-cover" style="font-size:1.35rem;">🔒</div><div style="min-width:0; flex:1;"><div style="font-weight:700; font-size:0.9rem; color:var(--text);">${escapeHtml(room.name)}</div><div style="font-size:0.75rem; color:var(--muted);">${escapeHtml(normalizeRoomTheme(room.theme))}</div></div><div class="tome-pct-col"><div class="tome-pct-big">0</div><div style="font-size:0.7rem; color:var(--muted);">coloriage</div></div></div>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+
         app.innerHTML = `
           <div class="main-area">
             <div class="area-header">
@@ -6355,6 +6369,7 @@
                 <div class="progress-wip-text" style="margin-top:2px;">${statsM.wipCount + statsJ.wipCount} en cours au total</div>
               </div>
             </div>
+            ${combinedRoomsBannerHtml}
           </div>
         `;
         return;
