@@ -2049,6 +2049,243 @@
     .annual-challenge-success{color:#26845b;font-weight:800}
     .annual-book-select{width:100%;margin:7px 0 13px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:var(--bg);color:var(--text);font:inherit;font-size:.85rem}
     .annual-book-empty{padding:12px;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:.83rem}
+
+    /* DESIGN — MES COLORIAGES PAR UNIVERS (bibliothèques de Julie et Mathilde uniquement) */
+    .universe-library-head {
+      background: linear-gradient(135deg, #fffdf9 0%, #fbf1e9 100%) !important;
+      border: 1px solid #e6d2c2 !important;
+      border-radius: 20px !important;
+      padding: 24px 26px !important;
+      box-shadow: 0 7px 22px rgba(89, 61, 48, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .universe-library-head::after {
+      content: "✧";
+      position: absolute;
+      right: 24px;
+      top: 12px;
+      color: rgba(168, 75, 86, 0.12);
+      font-size: 4.5rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .universe-library-head h2 {
+      color: var(--primary);
+      font-size: 1.42rem;
+      letter-spacing: -0.025em;
+    }
+
+    .universe-library-head > div:first-child > span {
+      display: inline-flex;
+      width: 40px;
+      height: 40px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 13px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .universe-library-head > p {
+      max-width: 680px;
+      line-height: 1.55;
+    }
+
+    .universe-library-head .filter-toolbar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+      padding: 15px;
+      border: 1px solid rgba(229, 213, 195, 0.9);
+      border-radius: 15px;
+      background: rgba(255, 253, 249, 0.82);
+    }
+
+    .universe-library-head .filter-field {
+      gap: 7px;
+    }
+
+    .universe-library-head .filter-field label {
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 750;
+      letter-spacing: 0.035em;
+      text-transform: uppercase;
+    }
+
+    .universe-library-head .filter-field select {
+      min-height: 44px;
+      padding: 10px 38px 10px 13px;
+      border: 1px solid #dfcbbb;
+      border-radius: 11px;
+      background-color: #fffdf9;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.88rem;
+      box-shadow: 0 2px 5px rgba(56, 45, 41, 0.035);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .universe-library-head .filter-field select:hover,
+    .universe-library-head .filter-field select:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(168, 75, 86, 0.11);
+    }
+
+    .universe-library-head ~ .panel {
+      margin-bottom: 16px !important;
+      padding: 19px 21px !important;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 17px !important;
+      background: rgba(255, 253, 249, 0.97);
+      box-shadow: 0 4px 15px rgba(56, 45, 41, 0.055);
+      transition: box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .universe-library-head ~ .panel:hover {
+      box-shadow: 0 7px 19px rgba(56, 45, 41, 0.085);
+      transform: translateY(-1px);
+    }
+
+    .universe-library-head ~ .panel h3 {
+      color: var(--primary);
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+    }
+
+    .universe-library-head ~ .panel .release-meta {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border: 1px solid #d5e4d9;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .universe-library-head ~ .panel > div:last-child {
+      gap: 9px !important;
+    }
+
+    .universe-library-head ~ .panel .common-book-card {
+      padding: 13px 15px !important;
+      border: 1px solid #eadfd4;
+      border-radius: 12px !important;
+      background: #fffdf9;
+      box-shadow: 0 2px 7px rgba(56, 45, 41, 0.035);
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    }
+
+    .universe-library-head ~ .panel .common-book-card:hover {
+      border-color: #d7b4a8;
+      background: #fff9f5;
+      transform: translateX(2px);
+    }
+
+    .universe-library-head ~ .panel .common-book-card strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--text);
+      font-size: 0.91rem;
+      line-height: 1.4;
+    }
+
+    .universe-library-head ~ .panel .common-book-card .release-meta {
+      display: inline;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .universe-library-head ~ .panel .mode-tag {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .universe-library-head ~ .panel .mode-edit {
+      border: 1px solid #c9dfd0;
+      background: #e8f2eb;
+      color: #426b50;
+    }
+
+    .universe-library-head ~ .panel .mode-view {
+      border: 1px solid #e7d8c8;
+      background: #f7eee5;
+      color: #806b5e;
+    }
+
+    .universe-library-head ~ .placeholder-section {
+      border: 1px dashed #d9c4b3;
+      border-radius: 17px;
+      background: rgba(255, 253, 249, 0.9);
+      box-shadow: 0 4px 14px rgba(56, 45, 41, 0.04);
+    }
+
+    .universe-library-head ~ .placeholder-section > div:first-child {
+      display: inline-flex;
+      width: 48px;
+      height: 48px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 15px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    @media (max-width: 620px) {
+      .universe-library-head {
+        padding: 19px 16px !important;
+      }
+
+      .universe-library-head::after {
+        right: 12px;
+        top: 10px;
+        font-size: 3.2rem;
+      }
+
+      .universe-library-head h2 {
+        font-size: 1.2rem;
+      }
+
+      .universe-library-head .filter-toolbar {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+
+      .universe-library-head ~ .panel {
+        padding: 15px 13px !important;
+      }
+
+      .universe-library-head ~ .panel .common-book-card {
+        align-items: flex-start !important;
+        flex-direction: column;
+      }
+    }
+
+  
+    /* Suppression des étoiles décoratives dans "Mes coloriages par univers" */
+    .universe-library-head::before,
+    .universe-library-head::after,
+    .universe-library-head ~ .placeholder-section > div:first-child {
+      display: none !important;
+      content: none !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2116,6 +2353,7 @@
 
     const LIB_CATEGORIES = [
       { id: "livres", label: "Mes livres" },
+      { id: "univers", label: "Mes coloriages par univers" },
       { id: "pac", label: "Ma PAC" },
       { id: "envies", label: "Mes envies" },
       { id: "materiel", label: "Mon matériel" },
@@ -2308,7 +2546,8 @@
         completedPages,
         completedColorings,
         wipPages,
-        colorCodes
+        colorCodes,
+        universeByPage: (b.universeByPage && typeof b.universeByPage === "object") ? b.universeByPage : {}
       };
     }
 
@@ -2895,6 +3134,76 @@
       currentView = "musee-temporaire";
       activePermanentRoomId = null;
       render();
+    }
+
+    function getUniverseRooms() {
+      return (appState.permanentRooms || []).slice().sort((a, b) => a.name.localeCompare(b.name, "fr"));
+    }
+
+    function isBookUniverseMappingComplete(book) {
+      normalizeUserBook(book);
+      const total = Math.max(1, Number(book.nbPages) || 50);
+      return Array.from({length: total}, (_, i) => String(i + 1)).every(n => !!book.universeByPage[n]);
+    }
+
+    function openBookUniverseEditor(bookId) {
+      const book = appState.livres.find(b => b.id === bookId);
+      if (!book || currentUser !== book.owner) return;
+      normalizeUserBook(book);
+      const rooms = getUniverseRooms();
+      const rows = Array.from({length: Math.max(1, Number(book.nbPages) || 50)}, (_, i) => {
+        const pageNum = i + 1;
+        const selected = book.universeByPage[pageNum] || "";
+        return `<div class="form-group" style="display:grid;grid-template-columns:105px 1fr;gap:10px;align-items:center;margin-bottom:8px;">
+          <label style="margin:0;">Coloriage n°${pageNum}</label>
+          <select class="book-universe-select" data-page="${pageNum}">
+            <option value="">— Choisir un univers —</option>
+            ${rooms.map(r => `<option value="${escapeAttr(r.id)}" ${selected === r.id ? "selected" : ""}>${escapeHtml(r.name)} (${escapeHtml(r.theme)})</option>`).join("")}
+          </select></div>`;
+      }).join("");
+      document.getElementById("modal-root").innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()"><div class="modal-box" style="max-width:760px;">
+          <div class="modal-header"><h3>Univers des coloriages — ${escapeHtml(book.titre)}</h3><button class="close-modal" onclick="closeModal()">&times;</button></div>
+          <p style="color:var(--muted);font-size:.86rem;">Associe chaque numéro à une salle du musée. Tu peux laisser les coloriages non renseignés vides. Les nouvelles salles créées dans le musée seront automatiquement proposées ici.</p>
+          <div style="max-height:58vh;overflow:auto;padding-right:5px;">${rows}</div>
+          <button class="fab-add-book" style="width:100%;justify-content:center;margin-top:12px;" onclick="saveBookUniverseMapping('${book.id}')">Enregistrer les univers</button>
+        </div></div>`;
+    }
+
+    async function saveBookUniverseMapping(bookId) {
+      const book = appState.livres.find(b => b.id === bookId);
+      if (!book || currentUser !== book.owner) return;
+      const mapping = {};
+      document.querySelectorAll(".book-universe-select").forEach(select => {
+        if (select.value) mapping[select.dataset.page] = select.value;
+      });
+      book.universeByPage = mapping;
+      closeModal(); render(); await saveState(false);
+    }
+
+    function renderColoringsByUniverse(owner) {
+      const rooms = getUniverseRooms();
+      const books = appState.livres.filter(b => b.owner === owner).map(normalizeUserBook);
+      const entries = [];
+      books.forEach(book => Object.entries(book.universeByPage || {}).forEach(([page, roomId]) => {
+        const room = rooms.find(r => r.id === roomId);
+        if (!room) return;
+        const pageNum = Number(page);
+        entries.push({book, pageNum, room, done: book.completedPages.includes(pageNum)});
+      }));
+      const selectedRoom = window.universeSearchRoom || "";
+      const filter = window.universeCompletionFilter || "all";
+      const filtered = entries.filter(e => (!selectedRoom || e.room.id === selectedRoom) && (filter === "all" || (filter === "done" ? e.done : !e.done)));
+      const groups = rooms.filter(r => !selectedRoom || r.id === selectedRoom).map(room => ({room, items: filtered.filter(e => e.room.id === room.id)})).filter(g => g.items.length);
+      return `<div class="universe-library-head" style="padding:20px 22px;margin-bottom:18px;border-radius:18px;background:var(--panel);border:1px solid var(--border);">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:7px;"><span style="font-size:1.55rem;">✦</span><h2 style="margin:0;font-family:var(--font-display,inherit);">Mes coloriages par univers</h2></div>
+        <p style="margin:0 0 16px;color:var(--muted);font-size:.9rem;">Retrouve en un clin d’œil les coloriages associés à chaque univers, tous livres confondus.</p>
+        <div class="filter-toolbar" style="margin:0;">
+          <div class="filter-field"><label for="universe-search-room">Choisir un univers</label><select id="universe-search-room" onchange="window.universeSearchRoom=this.value;render();"><option value="">Tous les univers</option>${rooms.map(r=>`<option value="${escapeAttr(r.id)}" ${selectedRoom===r.id?'selected':''}>${escapeHtml(r.name)} — ${escapeHtml(r.theme)}</option>`).join("")}</select></div>
+          <div class="filter-field"><label for="universe-completion-filter">Afficher</label><select id="universe-completion-filter" onchange="window.universeCompletionFilter=this.value;render();"><option value="all" ${filter==='all'?'selected':''}>Tous les coloriages</option><option value="done" ${filter==='done'?'selected':''}>Coloriages réalisés</option><option value="todo" ${filter==='todo'?'selected':''}>Coloriages à réaliser</option></select></div>
+        </div>
+      </div>
+      ${groups.length ? groups.map(g=>`<section class="panel" style="margin-bottom:15px;padding:17px 19px;border-radius:16px;"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px;"><h3 style="margin:0;">${escapeHtml(g.room.name)}</h3><span class="release-meta">${g.items.length} coloriage${g.items.length>1?'s':''}</span></div><div style="display:grid;gap:9px;">${g.items.sort((a,b)=>a.book.titre.localeCompare(b.book.titre,"fr")||a.pageNum-b.pageNum).map(e=>`<div class="common-book-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;"><div><strong>${escapeHtml(e.book.titre)}</strong><div class="release-meta">Coloriage n°${e.pageNum}</div></div><span class="mode-tag ${e.done?'mode-edit':'mode-view'}">${e.done?'✓ Réalisé':'À réaliser'}</span></div>`).join("")}</div></section>`).join("") : `<div class="placeholder-section" style="padding:28px;text-align:center;"><div style="font-size:1.7rem;margin-bottom:8px;">✧</div><strong>Aucun coloriage à afficher</strong><p style="margin:7px 0 0;color:var(--muted);">Sélectionne un autre filtre ou renseigne les univers dans les fiches de tes livres.</p></div>`}`;
     }
 
     function setLibCategory(catId) {
@@ -4770,8 +5079,10 @@
       const wasAlreadyDone = book.completedPages.includes(pageNum);
       const categorySelect = document.getElementById("colo-origin-category");
       const nameInput = document.getElementById("colo-origin-name");
-      const originType = categorySelect ? categorySelect.value : getBookOriginKind(book);
-      let originName = nameInput ? nameInput.value.trim() : "";
+      const preselectedRoomId = (book.universeByPage || {})[pageNum];
+      const preselectedRoom = preselectedRoomId ? (appState.permanentRooms || []).find(r => r.id === preselectedRoomId) : null;
+      const originType = preselectedRoom ? (normalizeRoomTheme(preselectedRoom.theme) === "Disney" ? "disney" : normalizeRoomTheme(preselectedRoom.theme) === "Licence" ? "licence" : "autre") : (categorySelect ? categorySelect.value : getBookOriginKind(book));
+      let originName = preselectedRoom ? preselectedRoom.name : (nameInput ? nameInput.value.trim() : "");
 
       if (!["disney", "licence", "autre"].includes(originType)) {
         alert("Merci de sélectionner une catégorie d'origine.");
@@ -6541,6 +6852,7 @@
                         ${wip > 0 ? `<div class="progress-wip-text">${wip} en cours</div>` : ""}
                       </div>
                       <button class="btn-open-tracker" title="Cocher les coloriages finis ou en cours" onclick="openBookTracker('${book.id}')">+</button>
+                      ${canEdit ? `<button class="tier-choice-btn" style="width:100%;margin-top:7px;" onclick="openBookUniverseEditor('${book.id}')">${isBookUniverseMappingComplete(book) ? "✎ Modifier les univers" : "＋ Renseigner les univers"}</button>` : ""}
                     </div>
                   </div>
                 `;
@@ -6556,6 +6868,8 @@
         ` : "";
 
         contentHtml = `${gridHtml}${addBtnHtml}`;
+      } else if (activeLibCategory === "univers") {
+        contentHtml = renderColoringsByUniverse(owner);
       } else if (activeLibCategory === "pac") {
         contentHtml = renderPAC(owner);
       } else if (activeLibCategory === "stats") {
