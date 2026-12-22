@@ -2970,7 +2970,7 @@
         const workType = String(work.originType || "").trim().toLowerCase();
         // La salle générique « Autres » regroupe tous les coloriages classés en Autre,
         // même si leur nom d'origine est différent de celui de la salle.
-        if (roomTheme === "Autre" && roomName === "autres") {
+        if (roomTheme === "Autre" && (roomName === "autre" || roomName === "autres")) {
           return workType === "autre";
         }
 
