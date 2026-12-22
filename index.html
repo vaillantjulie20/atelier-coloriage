@@ -2966,10 +2966,17 @@
       const expectedType = roomTheme === "Disney" ? "disney"
         : roomTheme === "Licence" ? "licence" : "autre";
 
-      return (works || []).filter(work =>
-        normalizeMuseeUniverseName(work.originName) === roomName &&
-        work.originType === expectedType
-      );
+      return (works || []).filter(work => {
+        const workType = String(work.originType || "").trim().toLowerCase();
+        // La salle générique « Autres » regroupe tous les coloriages classés en Autre,
+        // même si leur nom d'origine est différent de celui de la salle.
+        if (roomTheme === "Autre" && roomName === "autres") {
+          return workType === "autre";
+        }
+
+        return normalizeMuseeUniverseName(work.originName) === roomName &&
+          workType === expectedType;
+      });
     }
 
     function getMuseeDataSummary(scope = museeScope) {
