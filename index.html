@@ -2286,6 +2286,47 @@
       content: none !important;
     }
 
+
+
+    /* COLO BINGO — intégré à la DA existante */
+    .bingo-wrap{display:flex;flex-direction:column;gap:17px}
+    .bingo-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .bingo-owner-tabs,.bingo-view-tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .bingo-pill{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;transition:.18s}
+    .bingo-pill.active{background:var(--primary);border-color:var(--primary);color:#fff}
+    .bingo-panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+    .bingo-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .bingo-panel h3{margin:0 0 5px;color:var(--primary)}
+    .bingo-muted{color:var(--muted);font-size:.84rem;line-height:1.5}
+    .bingo-progress-line{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:15px 0 8px;font-size:.82rem;color:var(--muted)}
+    .bingo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+    .bingo-cell{min-height:112px;border:1px solid var(--border);border-radius:14px;background:var(--bg);color:var(--text);padding:12px 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;cursor:pointer;transition:.18s;min-width:0}
+    .bingo-cell:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:0 5px 15px rgba(40,45,65,.07)}
+    .bingo-cell.validated{background:var(--success-soft,#e7f4eb);border-color:var(--success,#65a77c)}
+    .bingo-cell-number{font-size:.68rem;color:var(--muted);font-weight:800;letter-spacing:.06em}
+    .bingo-cell-title{font-size:.84rem;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+    .bingo-cell-status{font-size:.7rem;color:var(--muted)}
+    .bingo-cell.validated .bingo-cell-status{color:var(--success,#28784a);font-weight:800}
+    .bingo-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+    .bingo-empty{padding:24px 16px;text-align:center;border:1px dashed var(--border);border-radius:15px;color:var(--muted);line-height:1.55}
+    .bingo-archive-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+    .bingo-archive-card{border:1px solid var(--border);background:var(--surface);border-radius:15px;padding:15px}
+    .bingo-modal-backdrop{position:fixed;inset:0;background:rgba(25,27,36,.52);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+    .bingo-modal{width:min(560px,100%);max-height:92vh;overflow:auto;background:#ffffff !important;color:#3f3430;border:1px solid #eadfd4;border-radius:18px;padding:19px;box-shadow:0 18px 55px rgba(0,0,0,.22)}
+    .bingo-edit-modal{background:#ffffff !important;color:#3f3430;border-color:#eadfd4;}
+    .bingo-modal h3{margin:0;color:var(--primary)}
+    .bingo-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+    .bingo-modal-close{border:0;background:transparent;color:var(--muted);font-size:1.6rem;cursor:pointer;line-height:1}
+    .bingo-form-group{margin:12px 0}
+    .bingo-form-group label{display:block;font-size:.82rem;font-weight:750;margin-bottom:6px}
+    .bingo-form-group input,.bingo-form-group select{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+    .bingo-check-row{display:flex;align-items:center;gap:9px;margin:12px 0;font-size:.86rem}
+    .bingo-check-row input{width:17px;height:17px;accent-color:var(--primary)}
+    .bingo-photo{display:block;max-width:100%;max-height:58vh;object-fit:contain;margin:14px auto 4px;border-radius:12px;border:1px solid var(--border)}
+    .bingo-detail-block{padding:12px;border-radius:12px;background:#fff8f1;color:#3f3430;margin:10px 0}
+    @media(max-width:600px){.bingo-grid{gap:6px}.bingo-cell{min-height:94px;padding:8px 5px;border-radius:11px}.bingo-cell-title{font-size:.74rem}.bingo-cell-status{font-size:.64rem}.bingo-panel{padding:13px}.bingo-modal{padding:15px}}
+    @media(max-width:380px){.bingo-grid{gap:4px}.bingo-cell{min-height:82px;padding:6px 3px}.bingo-cell-title{font-size:.68rem}}
+
   </style>
 </head>
 <body>
@@ -2433,6 +2474,8 @@
     let activeTierListId = "mystere-disney";
     let annualChallengeScope = "Mathilde";
     let annualChallengeBookId = "";
+    let bingoOwner = "Mathilde";
+    let bingoView = "active";
     let museeScope = "commun"; // "commun" | "Mathilde" | "Julie"
     let activePermanentRoomId = null;
     let pacMonth = new Date().toISOString().slice(0, 7);
@@ -2475,6 +2518,7 @@
       customTierLists: [],
       permanentRooms: [],
       pacs: [],
+      coloBingos: [],
       updatedAt: 0
     };
 
@@ -2639,6 +2683,25 @@
       if (!Array.isArray(stateObj.customTierLists)) {
         stateObj.customTierLists = [];
       }
+      if (!Array.isArray(stateObj.coloBingos)) stateObj.coloBingos = [];
+      stateObj.coloBingos = stateObj.coloBingos.filter(b => b && typeof b === "object").map(b => ({
+        ...b,
+        id: String(b.id || ("bingo_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7))),
+        owner: b.owner === "Julie" ? "Julie" : "Mathilde",
+        title: String(b.title || "Mon Colo Bingo"),
+        deadline: String(b.deadline || ""),
+        status: b.status === "archived" ? "archived" : "active",
+        cells: Array.from({length:16}, (_, i) => {
+          const cell = Array.isArray(b.cells) ? b.cells[i] : null;
+          return cell && typeof cell === "object" ? {
+            id: String(cell.id || ("cell_" + i)), title: String(cell.title || ""),
+            bookId: String(cell.bookId || ""), pageNum: Number(cell.pageNum) || 0,
+            validated: Boolean(cell.validated), coloringDone: Boolean(cell.coloringDone),
+            coloringDoneOverride: typeof cell.coloringDoneOverride === "boolean" ? cell.coloringDoneOverride : null
+          } : {id:"cell_"+i,title:"",bookId:"",pageNum:0,validated:false,coloringDone:false,coloringDoneOverride:null};
+        }),
+        archivePromptShown: Boolean(b.archivePromptShown)
+      }));
     }
 
     function updateSaveStatus(text, type = "") {
@@ -3424,6 +3487,243 @@
         <div class="annual-challenge-grid">${roomCard}${bookCard}</div>`;
     }
 
+    function getActiveBingo(owner = bingoOwner) {
+      return (appState.coloBingos || []).find(b => b.owner === owner && b.status !== "archived") || null;
+    }
+
+    function getArchivedBingos(owner = bingoOwner) {
+      return (appState.coloBingos || []).filter(b => b.owner === owner && b.status === "archived")
+        .sort((a,b) => (Number(b.archivedAt)||0) - (Number(a.archivedAt)||0));
+    }
+
+    function getBingoBook(owner, bookId) {
+      return (appState.livres || []).map(normalizeUserBook).find(b => b.owner === owner && b.id === bookId) || null;
+    }
+
+    function getBingoColoringMeta(owner, bookId, pageNum) {
+      const book = getBingoBook(owner, bookId);
+      if (!book || !pageNum) return null;
+      return getCompletedColoringMeta(book, pageNum);
+    }
+
+    function isBingoColoringInLibrary(owner, bookId, pageNum) {
+      const book = getBingoBook(owner, bookId);
+      return Boolean(book && Number(pageNum) && (book.completedPages || []).includes(Number(pageNum)));
+    }
+
+    function isBingoColoringDone(bingo, cell) {
+      if (typeof cell.coloringDoneOverride === "boolean") return cell.coloringDoneOverride;
+      return Boolean(cell.coloringDone || isBingoColoringInLibrary(bingo.owner, cell.bookId, cell.pageNum));
+    }
+
+    function saveBingoChanges() {
+      saveLocalBackup();
+      hasUnsavedChanges = true;
+      saveState(false);
+    }
+
+    function createBingo() {
+      const existing = getActiveBingo(bingoOwner);
+      if (existing) { alert("Un Colo Bingo est déjà actif pour " + bingoOwner + ". Archivez-le avant d'en créer un nouveau."); return; }
+      const title = document.getElementById("bingo-new-title")?.value.trim();
+      const deadline = document.getElementById("bingo-new-deadline")?.value;
+      if (!title || !deadline) { alert("Veuillez renseigner un titre et une date butoir."); return; }
+      const hasPrevious = (appState.coloBingos || []).some(b => b.owner === bingoOwner);
+      const hasArchivedPrevious = getArchivedBingos(bingoOwner).length > 0;
+      if (hasPrevious && !hasArchivedPrevious) {
+        alert("Pour créer un nouveau bingo, vous devez d'abord avoir archivé le précédent."); return;
+      }
+      const bingo = {
+        id: "bingo_" + Date.now() + "_" + Math.random().toString(36).slice(2,7),
+        owner: bingoOwner, title, deadline, status:"active", createdAt:Date.now(), archivedAt:0,
+        archivePromptShown:false,
+        cells:Array.from({length:16},(_,i)=>({id:"cell_"+i,title:"",bookId:"",pageNum:0,validated:false,coloringDone:false}))
+      };
+      appState.coloBingos.push(bingo);
+      closeModal(); saveBingoChanges(); bingoView="active"; render();
+    }
+
+    function openCreateBingoModal() {
+      const previous = (appState.coloBingos || []).some(b => b.owner === bingoOwner);
+      const archived = getArchivedBingos(bingoOwner).length > 0;
+      if (getActiveBingo(bingoOwner)) { alert("Archivez d'abord le Colo Bingo actuellement actif."); return; }
+      if (previous && !archived) { alert("Vous devez d'abord archiver votre précédent bingo avant d'en créer un nouveau."); return; }
+      const minDate = new Date().toISOString().slice(0,10);
+      document.getElementById("modal-root").innerHTML = `
+        <div class="bingo-modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="bingo-modal"><div class="bingo-modal-head"><h3>Créer un Colo Bingo</h3><button class="bingo-modal-close" onclick="closeModal()">&times;</button></div>
+            <p class="bingo-muted">Une nouvelle grille de 16 cases vierges sera créée pour ${escapeHtml(bingoOwner)}.</p>
+            <div class="bingo-form-group"><label for="bingo-new-title">Titre du bingo</label><input id="bingo-new-title" type="text" maxlength="80" placeholder="Ex. : Mon Colo Bingo d'hiver"></div>
+            <div class="bingo-form-group"><label for="bingo-new-deadline">Date butoir</label><input id="bingo-new-deadline" type="date" min="${minDate}"></div>
+            <div class="bingo-actions" style="justify-content:flex-end;margin-top:18px"><button class="btn-small-action" onclick="closeModal()">Annuler</button><button class="btn-small-action primary-pill" onclick="createBingo()">Créer mon bingo</button></div>
+          </div>
+        </div>`;
+    }
+
+    function openBingoCellDetails(bingoId, index) {
+      const bingo = (appState.coloBingos || []).find(b => b.id === bingoId);
+      const cell = bingo && bingo.cells[index];
+      if (!bingo || !cell) return;
+      const book = cell.bookId ? getBingoBook(bingo.owner, cell.bookId) : null;
+      const meta = book && cell.pageNum ? getBingoColoringMeta(bingo.owner, cell.bookId, cell.pageNum) : null;
+      const coloringDone = isBingoColoringDone(bingo, cell);
+      const photoUrl = coloringDone && meta ? sanitizeDriveUrl(meta.photoUrl) : "";
+      const coloringLabel = book ? `${escapeHtml(book.titre || "Tome sans titre")} — n°${Number(cell.pageNum)||"?"}` : "Aucun coloriage associé (objectif libre)";
+      document.getElementById("modal-root").innerHTML = `
+        <div class="bingo-modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="bingo-modal">
+          <div class="bingo-modal-head"><h3>Case ${index+1} / 16</h3><button class="bingo-modal-close" onclick="closeModal()">&times;</button></div>
+          <div class="bingo-detail-block"><strong>${escapeHtml(cell.title || "Case à compléter")}</strong><div class="bingo-muted" style="margin-top:7px">${coloringLabel}</div></div>
+          <p class="bingo-muted">Case : <strong>${cell.validated ? "validée" : "non validée"}</strong><br>Coloriage : <strong>${coloringDone ? "terminé" : "non terminé"}</strong></p>
+          ${photoUrl ? `<img class="bingo-photo" src="${escapeAttr(photoUrl)}" alt="Coloriage terminé : ${escapeAttr(book.titre)} numéro ${cell.pageNum}" loading="lazy">` : (coloringDone && book ? `<p class="bingo-muted">Ce coloriage est terminé, mais aucune photo n'est enregistrée dans la bibliothèque.</p>` : "")}
+          <div class="bingo-actions" style="justify-content:flex-end;margin-top:16px"><button class="btn-small-action" onclick="closeModal()">Fermer</button><button class="btn-small-action primary-pill" onclick="openEditBingoCell('${bingo.id}',${index})">Modifier</button></div>
+        </div></div>`;
+    }
+
+    function openEditBingoCell(bingoId, index) {
+      const bingo = (appState.coloBingos || []).find(b => b.id === bingoId);
+      const cell = bingo && bingo.cells[index];
+      if (!bingo || !cell) return;
+      const books = (appState.livres || []).map(normalizeUserBook).filter(b => b.owner === bingo.owner)
+        .sort((a,b)=>String(a.titre||"").localeCompare(String(b.titre||""),"fr"));
+      const options = `<option value="">Aucun — objectif libre</option>` + books.map(b=>`<option value="${escapeAttr(b.id)}" ${b.id===cell.bookId?'selected':''}>${escapeHtml(b.titre||"Tome sans titre")}</option>`).join("");
+      const selectedBook = books.find(b=>b.id===cell.bookId);
+      const maxPages = selectedBook ? Math.max(1,Number(selectedBook.nbPages)||50) : 1000;
+      document.getElementById("modal-root").innerHTML = `
+        <div class="bingo-modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="bingo-modal bingo-edit-modal">
+          <div class="bingo-modal-head"><h3>Modifier la case ${index+1}</h3><button class="bingo-modal-close" onclick="closeModal()">&times;</button></div>
+          <div class="bingo-form-group"><label for="bingo-cell-title">Objectif / titre de la case</label><input id="bingo-cell-title" type="text" maxlength="100" value="${escapeAttr(cell.title)}" placeholder="Ex. : Colorier un personnage Disney"></div>
+          <div class="bingo-form-group"><label for="bingo-cell-book">Tome associé (facultatif)</label><select id="bingo-cell-book" onchange="updateBingoPageInput()">${options}</select></div>
+          <div class="bingo-form-group"><label for="bingo-cell-page">Numéro du coloriage</label><input id="bingo-cell-page" type="number" min="1" max="${maxPages}" value="${cell.pageNum||""}" placeholder="N° du coloriage" ${cell.bookId?'':'disabled'} onchange="syncBingoColoringCheckbox()"></div>
+          <label class="bingo-check-row"><input id="bingo-cell-coloring-done" type="checkbox" ${isBingoColoringDone(bingo,cell)?'checked':''} ${cell.bookId?'':'disabled'}> <span>Le coloriage est terminé</span></label>
+          <label class="bingo-check-row"><input id="bingo-cell-validated" type="checkbox" ${cell.validated?'checked':''}> <span>Valider cette case (indépendamment du coloriage)</span></label>
+          <p class="bingo-muted">Le statut du coloriage dans le bingo est indépendant de la validation de la case et ne modifie pas votre bibliothèque.</p>
+          <div class="bingo-actions" style="justify-content:flex-end;margin-top:16px"><button class="btn-small-action" onclick="openBingoCellDetails('${bingo.id}',${index})">Annuler</button><button class="btn-small-action primary-pill" onclick="saveBingoCell('${bingo.id}',${index})">Enregistrer</button></div>
+        </div></div>`;
+    }
+
+    function updateBingoPageInput() {
+      const select = document.getElementById("bingo-cell-book");
+      const page = document.getElementById("bingo-cell-page");
+      const done = document.getElementById("bingo-cell-coloring-done");
+      if (!select || !page) return;
+      const book = getBingoBook(bingoOwner, select.value);
+      page.disabled = !book; page.max = book ? Math.max(1,Number(book.nbPages)||50) : 1000;
+      if (!book) { page.value=""; if(done){done.checked=false;done.disabled=true;} }
+      else if(done) done.disabled=false;
+      syncBingoColoringCheckbox();
+    }
+
+    function syncBingoColoringCheckbox() {
+      const select = document.getElementById("bingo-cell-book");
+      const page = document.getElementById("bingo-cell-page");
+      const done = document.getElementById("bingo-cell-coloring-done");
+      if (!select || !page || !done || !select.value || !Number(page.value)) return;
+      done.checked = isBingoColoringInLibrary(bingoOwner, select.value, Number(page.value));
+    }
+
+    function saveBingoCell(bingoId, index) {
+      const bingo = (appState.coloBingos || []).find(b => b.id === bingoId);
+      if (!bingo || !bingo.cells[index]) return;
+      const bookId = document.getElementById("bingo-cell-book").value;
+      const book = bookId ? getBingoBook(bingo.owner, bookId) : null;
+      const pageNum = book ? Number(document.getElementById("bingo-cell-page").value) : 0;
+      if (book && (!Number.isInteger(pageNum) || pageNum < 1 || pageNum > Math.max(1,Number(book.nbPages)||50))) {
+        alert("Veuillez choisir un numéro de coloriage valide pour ce tome."); return;
+      }
+      const cell = bingo.cells[index];
+      cell.title = document.getElementById("bingo-cell-title").value.trim();
+      cell.bookId = book ? book.id : ""; cell.pageNum = book ? pageNum : 0;
+      const coloringChecked = Boolean(book && document.getElementById("bingo-cell-coloring-done").checked);
+      const libraryAlreadyDone = Boolean(book && isBingoColoringInLibrary(bingo.owner, book.id, pageNum));
+      cell.coloringDone = coloringChecked;
+      cell.coloringDoneOverride = coloringChecked === libraryAlreadyDone ? null : coloringChecked;
+      cell.validated = document.getElementById("bingo-cell-validated").checked;
+      closeModal(); saveBingoChanges(); render();
+    }
+
+    function archiveBingo(bingoId, confirmed = false) {
+      const bingo = (appState.coloBingos || []).find(b => b.id === bingoId && b.status !== "archived");
+      if (!bingo) return;
+      if (!confirmed) { openBingoArchiveConfirm(bingoId); return; }
+      bingo.status = "archived"; bingo.archivedAt = Date.now(); bingo.archivePromptShown = true;
+      closeModal(); bingoView="archive"; saveBingoChanges(); render();
+    }
+
+    function openBingoArchiveConfirm(bingoId) {
+      const bingo = (appState.coloBingos || []).find(b => b.id === bingoId);
+      if (!bingo || bingo.status === "archived") return;
+      document.getElementById("modal-root").innerHTML = `
+        <div class="bingo-modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="bingo-modal">
+          <div class="bingo-modal-head"><h3>Archiver ce Colo Bingo ?</h3><button class="bingo-modal-close" onclick="closeModal()">&times;</button></div>
+          <p class="bingo-muted">La date butoir de « ${escapeHtml(bingo.title)} » est atteinte. Souhaitez-vous déplacer ce bingo dans l'archivage ? Il restera consultable et modifiable.</p>
+          <div class="bingo-actions" style="justify-content:flex-end;margin-top:18px"><button class="btn-small-action" onclick="closeModal()">Le garder actif</button><button class="btn-small-action primary-pill" onclick="archiveBingo('${bingo.id}',true)">Archiver le bingo</button></div>
+        </div></div>`;
+    }
+
+    function deleteBingo(bingoId) {
+      const bingo = (appState.coloBingos || []).find(b => b.id === bingoId);
+      if (!bingo) return;
+      if (!confirm(`Supprimer définitivement « ${bingo.title} » ? Cette action est irréversible.`)) return;
+      appState.coloBingos = appState.coloBingos.filter(b => b.id !== bingoId);
+      closeModal(); saveBingoChanges(); render();
+    }
+
+    function maybePromptBingoArchive(bingo) {
+      if (!bingo || bingo.status === "archived" || bingo.archivePromptShown || !bingo.deadline) return;
+      const today = new Date(); today.setHours(0,0,0,0);
+      const deadline = new Date(bingo.deadline + "T00:00:00");
+      if (today <= deadline) return;
+      bingo.archivePromptShown = true;
+      saveBingoChanges();
+      setTimeout(() => openBingoArchiveConfirm(bingo.id), 120);
+    }
+
+    function renderBingoTab() {
+      const active = getActiveBingo(bingoOwner);
+      const archived = getArchivedBingos(bingoOwner);
+      if (active) maybePromptBingoArchive(active);
+      const ownerTabs = ["Mathilde","Julie"].map(owner=>`<button class="bingo-pill ${bingoOwner===owner?'active':''}" onclick="bingoOwner='${owner}';render()">${owner}</button>`).join("");
+      const viewTabs = `<button class="bingo-pill ${bingoView==='active'?'active':''}" onclick="bingoView='active';render()">Bingo en cours</button><button class="bingo-pill ${bingoView==='archive'?'active':''}" onclick="bingoView='archive';render()">Archivage (${archived.length})</button>`;
+      let body = "";
+      if (bingoView === "active") {
+        if (!active) {
+          const previous = (appState.coloBingos || []).some(b=>b.owner===bingoOwner);
+          const canCreate = !previous || archived.length > 0;
+          body = `<div class="bingo-empty"><div style="font-size:1.8rem;margin-bottom:7px">🎨</div><strong>Aucun Colo Bingo actif pour ${bingoOwner}.</strong><p style="margin:7px 0 13px">${canCreate?'Créez une nouvelle grille de 16 cases vierges pour commencer.':'Votre précédent bingo a été supprimé sans être archivé. Pour respecter la règle choisie, un nouveau bingo pourra être créé après archivage d’un bingo.'}</p>${canCreate?`<button class="btn-small-action primary-pill" onclick="openCreateBingoModal()">＋ Créer un Colo Bingo</button>`:''}</div>`;
+        } else {
+          const done = active.cells.filter(c=>c.validated).length;
+          const pct = Math.round(done/16*100);
+          const days = Math.ceil((new Date(active.deadline+"T00:00:00").getTime()-new Date(new Date().toDateString()).getTime())/86400000);
+          const cells = active.cells.map((cell,i)=>`<button type="button" class="bingo-cell ${cell.validated?'validated':''}" onclick="openBingoCellDetails('${active.id}',${i})"><span class="bingo-cell-number">CASE ${String(i+1).padStart(2,'0')}</span><span class="bingo-cell-title">${escapeHtml(cell.title||'＋ Ajouter un objectif')}</span><span class="bingo-cell-status">${cell.validated?'✓ Validée':'À compléter'}</span></button>`).join("");
+          body = `<section class="bingo-panel"><div class="bingo-panel-head"><div><h3>${escapeHtml(active.title)}</h3><div class="bingo-muted">Date butoir : ${formatDateFr(active.deadline)} · ${days>0?`${days} jour${days>1?'s':''} restant${days>1?'s':''}`:days===0?'Dernier jour':'Date butoir dépassée'}</div></div><div class="bingo-actions"><button class="btn-small-action" onclick="openBingoEditTitle('${active.id}')">Modifier le titre / la date</button><button class="btn-small-action" onclick="archiveBingo('${active.id}')">Archiver</button><button class="btn-small-action danger" onclick="deleteBingo('${active.id}')">Supprimer</button></div></div><div class="bingo-progress-line"><strong>${done}/16 cases validées</strong><strong>${pct}%</strong></div><div class="annual-challenge-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="annual-challenge-fill" style="width:${pct}%"></div></div><div class="bingo-grid">${cells}</div></section>`;
+        }
+      } else {
+        body = archived.length ? `<div class="bingo-archive-list">${archived.map(b=>{const done=b.cells.filter(c=>c.validated).length;const pct=Math.round(done/16*100);return `<article class="bingo-archive-card"><div class="bingo-panel-head"><div><h3>${escapeHtml(b.title)}</h3><div class="bingo-muted">Archivé le ${b.archivedAt?new Date(b.archivedAt).toLocaleDateString('fr-FR'):'—'} · Échéance : ${formatDateFr(b.deadline)}</div></div></div><div class="bingo-progress-line"><strong>${done}/16 cases validées</strong><strong>${pct}%</strong></div><div class="annual-challenge-track"><div class="annual-challenge-fill" style="width:${pct}%"></div></div><div class="bingo-actions" style="margin-top:13px"><button class="btn-small-action primary-pill" onclick="openArchivedBingo('${b.id}')">Consulter / modifier</button><button class="btn-small-action danger" onclick="deleteBingo('${b.id}')">Supprimer</button></div></article>`}).join('')}</div>` : `<div class="bingo-empty">Aucun ancien Colo Bingo n'est archivé pour ${bingoOwner}.</div>`;
+      }
+      return `<div class="bingo-wrap"><div class="bingo-toolbar"><div class="bingo-owner-tabs">${ownerTabs}</div><div class="bingo-view-tabs">${viewTabs}</div></div>${body}</div>`;
+    }
+
+    function openArchivedBingo(bingoId) {
+      const bingo=(appState.coloBingos||[]).find(b=>b.id===bingoId&&b.status==='archived');
+      if(!bingo)return;
+      const done=bingo.cells.filter(c=>c.validated).length;
+      const cells=bingo.cells.map((cell,i)=>`<button type="button" class="bingo-cell ${cell.validated?'validated':''}" onclick="openBingoCellDetails('${bingo.id}',${i})"><span class="bingo-cell-number">CASE ${String(i+1).padStart(2,'0')}</span><span class="bingo-cell-title">${escapeHtml(cell.title||'＋ Ajouter un objectif')}</span><span class="bingo-cell-status">${cell.validated?'✓ Validée':'À compléter'}</span></button>`).join('');
+      document.getElementById('modal-root').innerHTML=`<div class="bingo-modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="bingo-modal" style="width:min(900px,100%)"><div class="bingo-modal-head"><h3>${escapeHtml(bingo.title)} — Archivage</h3><button class="bingo-modal-close" onclick="closeModal()">&times;</button></div><p class="bingo-muted">${done}/16 cases validées · Échéance : ${formatDateFr(bingo.deadline)}. Cliquez sur une case pour la consulter ou la modifier.</p><div class="bingo-grid">${cells}</div><div class="bingo-actions" style="justify-content:flex-end;margin-top:15px"><button class="btn-small-action" onclick="closeModal()">Fermer</button><button class="btn-small-action" onclick="openBingoEditTitle('${bingo.id}')">Modifier le titre / la date</button><button class="btn-small-action danger" onclick="deleteBingo('${bingo.id}')">Supprimer</button></div></div></div>`;
+    }
+
+    function openBingoEditTitle(bingoId) {
+      const bingo=(appState.coloBingos||[]).find(b=>b.id===bingoId);
+      if(!bingo)return;
+      document.getElementById('modal-root').innerHTML=`<div class="bingo-modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="bingo-modal"><div class="bingo-modal-head"><h3>Modifier le bingo</h3><button class="bingo-modal-close" onclick="closeModal()">&times;</button></div><div class="bingo-form-group"><label for="bingo-edit-title">Titre</label><input id="bingo-edit-title" maxlength="80" value="${escapeAttr(bingo.title)}"></div><div class="bingo-form-group"><label for="bingo-edit-deadline">Date butoir</label><input id="bingo-edit-deadline" type="date" value="${escapeAttr(bingo.deadline)}"></div><div class="bingo-actions" style="justify-content:flex-end"><button class="btn-small-action" onclick="closeModal()">Annuler</button><button class="btn-small-action primary-pill" onclick="saveBingoTitle('${bingo.id}')">Enregistrer</button></div></div></div>`;
+    }
+
+    function saveBingoTitle(bingoId) {
+      const bingo=(appState.coloBingos||[]).find(b=>b.id===bingoId);if(!bingo)return;
+      const title=document.getElementById('bingo-edit-title').value.trim();const deadline=document.getElementById('bingo-edit-deadline').value;
+      if(!title||!deadline){alert('Veuillez renseigner un titre et une date butoir.');return;}
+      bingo.title=title;bingo.deadline=deadline;bingo.archivePromptShown=false;closeModal();saveBingoChanges();render();
+    }
+
     function renderRandomChallengeTab() {
       const ownedBooks = appState.livres.filter(b => b.owner === currentUser).map(normalizeUserBook);
       const booksWithRemaining = ownedBooks.filter(b => getUnfinishedPagesForBook(b).length > 0);
@@ -3988,6 +4288,7 @@
           appState.permanentRooms = localData.permanentRooms.map(normalizePermanentRoom).filter(Boolean);
         }
         if (Array.isArray(localData.pacs)) appState.pacs = localData.pacs;
+        if (Array.isArray(localData.coloBingos)) appState.coloBingos = localData.coloBingos;
         appState.updatedAt = localData.updatedAt || 0;
         sanitizeStateImages(appState);
       }
@@ -4004,7 +4305,8 @@
             appState.catalog.length > 0 ||
             appState.livres.length > 0 ||
             appState.permanentRooms.length > 0 ||
-            appState.pacs.length > 0;
+            appState.pacs.length > 0 ||
+            appState.coloBingos.length > 0;
 
           if (localTime > remoteTime && hasLocalData) {
             updateSaveStatus("Sauvegarde locale récupérée", "pending");
@@ -4026,6 +4328,7 @@
               appState.permanentRooms = remoteData.permanentRooms.map(normalizePermanentRoom).filter(Boolean);
             }
             if (Array.isArray(remoteData.pacs)) appState.pacs = remoteData.pacs;
+            if (Array.isArray(remoteData.coloBingos)) appState.coloBingos = remoteData.coloBingos;
             appState.updatedAt = Math.max(remoteTime, localTime);
             saveLocalBackup();
             updateSaveStatus("Synchronisé", "ok");
@@ -4053,6 +4356,7 @@
         customTierLists: appState.customTierLists,
         permanentRooms: appState.permanentRooms,
         pacs: appState.pacs,
+        coloBingos: appState.coloBingos,
         updatedAt: appState.updatedAt
       });
 
@@ -6483,6 +6787,8 @@
           challengeBodyHtml = renderRandomChallengeTab();
         } else if (activeChallengeCategory === "defis-annee") {
           challengeBodyHtml = renderAnnualChallenges();
+        } else if (activeChallengeCategory === "bingo-colo") {
+          challengeBodyHtml = renderBingoTab();
         } else {
           challengeBodyHtml = `
             <div class="placeholder-section">
