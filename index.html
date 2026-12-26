@@ -4272,6 +4272,12 @@
       isLoading = true;
       updateSaveStatus("Chargement...", "pending");
       const localData = readLocalBackup();
+      // Conserver une copie indépendante des Colo Bingos locaux : certaines
+      // versions du stockage distant peuvent encore renvoyer un tableau vide
+      // même si le navigateur possède déjà des bingos enregistrés.
+      const localBingosBackup = localData && Array.isArray(localData.coloBingos)
+        ? JSON.parse(JSON.stringify(localData.coloBingos))
+        : null;
       if (localData) {
         if (Array.isArray(localData.catalog)) appState.catalog = localData.catalog;
         if (Array.isArray(localData.livres)) appState.livres = localData.livres.map(normalizeUserBook);
@@ -4313,6 +4319,7 @@
             hasUnsavedChanges = true;
             await saveState(false);
           } else {
+            let restoreLocalBingos = false;
             if (Array.isArray(remoteData.catalog)) appState.catalog = remoteData.catalog;
             if (Array.isArray(remoteData.livres)) appState.livres = remoteData.livres.map(normalizeUserBook);
             if (Array.isArray(remoteData.logs)) {
@@ -4328,10 +4335,24 @@
               appState.permanentRooms = remoteData.permanentRooms.map(normalizePermanentRoom).filter(Boolean);
             }
             if (Array.isArray(remoteData.pacs)) appState.pacs = remoteData.pacs;
-            if (Array.isArray(remoteData.coloBingos)) appState.coloBingos = remoteData.coloBingos;
+            if (Array.isArray(remoteData.coloBingos) && remoteData.coloBingos.length > 0) {
+              // Une liste distante non vide est une vraie donnée à synchroniser.
+              appState.coloBingos = remoteData.coloBingos;
+            } else if (localBingosBackup && localBingosBackup.length > 0) {
+              // Ne jamais effacer les bingos du navigateur avec une réponse distante vide.
+              appState.coloBingos = localBingosBackup;
+              restoreLocalBingos = true;
+            } else if (Array.isArray(remoteData.coloBingos)) {
+              appState.coloBingos = remoteData.coloBingos;
+            }
             appState.updatedAt = Math.max(remoteTime, localTime);
             saveLocalBackup();
-            updateSaveStatus("Synchronisé", "ok");
+            if (restoreLocalBingos) {
+              updateSaveStatus("Colo Bingo local récupéré — resynchronisation…", "pending");
+              await saveState(false);
+            } else {
+              updateSaveStatus("Synchronisé", "ok");
+            }
           }
         }
       } catch (e) {
