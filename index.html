@@ -2363,6 +2363,8 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyD12im7lQNgxM01IfY-uhpSWOgbU178kdunoAWZeTY26V3ta8fOX0HEKZ4J49KMHbn/exec";
     const LOCAL_BACKUP_KEY = "atelier_coloriage_backup_v1";
+    // Sauvegarde dédiée : les Colo Bingos ne dépendent plus du schéma Google Sheets.
+    const BINGO_BACKUP_KEY = "atelier_coloriage_colo_bingos_v1";
 
     const SUBCATEGORIES = [
       "Hachette - Disney",
@@ -2721,6 +2723,12 @@
         sanitizeStateImages(appState);
         appState.updatedAt = Date.now();
         localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState));
+        // Double sauvegarde indépendante pour éviter qu’un chargement distant vide
+        // ou qu’une ancienne version de la base n’efface les grilles.
+        localStorage.setItem(BINGO_BACKUP_KEY, JSON.stringify({
+          updatedAt: appState.updatedAt,
+          coloBingos: appState.coloBingos || []
+        }));
       } catch (e) {
         console.warn("Impossible d'écrire dans localStorage :", e);
       }
@@ -2731,6 +2739,19 @@
         const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
+        // Si le backup général est ancien/incomplet, récupérer les bingos dédiés.
+        try {
+          const bingoRaw = localStorage.getItem(BINGO_BACKUP_KEY);
+          if (bingoRaw) {
+            const bingoBackup = JSON.parse(bingoRaw);
+            if (bingoBackup && Array.isArray(bingoBackup.coloBingos) && bingoBackup.coloBingos.length) {
+              parsed.coloBingos = bingoBackup.coloBingos;
+              parsed.updatedAt = Math.max(Number(parsed.updatedAt) || 0, Number(bingoBackup.updatedAt) || 0);
+            }
+          }
+        } catch (bingoError) {
+          console.warn("Backup dédié Colo Bingo illisible :", bingoError);
+        }
         sanitizeStateImages(parsed);
         return parsed;
       } catch (e) {
@@ -4335,16 +4356,17 @@
               appState.permanentRooms = remoteData.permanentRooms.map(normalizePermanentRoom).filter(Boolean);
             }
             if (Array.isArray(remoteData.pacs)) appState.pacs = remoteData.pacs;
-            if (Array.isArray(remoteData.coloBingos) && remoteData.coloBingos.length > 0) {
-              // Une liste distante non vide est une vraie donnée à synchroniser.
-              appState.coloBingos = remoteData.coloBingos;
-            } else if (localBingosBackup && localBingosBackup.length > 0) {
-              // Ne jamais effacer les bingos du navigateur avec une réponse distante vide.
-              appState.coloBingos = localBingosBackup;
-              restoreLocalBingos = true;
-            } else if (Array.isArray(remoteData.coloBingos)) {
-              appState.coloBingos = remoteData.coloBingos;
-            }
+            // Fusionner les grilles locales et distantes par identifiant.
+            // La réponse distante ne doit jamais remplacer une grille locale par une liste vide.
+            const remoteBingos = Array.isArray(remoteData.coloBingos) ? remoteData.coloBingos : [];
+            const localBingos = Array.isArray(localBingosBackup) ? localBingosBackup : [];
+            const mergedBingos = new Map();
+            remoteBingos.forEach(b => { if (b && b.id) mergedBingos.set(String(b.id), b); });
+            localBingos.forEach(b => {
+              if (b && b.id && !mergedBingos.has(String(b.id))) mergedBingos.set(String(b.id), b);
+            });
+            appState.coloBingos = Array.from(mergedBingos.values());
+            restoreLocalBingos = localBingos.some(b => b && b.id && !remoteBingos.some(r => r && String(r.id) === String(b.id)));
             appState.updatedAt = Math.max(remoteTime, localTime);
             saveLocalBackup();
             if (restoreLocalBingos) {
